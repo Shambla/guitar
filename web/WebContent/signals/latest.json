@@ -1,11 +1,11 @@
 {
   "action": "buy",
-  "symbol": "NEAR/USD",
-  "quantity": 33.2016335203692,
-  "price": 3.0089,
-  "source": "MASTER_BOT_162",
-  "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-  "timestamp": "2026-11-29T19:00:49.466226Z",
-  "received_at": "2026-11-29T19:00:49.466238Z",
-  "id": "2026-11-29T19:00:49.466238Z-NEAR/USD-buy"
+  "symbol": "PLSX/DAI",
+  "quantity": 100.0,
+  "price": null,
+  "source": "PulseChain DeFi",
+  "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+  "timestamp": "2026-11-29T20:01:26.465607Z",
+  "received_at": "2026-11-29T20:01:26.465620Z",
+  "id": "2026-11-29T20:01:26.465620Z-PLSX/DAI-buy"
 }

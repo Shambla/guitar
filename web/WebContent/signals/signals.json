@@ -1,6 +1,17 @@
 [
   {
     "action": "buy",
+    "symbol": "PLSX/DAI",
+    "quantity": 100.0,
+    "price": null,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-11-29T20:01:26.465607Z",
+    "received_at": "2026-11-29T20:01:26.465620Z",
+    "id": "2026-11-29T20:01:26.465620Z-PLSX/DAI-buy"
+  },
+  {
+    "action": "buy",
     "symbol": "NEAR/USD",
     "quantity": 33.2016335203692,
     "price": 3.0089,
