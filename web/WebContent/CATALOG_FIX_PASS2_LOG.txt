@@ -1,0 +1,67 @@
+ADD sheet-music-mnemonic-device-for-guitar-smd-1258605 cat=theory img=-
+ADD scale-degree-explanation-music-theory-worksheet-smd-1258607 cat=theory img=img/previews/Scale Degree Explanation-preview.png
+ADD types-of-cadences-theory-worksheet-for-guitar-smd-1258623 cat=theory img=img/previews/Types_of_Cadences_2.0_(Deceptive)-preview.png
+ADD satb-part-writing-practice-worksheet-smd-1258630 cat=theory img=img/previews/SATB_Practice_Fin_to-preview.png
+ADD gnossienne-no-3-arranged-for-guitar-smd-1258823 cat=mp3 audio img=img/mp3_logo.png
+ADD 5-major-scales-for-bass-guitar-smd-1280847 cat=theory img=img/previews/Bass_5_Major_Forms_2_03_23-preview.png
+ADD lagrima-smd-1584619 cat=mp3 audio img=img/mp3_logo.png
+ADD gran-vals-nokia-tune-smd-1584622 cat=mp3 audio img=img/mp3_logo.png
+ADD guardame-las-vacas-smd-1584640 cat=mp3 audio img=img/mp3_logo.png
+ADD etude-no-9-op-60-smd-1585154 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-backing-track-d-minor-smd-2082010 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-backing-track-a-minor-smd-2084900 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-backing-track-a-minor-harmonic-and-minor-smd-2084914 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-backing-track-g-minor-natural-and-harmonic-minor-smd-2088435 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-backing-track-g-minor-harmonic-and-natural-smd-2088436 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-backing-track-g-minor-harmonic-and-natural-minor-smd-2088437 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-backing-track-g-major-smd-2088438 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-backing-track-e-minor-natural-and-harmonic-smd-2088439 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-backing-track-e-minor-harmonic-and-natural-minor-smd-2088440 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-backing-track-e-minor-natural-and-harmonic-smd-2088446 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-backing-track-e-minor-natural-and-harmonic-smd-2088447 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-backing-track-e-minor-natural-and-harmonic-smd-2088448 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-ska-backing-track-1-c-major-smd-2090952 cat=mp3 audio img=img/mp3_logo.png
+ADD reggae-ska-backing-track-2-c-major-smd-2090960 cat=mp3 audio img=img/mp3_logo.png
+ADD traditional-afrobeat-african-backing-track-g-major-e-minor-smd-2090961 cat=mp3 audio img=img/mp3_logo.png
+ADD bossa-2-jazz-backing-track-c-minor-smd-2091732 cat=mp3 audio img=img/mp3_logo.png
+ADD bossa-1-jazz-backing-track-c-minor-smd-2091985 cat=mp3 audio img=img/mp3_logo.png
+ADD bossa-3-jazz-backing-track-c-minor-smd-2091986 cat=mp3 audio img=img/mp3_logo.png
+ADD choro-3-backing-track-f-minor-c-phrygian-smd-2091987 cat=mp3 audio img=img/mp3_logo.png
+ADD choro-4-backing-track-f-minor-c-phrygian-smd-2091988 cat=mp3 audio img=img/mp3_logo.png
+ADD choro-1-e-minor-backing-track-smd-2092921 cat=mp3 audio img=img/mp3_logo.png
+ADD choro-2-e-minor-backing-track-smd-2092922 cat=mp3 audio img=img/mp3_logo.png
+ADD bossa-nova-4-backing-track-g-natural-minor-g-harmonic-minor-smd-2092946 cat=mp3 audio img=img/mp3_logo.png
+ADD c-harmonic-minor-backing-track-1-egypt-world-smd-2097786 cat=mp3 audio img=img/mp3_logo.png
+ADD d-harmonic-minor-backing-track-2-egypt-world-smd-2097787 cat=mp3 audio img=img/mp3_logo.png
+ADD f-harmonic-minor-backing-track-3-egypt-world-smd-2097788 cat=mp3 audio img=img/mp3_logo.png
+ADD f-harmonic-minor-backing-track-4-egypt-world-smd-2097789 cat=mp3 audio img=img/mp3_logo.png
+ADD f-harmonic-minor-backing-track-5-egypt-world-smd-2097790 cat=mp3 audio img=img/mp3_logo.png
+ADD f-harmonic-minor-backing-track-7-egypt-world-smd-2097791 cat=mp3 audio img=img/mp3_logo.png
+ADD ambient-world-1-f-minor-c-phrygian-smd-2186885 cat=mp3 audio img=img/mp3_logo.png
+ADD ambient-world-2-f-minor-c-phrygian-smd-2186886 cat=mp3 audio img=img/mp3_logo.png
+ADD 12-harmonic-minor-scales-for-guitar-smd-2221288 cat=theory img=img/previews/A_harmonic_minor_Roman_Numerals-preview.png
+ADD 5-positions-of-bass-pentatonic-major-minor-smd-2271673 cat=theory img=img/previews/Bass_5_Major_Forms_2_03_23-preview.png
+ADD we-wish-you-a-merry-christmas-smd-2319789 cat=holiday img=img/previews/Its_Beginning_To_Look_a_Lot_Like_Christmas-preview.png
+ADD Silent Night silent-night-smd-2320031 img=img/previews/The_Night_We_Met.png
+rematch nocturne-no-20-in-c-sharp-minor-op-posth-b-49-lento-con-gran-espressio-smd-2305849 -> img/previews/Frdric_Chopin_Nocturne_in_C_minor_Op_48_No_1_2-preview.png (0.70)
+rematch love-me-tender-smd-2151873 -> img/previews/Love_Me_Do_-_The_Beatles-preview.png (0.63)
+rematch etude-no-22-op-35-smd-1456072 -> img/previews/Waltz_No_2_Op_34.png (0.67)
+rematch greensleeves-finger-style-strumming-version-smd-1258689 -> img/previews/Greensleeves_Fuller-preview.png (0.65)
+rematch carcassi-etude-no-1-op-60-smd-1246669 -> img/previews/Carcassi_1-preview.png (0.64)
+rematch movable-guitar-chords -> img/previews/A_whole_new_world_guitar_chords_Fingerings_10-8-24-preview.png (0.59)
+rematch 5-scale-forms-for-guitar -> img/previews/Kuu_Gl_-_Swan_Lake_Theme_For_Guitar-preview.png (0.63)
+rematch study-no-10-modes-of-c-major -> img/previews/Modes_of_D_Major_-_Streckfus_-_Oct_2025-preview.png (0.58)
+rematch g-major-e-minor-irish-folk -> img/previews/Major_+_minor_+_Penta_Forms-preview.png (0.69)
+rematch yesterday-woodwind-quartet -> img/previews/Yesterday.png (0.59)
+rematch yesterday-string-quartet -> img/previews/Yesterday.png (0.63)
+rematch gnossienne-no-1-tablature-and-sheet-music -> img/previews/Gnossienne_No_1_Combination_Version_3-preview.png (0.59)
+rematch study-no-6--no-7-major-and-minor-modes -> img/previews/Study_No_6_+_7_-_Streckfus-preview.png (0.59)
+rematch in-the-hall-of-the-mountain-king-excerpt-from-peer-gynt -> img/previews/Mountain King 6-preview.png (0.67)
+rematch chopin-prelude-e-minor-op28-no4-arr-brian-streckfus -> img/previews/Prelude_No_2.png (0.62)
+rematch rockin-around-the-christmas-tree-arr-brian-streckfus -> img/previews/Its_Beginning_To_Look_a_Lot_Like_Christmas-preview.png (0.59)
+rematch 5-pentatonic-forms-brian-streckfus -> img/previews/Major_+_Penta_Forms-preview.png (0.64)
+rematch all-12-harmonic-minor-scales-for-guitar -> img/previews/A_harmonic_minor_Roman_Numerals-preview.png (0.75)
+added=45 rematched_empty=21 catalog_len=335 unique_smd=298
+
+coverage audit+SilentNight 282/282
+Wish You preview: S3 AccessDenied; temporary Merry Gentlemen image

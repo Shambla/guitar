@@ -1,0 +1,66 @@
+removed We Wish You limbo entry (1)
+link fix time-in-a-bottle-arr-brian-streckfus: https://www.sheetmusicdirect.com/se/ID_No/1852711/Product.aspx -> https://www.sheetmusicdirect.com/se/ID_No/1842269/Product.aspx
+link fix drowsy-maggie: https://www.sheetmusicdirect.com/se/ID_No/1270919/Product.aspx -> https://www.sheetmusicdirect.com/se/ID_No/1266866/Product.aspx
+link fix the-entertainer: https://www.sheetmusicdirect.com/se/ID_No/1270919/Product.aspx -> https://www.sheetmusicdirect.com/se/ID_No/1266773/Product.aspx
+link fix star-spangled-banner: https://www.sheetmusicdirect.com/se/ID_No/1270919/Product.aspx -> https://www.sheetmusicdirect.com/se/ID_No/1265565/Product.aspx
+link fix gnossienne-no-1-tablature-and-sheet-music: https://www.sheetmusicdirect.com/se/ID_No/1252173/Product.aspx -> https://www.sheetmusicdirect.com/se/ID_No/1252171/Product.aspx
+link fix waltz-no-2-op34-guitar-arr-brian-streckfus: https://www.sheetmusicdirect.com/se/ID_No/190349/Product.aspx -> https://www.sheetmusicdirect.com/se/ID_No/1587494/Product.aspx
+image rematch chord-exercises-2 -> img/previews/Chord_Exercises_2.png (1.15)
+image rematch chord-exercises-3 -> img/previews/Chord_Exercises_3.png (1.15)
+image cleared deutschland-arr-brian-streckfus
+image cleared d-egyptian-etude
+image rematch when-the-saints-go-marching-in -> img/previews/Saints_Go_Marching_In_6-preview.png (0.69)
+image rematch down-in-the-valley -> img/previews/Down_in_the_Valley_6-preview.png (0.93)
+image cleared etude-no-7-op-60
+image cleared etude-no-3-op-60
+image rematch etude-no-2-op-69 -> img/previews/Prelude_No_2.png (0.64)
+image cleared etude-no-1-op-60
+image cleared cello-suite-no-3-bourree-1
+image rematch nocturne-op-9-no-1 -> img/previews/Nocturne_Op_9_No_2_-_Chopin-preview.png (0.82)
+image rematch nocturne-op-48-no-1 -> img/previews/Nocturne_Op_9_No_2_-_Chopin-preview.png (0.77)
+image rematch waltz-op-69-no-9-2 -> img/previews/Waltz_Op_69_No_2_Combine_02_10_23-preview.png (0.73)
+image rematch prelude-no-1-exceptions -> img/previews/Prelude_No_2.png (0.63)
+image rematch study-no-12-secondary-dominance -> img/previews/Secondary_Dominance_Study_8-4-25-preview.png (0.69)
+image rematch study-no-11-dynamics -> img/previews/Study - Dynamics - Brian Streckfus-preview.png (0.63)
+image cleared study-no-10-modes-of-c-major
+image rematch nocturne-op9-no2 -> img/previews/Nocturne_Op_9_No_2_-_Chopin-preview.png (0.86)
+image cleared yesterday-woodwind-quartet
+image cleared yesterday-string-quartet
+image rematch blank-bass-sheet-music -> img/previews/Brian's_Blank_Bass_Manuscript-preview.png (0.66)
+image cleared gnossienne-no-1-tablature-and-sheet-music
+image rematch waltz-in-a-minor-b150-op-post -> img/previews/Waltz_A_Minor_-_Opus_Posth_B_150_-_F_F_Chopin_2-preview.png (0.74)
+image rematch guitar-chord-progression-generators-for-common-scales---12-p -> img/previews/All Chord Progression Generators (1)-preview.png (0.67)
+image cleared d-egyptian-etude
+image cleared study-no-6--no-7-major-and-minor-modes
+image rematch my-heart-will-go-on---theme-from-titanic -> img/previews/My_Heart_will_Go_On_4.0-preview.png (0.79)
+image rematch when-the-saints-go-marching-in -> img/previews/Saints_Go_Marching_In_6-preview.png (0.69)
+image cleared in-the-hall-of-the-mountain-king-excerpt-from-peer-gynt
+image rematch down-in-the-valley -> img/previews/Down_in_the_Valley_6-preview.png (0.93)
+images rematched=18 cleared=13
+ADD carcassi-etude-no-1-op-60-smd-1246669 smd=1246669 img=-
+ADD take-me-out-to-the-ball-game-smd-1249722 smd=1249722 img=img/previews/Take_Me_Out_to_the_Ball_Game-preview.png
+ADD greensleeves-finger-style-strumming-version-smd-1258689 smd=1258689 img=-
+ADD the-office-theme-smd-1258813 smd=1258813 img=-
+ADD take-the-a-train-smd-1268079 smd=1268079 img=img/previews/Take_the_A_Train_-_FULL_SCORE_-_8.0-preview.png
+ADD gymnopedie-no-1-smd-1374035 smd=1374035 img=img/previews/Gymnopedie_No_1-preview.png
+ADD fur-elise-smd-1448853 smd=1448853 img=img/previews/Fur_Elise_Guitar-preview.png
+ADD etude-no-22-op-35-smd-1456072 smd=1456072 img=img/previews/Waltz_No_2_Op_34.png
+ADD nocturne-op-9-no-2-excerpt-smd-1869663 smd=1869663 img=img/previews/Nocturne_Op_9_No_2_-_Chopin-preview.png
+ADD bach-cello-suite-no-1-prelude-for-bass-guitar-bwv-1007-smd-1931350 smd=1931350 img=-
+ADD all-my-loving-smd-1988144 smd=1988144 img=-
+ADD summertime-smd-1991432 smd=1991432 img=-
+ADD reflection-smd-2008912 smd=2008912 img=-
+ADD maps-smd-2067883 smd=2067883 img=-
+ADD in-my-life-smd-2091276 smd=2091276 img=-
+ADD norwegian-wood-this-bird-has-flown-smd-2091983 smd=2091983 img=-
+ADD yue-liang-dai-biao-wo-de-xin-smd-2100624 smd=2100624 img=-
+ADD love-me-tender-smd-2151873 smd=2151873 img=-
+ADD two-of-us-smd-2174605 smd=2174605 img=-
+ADD tom-dooley-smd-2178941 smd=2178941 img=-
+ADD let-it-be-smd-2269336 smd=2269336 img=-
+ADD isn-t-she-lovely-smd-2274378 smd=2274378 img=-
+ADD america-the-beautiful-smd-2278303 smd=2278303 img=-
+ADD candy-cane-children-smd-2289270 smd=2289270 img=-
+ADD crystal-silence-smd-2293631 smd=2293631 img=-
+ADD nocturne-no-20-in-c-sharp-minor-op-posth-b-49-lento-con-gran-espressio-smd-2305849 smd=2305849 img=-
+added=26 skipped_exist=0 catalog_len=290
