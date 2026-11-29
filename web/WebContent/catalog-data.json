@@ -1,5 +1,786 @@
 [
   {
+    "id": "silent-night-smd-2320031",
+    "title": "Silent Night (arr. Brian Streckfus)",
+    "composer": "Franz Xaver Gruber, Joseph Mohr",
+    "difficulty": "Beginner",
+    "category": "holiday",
+    "price": "$2.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2320031/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2320031/Product.aspx",
+    "preview_image": "img/previews/silent-night-smd-2320031-smdpreview.png"
+  },
+  {
+    "id": "we-wish-you-a-merry-christmas-smd-2319789",
+    "title": "We Wish You a Merry Christmas (arr. Brian Streckfus)",
+    "composer": "Traditional",
+    "difficulty": "Beginner",
+    "category": "holiday",
+    "price": "$2.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2319789/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2319789/Product.aspx",
+    "preview_image": "img/previews/Merry Gentlemen 7-preview.png"
+  },
+  {
+    "id": "5-positions-of-bass-pentatonic-major-minor-smd-2271673",
+    "title": "5 Positions of Bass Pentatonic (Major & minor)",
+    "composer": "Brian Streckfus",
+    "difficulty": "Intermediate",
+    "category": "theory",
+    "price": "$3.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2271673/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2271673/Product.aspx",
+    "preview_image": "img/previews/Bass_5_Major_Forms_2_03_23-preview.png"
+  },
+  {
+    "id": "12-harmonic-minor-scales-for-guitar-smd-2221288",
+    "title": "12 Harmonic minor Scales for Guitar",
+    "composer": "Brian Streckfus",
+    "difficulty": "Intermediate",
+    "category": "theory",
+    "price": "$3.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2221288/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2221288/Product.aspx",
+    "preview_image": "img/previews/A_harmonic_minor_Roman_Numerals-preview.png"
+  },
+  {
+    "id": "ambient-world-2-f-minor-c-phrygian-smd-2186886",
+    "title": "Ambient World 2 - F minor (C Phrygian)",
+    "composer": "Traditional",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2186886/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2186886/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "ambient-world-1-f-minor-c-phrygian-smd-2186885",
+    "title": "Ambient World 1 - F minor (C Phrygian)",
+    "composer": "Traditional",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2186885/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2186885/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "f-harmonic-minor-backing-track-7-egypt-world-smd-2097791",
+    "title": "F# Harmonic minor Backing Track 7 - Egypt World",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2097791/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2097791/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "f-harmonic-minor-backing-track-5-egypt-world-smd-2097790",
+    "title": "F# Harmonic minor Backing Track 5 - Egypt World",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2097790/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2097790/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "f-harmonic-minor-backing-track-4-egypt-world-smd-2097789",
+    "title": "F Harmonic minor Backing Track 4 - Egypt World",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2097789/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2097789/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "f-harmonic-minor-backing-track-3-egypt-world-smd-2097788",
+    "title": "F Harmonic minor Backing Track 3 - Egypt World",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2097788/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2097788/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "d-harmonic-minor-backing-track-2-egypt-world-smd-2097787",
+    "title": "D Harmonic minor Backing Track 2 - Egypt World",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2097787/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2097787/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "c-harmonic-minor-backing-track-1-egypt-world-smd-2097786",
+    "title": "C# Harmonic minor Backing Track 1 - Egypt World",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2097786/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2097786/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "bossa-nova-4-backing-track-g-natural-minor-g-harmonic-minor-smd-2092946",
+    "title": "Bossa Nova 4 Backing Track - G# natural minor (G# harmonic minor)",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2092946/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2092946/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "choro-2-e-minor-backing-track-smd-2092922",
+    "title": "Choro 2 - E minor Backing Track",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2092922/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2092922/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "choro-1-e-minor-backing-track-smd-2092921",
+    "title": "Choro 1 - E minor Backing Track",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2092921/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2092921/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "choro-4-backing-track-f-minor-c-phrygian-smd-2091988",
+    "title": "Choro 4 Backing Track - F minor (C Phrygian)",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2091988/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2091988/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "choro-3-backing-track-f-minor-c-phrygian-smd-2091987",
+    "title": "Choro 3 Backing Track - F minor (C Phrygian)",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2091987/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2091987/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "bossa-3-jazz-backing-track-c-minor-smd-2091986",
+    "title": "Bossa 3 Jazz Backing Track - C# minor",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2091986/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2091986/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "bossa-1-jazz-backing-track-c-minor-smd-2091985",
+    "title": "Bossa 1 Jazz Backing Track - C# minor",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2091985/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2091985/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "bossa-2-jazz-backing-track-c-minor-smd-2091732",
+    "title": "Bossa 2 Jazz Backing Track - C# minor",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2091732/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2091732/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "traditional-afrobeat-african-backing-track-g-major-e-minor-smd-2090961",
+    "title": "Traditional Afrobeat African Backing Track - G Major | E minor",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2090961/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2090961/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-ska-backing-track-2-c-major-smd-2090960",
+    "title": "Reggae Ska Backing Track 2 - C Major",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2090960/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2090960/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-ska-backing-track-1-c-major-smd-2090952",
+    "title": "Reggae Ska Backing Track 1 - C Major",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2090952/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2090952/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-backing-track-e-minor-natural-and-harmonic-smd-2088448",
+    "title": "Reggae Backing Track - E minor (natural and harmonic)",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2088448/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2088448/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-backing-track-e-minor-natural-and-harmonic-smd-2088447",
+    "title": "Reggae Backing Track - E minor (natural and harmonic)",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2088447/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2088447/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-backing-track-e-minor-natural-and-harmonic-smd-2088446",
+    "title": "Reggae Backing Track - E minor (natural and harmonic)",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2088446/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2088446/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-backing-track-e-minor-harmonic-and-natural-minor-smd-2088440",
+    "title": "Reggae Backing Track - E minor (harmonic and natural minor)",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2088440/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2088440/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-backing-track-e-minor-natural-and-harmonic-smd-2088439",
+    "title": "Reggae Backing Track - E minor (natural and harmonic)",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2088439/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2088439/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-backing-track-g-major-smd-2088438",
+    "title": "Reggae Backing Track - G Major",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2088438/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2088438/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-backing-track-g-minor-harmonic-and-natural-minor-smd-2088437",
+    "title": "Reggae Backing Track - G minor (harmonic and natural minor)",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2088437/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2088437/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-backing-track-g-minor-harmonic-and-natural-smd-2088436",
+    "title": "Reggae Backing Track - G minor (harmonic and natural)",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2088436/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2088436/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-backing-track-g-minor-natural-and-harmonic-minor-smd-2088435",
+    "title": "Reggae Backing Track - G minor (natural and harmonic minor)",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2088435/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2088435/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-backing-track-a-minor-harmonic-and-minor-smd-2084914",
+    "title": "Reggae Backing Track - A minor (harmonic and minor)",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2084914/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2084914/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-backing-track-a-minor-smd-2084900",
+    "title": "Reggae Backing Track - A minor",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2084900/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2084900/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "reggae-backing-track-d-minor-smd-2082010",
+    "title": "Reggae Backing Track - D minor",
+    "composer": "Brian Streckfus",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2082010/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2082010/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "etude-no-9-op-60-smd-1585154",
+    "title": "Etude No 9 op 60 (arr. Brian Streckfus)",
+    "composer": "Matteo Carcassi",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1585154/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1585154/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "guardame-las-vacas-smd-1584640",
+    "title": "Guárdame las Vacas (arr. Brian Streckfus)",
+    "composer": "Luis de Narváez",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1584640/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1584640/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "gran-vals-nokia-tune-smd-1584622",
+    "title": "Gran Vals (Nokia Tune) (arr. Brian Streckfus)",
+    "composer": "Francisco Tárrega",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1584622/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1584622/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "lagrima-smd-1584619",
+    "title": "Lagrima (arr. Brian Streckfus)",
+    "composer": "Francisco Tárrega",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1584619/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1584619/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "5-major-scales-for-bass-guitar-smd-1280847",
+    "title": "5 Major Scales for Bass Guitar",
+    "composer": "Brian Streckfus",
+    "difficulty": "Intermediate",
+    "category": "theory",
+    "price": "$3.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1280847/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1280847/Product.aspx",
+    "preview_image": "img/previews/Bass_5_Major_Forms_2_03_23-preview.png"
+  },
+  {
+    "id": "gnossienne-no-3-arranged-for-guitar-smd-1258823",
+    "title": "Gnossienne No. 3 - Arranged for Guitar (arr. Brian Streckfus)",
+    "composer": "Erik Satie",
+    "difficulty": "Beginner",
+    "category": "mp3 audio",
+    "price": "$1.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1258823/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1258823/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
+  },
+  {
+    "id": "satb-part-writing-practice-worksheet-smd-1258630",
+    "title": "SATB Part Writing Practice Worksheet",
+    "composer": "Brian Streckfus",
+    "difficulty": "Intermediate",
+    "category": "theory",
+    "price": "$3.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1258630/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1258630/Product.aspx",
+    "preview_image": "img/previews/SATB_Practice_Fin_to-preview.png"
+  },
+  {
+    "id": "types-of-cadences-theory-worksheet-for-guitar-smd-1258623",
+    "title": "Types of Cadences: Theory Worksheet for Guitar",
+    "composer": "Brian Streckfus",
+    "difficulty": "Intermediate",
+    "category": "theory",
+    "price": "$3.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1258623/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1258623/Product.aspx",
+    "preview_image": "img/previews/Types_of_Cadences_2.0_(Deceptive)-preview.png"
+  },
+  {
+    "id": "scale-degree-explanation-music-theory-worksheet-smd-1258607",
+    "title": "Scale Degree Explanation: Music Theory Worksheet",
+    "composer": "Brian Streckfus",
+    "difficulty": "Intermediate",
+    "category": "theory",
+    "price": "$3.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1258607/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1258607/Product.aspx",
+    "preview_image": "img/previews/Scale Degree Explanation-preview.png"
+  },
+  {
+    "id": "sheet-music-mnemonic-device-for-guitar-smd-1258605",
+    "title": "Sheet Music Mnemonic Device for Guitar",
+    "composer": "Brian Streckfus",
+    "difficulty": "Intermediate",
+    "category": "theory",
+    "price": "$3.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1258605/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1258605/Product.aspx",
+    "preview_image": "img/previews/sheet-music-mnemonic-device-for-guitar-smd-1258605-smdpreview.png"
+  },
+  {
+    "id": "nocturne-no-20-in-c-sharp-minor-op-posth-b-49-lento-con-gran-espressio-smd-2305849",
+    "title": "Nocturne No. 20 in C-sharp Minor, Op. Posth. (B. 49) Lento con gran espressione (arr. Brian Streckfus)",
+    "composer": "Traditional",
+    "difficulty": "Advanced",
+    "category": "classical",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2305849/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2305849/Product.aspx",
+    "preview_image": "img/previews/Frdric_Chopin_Nocturne_in_C_minor_Op_48_No_1_2-preview.png"
+  },
+  {
+    "id": "crystal-silence-smd-2293631",
+    "title": "Crystal Silence (arr. Brian Streckfus)",
+    "composer": "Chick Corea",
+    "difficulty": "Intermediate",
+    "category": "popular",
+    "price": "$2.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2293631/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2293631/Product.aspx",
+    "preview_image": "img/previews/crystal-silence-smd-2293631-smdpreview.png"
+  },
+  {
+    "id": "candy-cane-children-smd-2289270",
+    "title": "Candy Cane Children (arr. Brian Streckfus)",
+    "composer": "Traditional",
+    "difficulty": "Intermediate",
+    "category": "holiday",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2289270/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2289270/Product.aspx",
+    "preview_image": "img/previews/candy-cane-children-smd-2289270-smdpreview.png"
+  },
+  {
+    "id": "america-the-beautiful-smd-2278303",
+    "title": "America the Beautiful (arr. Brian Streckfus)",
+    "composer": "Samuel A. Ward",
+    "difficulty": "Beginner",
+    "category": "popular",
+    "price": "$2.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2278303/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2278303/Product.aspx",
+    "preview_image": "img/previews/america-the-beautiful-smd-2278303-smdpreview.png"
+  },
+  {
+    "id": "isn-t-she-lovely-smd-2274378",
+    "title": "Isn't She Lovely (arr. Brian Streckfus)",
+    "composer": "Stevie Wonder",
+    "difficulty": "Intermediate",
+    "category": "jazz",
+    "price": "$2.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2274378/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2274378/Product.aspx",
+    "preview_image": "img/previews/isn-t-she-lovely-smd-2274378-smdpreview.png"
+  },
+  {
+    "id": "let-it-be-smd-2269336",
+    "title": "Let It Be (arr. Brian Streckfus)",
+    "composer": "John Lennon, Paul McCartney",
+    "difficulty": "Intermediate",
+    "category": "popular",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2269336/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2269336/Product.aspx",
+    "preview_image": "img/previews/let-it-be-smd-2269336-smdpreview.png"
+  },
+  {
+    "id": "tom-dooley-smd-2178941",
+    "title": "Tom Dooley (arr. Brian Streckfus)",
+    "composer": "Traditional",
+    "difficulty": "Beginner",
+    "category": "popular",
+    "price": "$2.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2178941/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2178941/Product.aspx",
+    "preview_image": "img/previews/tom-dooley-smd-2178941-smdpreview.png"
+  },
+  {
+    "id": "two-of-us-smd-2174605",
+    "title": "Two Of Us (arr. Brian Streckfus)",
+    "composer": "John Lennon, Paul McCartney",
+    "difficulty": "Intermediate",
+    "category": "popular",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2174605/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2174605/Product.aspx",
+    "preview_image": "img/previews/two-of-us-smd-2174605-smdpreview.png"
+  },
+  {
+    "id": "love-me-tender-smd-2151873",
+    "title": "Love Me Tender (arr. Brian Streckfus)",
+    "composer": "Elvis Presley",
+    "difficulty": "Beginner",
+    "category": "popular",
+    "price": "$2.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2151873/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2151873/Product.aspx",
+    "preview_image": "img/previews/Love_Me_Do_-_The_Beatles-preview.png"
+  },
+  {
+    "id": "yue-liang-dai-biao-wo-de-xin-smd-2100624",
+    "title": "Yue Liang Dai Biao Wo De Xin (arr. Brian Streckfus)",
+    "composer": "Traditional",
+    "difficulty": "Intermediate",
+    "category": "popular",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2100624/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2100624/Product.aspx",
+    "preview_image": "img/previews/yue-liang-dai-biao-wo-de-xin-smd-2100624-smdpreview.png"
+  },
+  {
+    "id": "norwegian-wood-this-bird-has-flown-smd-2091983",
+    "title": "Norwegian Wood (This Bird Has Flown) (arr. Brian Streckfus)",
+    "composer": "John Lennon, Paul McCartney",
+    "difficulty": "Intermediate",
+    "category": "popular",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2091983/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2091983/Product.aspx",
+    "preview_image": "img/previews/norwegian-wood-this-bird-has-flown-smd-2091983-smdpreview.png"
+  },
+  {
+    "id": "in-my-life-smd-2091276",
+    "title": "In My Life (arr. Brian Streckfus)",
+    "composer": "John Lennon, Paul McCartney",
+    "difficulty": "Intermediate",
+    "category": "popular",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2091276/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2091276/Product.aspx",
+    "preview_image": "img/previews/in-my-life-smd-2091276-smdpreview.png"
+  },
+  {
+    "id": "maps-smd-2067883",
+    "title": "Maps (arr. Brian Streckfus)",
+    "composer": "Maroon 5",
+    "difficulty": "Intermediate",
+    "category": "popular",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2067883/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2067883/Product.aspx",
+    "preview_image": "img/previews/maps-smd-2067883-smdpreview.png"
+  },
+  {
+    "id": "reflection-smd-2008912",
+    "title": "Reflection (arr. Brian Streckfus)",
+    "composer": "Matthew Wilder, David Zippel",
+    "difficulty": "Intermediate",
+    "category": "popular",
+    "price": "$4.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/2008912/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/2008912/Product.aspx",
+    "preview_image": "img/previews/reflection-smd-2008912-smdpreview.png"
+  },
+  {
+    "id": "summertime-smd-1991432",
+    "title": "Summertime (arr. Brian Streckfus)",
+    "composer": "George Gershwin",
+    "difficulty": "Intermediate",
+    "category": "jazz",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1991432/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1991432/Product.aspx",
+    "preview_image": "img/previews/summertime-smd-1991432-smdpreview.png"
+  },
+  {
+    "id": "all-my-loving-smd-1988144",
+    "title": "All My Loving (arr. Brian Streckfus)",
+    "composer": "John Lennon, Paul McCartney",
+    "difficulty": "Intermediate",
+    "category": "popular",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1988144/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1988144/Product.aspx",
+    "preview_image": "img/previews/all-my-loving-smd-1988144-smdpreview.png"
+  },
+  {
+    "id": "bach-cello-suite-no-1-prelude-for-bass-guitar-bwv-1007-smd-1931350",
+    "title": "Bach - Cello Suite No. 1 – Prelude for Bass Guitar | BWV 1007 (arr. Brian Streckfus)",
+    "composer": "Johann Sebastian Bach",
+    "difficulty": "Intermediate",
+    "category": "classical",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1931350/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1931350/Product.aspx",
+    "preview_image": "img/previews/bach-cello-suite-no-1-prelude-for-bass-guitar-bwv-1007-smd-1931350-smdpreview.png"
+  },
+  {
+    "id": "nocturne-op-9-no-2-excerpt-smd-1869663",
+    "title": "Nocturne Op 9 No 2 (Excerpt) (arr. Brian Streckfus)",
+    "composer": "Traditional",
+    "difficulty": "Intermediate",
+    "category": "classical",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1869663/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1869663/Product.aspx",
+    "preview_image": "img/previews/Nocturne_Op_9_No_2_-_Chopin-preview.png"
+  },
+  {
+    "id": "etude-no-22-op-35-smd-1456072",
+    "title": "Etude No 22 Op 35 (arr. Brian Streckfus)",
+    "composer": "Traditional",
+    "difficulty": "Advanced",
+    "category": "classical",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1456072/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1456072/Product.aspx",
+    "preview_image": "img/previews/Waltz_No_2_Op_34.png"
+  },
+  {
+    "id": "fur-elise-smd-1448853",
+    "title": "Für Elise (arr. Brian Streckfus)",
+    "composer": "Ludwig van Beethoven",
+    "difficulty": "Intermediate",
+    "category": "popular",
+    "price": "$4.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1448853/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1448853/Product.aspx",
+    "preview_image": "img/previews/Fur_Elise_Guitar-preview.png"
+  },
+  {
+    "id": "gymnopedie-no-1-smd-1374035",
+    "title": "Gymnopedie No. 1 (arr. Brian Streckfus)",
+    "composer": "Erik Satie",
+    "difficulty": "Intermediate",
+    "category": "classical",
+    "price": "$4.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1374035/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1374035/Product.aspx",
+    "preview_image": "img/previews/Gymnopedie_No_1-preview.png"
+  },
+  {
+    "id": "take-the-a-train-smd-1268079",
+    "title": "Take The \"a\" Train (arr. Brian Streckfus)",
+    "composer": "Billy Strayhorn",
+    "difficulty": "Intermediate",
+    "category": "jazz",
+    "price": "$3.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1268079/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1268079/Product.aspx",
+    "preview_image": "img/previews/Take_the_A_Train_-_FULL_SCORE_-_8.0-preview.png"
+  },
+  {
+    "id": "the-office-theme-smd-1258813",
+    "title": "The Office - Theme (arr. Brian Streckfus)",
+    "composer": "Jay Ferguson",
+    "difficulty": "Intermediate",
+    "category": "popular",
+    "price": "$4.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1258813/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1258813/Product.aspx",
+    "preview_image": "img/previews/the-office-theme-smd-1258813-smdpreview.png"
+  },
+  {
+    "id": "greensleeves-finger-style-strumming-version-smd-1258689",
+    "title": "Greensleeves (Finger-style + Strumming version) (arr. Brian Streckfus)",
+    "composer": "Traditional",
+    "difficulty": "Intermediate",
+    "category": "popular",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1258689/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1258689/Product.aspx",
+    "preview_image": "img/previews/Greensleeves_Fuller-preview.png"
+  },
+  {
+    "id": "take-me-out-to-the-ball-game-smd-1249722",
+    "title": "Take Me Out to the Ball Game (arr. Brian Streckfus)",
+    "composer": "Jack Norworth, Albert Von Tilzer",
+    "difficulty": "Beginner",
+    "category": "popular",
+    "price": "$2.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1249722/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1249722/Product.aspx",
+    "preview_image": "img/previews/Take_Me_Out_to_the_Ball_Game-preview.png"
+  },
+  {
+    "id": "carcassi-etude-no-1-op-60-smd-1246669",
+    "title": "Carcassi Etude No. 1 Op. 60 (arr. Brian Streckfus)",
+    "composer": "Matteo Carcassi",
+    "difficulty": "Intermediate",
+    "category": "classical",
+    "price": "$5.99",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1246669/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1246669/Product.aspx",
+    "preview_image": "img/previews/Carcassi_1-preview.png"
+  },
+  {
     "id": "chopin-nocturne-op37-1",
     "title": "Nocturne Op 37 No. 1 (Guitar Version)",
     "composer": "Frederic Chopin",
@@ -39,8 +820,8 @@
     "difficulty": "Intermediate",
     "category": "popular",
     "price": "$3.99",
-    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1852711/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1852711/Product.aspx",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1842269/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1842269/Product.aspx",
     "preview_image": "img/previews/Time_in_a_Bottle_Lead_sheet_with_lyrics.png"
   },
   {
@@ -239,7 +1020,7 @@
     "price": "Check listing",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1730167/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1730167/Product.aspx",
-    "preview_image": "img/previews/Prelude No 2 - Brian Streckfus-preview.png"
+    "preview_image": "img/previews/deutschland-arr-brian-streckfus-smdpreview.png"
   },
   {
     "id": "smells-like-teen-spirit-arr-brian-streckfus",
@@ -501,8 +1282,8 @@
     "difficulty": "Advanced",
     "category": "romantic classical",
     "price": "$5.99",
-    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/190349/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/190349/Product.aspx",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1587494/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1587494/Product.aspx",
     "preview_image": "img/previews/Waltz_No_2_Op_34.png"
   },
   {
@@ -621,7 +1402,11 @@
     "composer": "Traditional",
     "difficulty": "Intermediate",
     "category": "mp3 audio",
-    "tags": ["mp3", "rap", "hip hop"],
+    "tags": [
+      "mp3",
+      "rap",
+      "hip hop"
+    ],
     "price": "$1.99",
     "preview_url": "",
     "sheet_music_direct_url": "",
@@ -632,7 +1417,8 @@
       "full_audio": "audio/fulldownloads/off-kilter-grit-120-bpm-a-minor.mp3",
       "stripe_payment_link": "https://buy.stripe.com/YOUR_PAYMENT_LINK_HERE",
       "purchase_page": "audio-purchase.html?track=off-kiltergrit-120-bpm-a-minor"
-    }
+    },
+    "preview_image": "img/mp3_logo.png"
   },
   {
     "id": "a-harmonic-minor-chord-progression-generator-for-guitar",
@@ -677,17 +1463,6 @@
     "preview_url": "",
     "sheet_music_direct_url": "",
     "preview_image": "img/previews/Eyes Open MASTER 4.1-preview.png"
-  },
-  {
-    "id": "d-egyptian-etude",
-    "title": "D Egyptian Etude",
-    "composer": "Brian Streckfus",
-    "difficulty": "Advanced",
-    "category": "theory",
-    "price": "$5.99",
-    "preview_url": "",
-    "sheet_music_direct_url": "",
-    "preview_image": "img/previews/Study - Dynamics - Brian Streckfus-preview.png"
   },
   {
     "id": "lost-boy",
@@ -819,7 +1594,7 @@
     "price": "$2.99",
     "preview_url": "",
     "sheet_music_direct_url": "",
-    "preview_image": "img/previews/Saints Go Marching In 6 - Full Score-preview.png"
+    "preview_image": "img/previews/Saints_Go_Marching_In_6-preview.png"
   },
   {
     "id": "red-river-valley",
@@ -907,7 +1682,7 @@
     "price": "$2.99",
     "preview_url": "",
     "sheet_music_direct_url": "",
-    "preview_image": "img/previews/Down in the Valley 6 - Full Score-preview.png"
+    "preview_image": "img/previews/Down_in_the_Valley_6-preview.png"
   },
   {
     "id": "deep-river",
@@ -1016,7 +1791,8 @@
     "category": "traditional",
     "price": "$1.99",
     "preview_url": "",
-    "sheet_music_direct_url": ""
+    "sheet_music_direct_url": "",
+    "preview_image": "img/previews/A_whole_new_world_guitar_chords_Fingerings_10-8-24-preview.png"
   },
   {
     "id": "ave-maria-chant",
@@ -1166,22 +1942,22 @@
     "title": "Etude no 7 Op. 60",
     "composer": "Brian Streckfus",
     "difficulty": "Intermediate",
-    "category": "classical",
-    "price": "$3.99",
+    "category": "mp3 audio",
+    "price": "$1.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1292144/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1292144/Product.aspx",
-    "preview_image": "img/previews/Waltz_No_1_Op_57.png"
+    "preview_image": "img/mp3_logo.png"
   },
   {
     "id": "etude-no-3-op-60",
     "title": "Etude no 3 Op. 60",
     "composer": "Traditional",
     "difficulty": "Intermediate",
-    "category": "popular",
-    "price": "$3.99",
+    "category": "mp3 audio",
+    "price": "$1.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1292098/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1292098/Product.aspx",
-    "preview_image": "img/previews/Waltz_No_1_Op_57.png"
+    "preview_image": "img/mp3_logo.png"
   },
   {
     "id": "etude-no-2-op-69",
@@ -1192,79 +1968,81 @@
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1292088/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1292088/Product.aspx",
-    "preview_image": "img/previews/Waltz_No_1_Op_57.png"
+    "preview_image": "img/previews/Prelude_No_2.png"
   },
   {
     "id": "etude-no-1-op-60",
     "title": "Etude no 1 Op. 60",
     "composer": "Traditional",
     "difficulty": "Intermediate",
-    "category": "popular",
-    "price": "$3.99",
+    "category": "mp3 audio",
+    "price": "$1.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1291605/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1291605/Product.aspx",
-    "preview_image": "img/previews/Waltz_No_1_Op_57.png"
+    "preview_image": "img/mp3_logo.png"
   },
   {
     "id": "cello-suite-no-3-mvt-1",
     "title": "Cello Suite no 3 mvt 1",
     "composer": "Johann Sebastian Bach",
     "difficulty": "Advanced",
-    "category": "classical",
-    "price": "$5.99",
+    "category": "mp3 audio",
+    "price": "$1.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1291604/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1291604/Product.aspx",
-    "preview_image": "img/previews/Waltz_No_1_Op_57.png"
+    "preview_image": "img/mp3_logo.png"
   },
   {
     "id": "cello-suite-no-3-bourree-2",
     "title": "Cello Suite no 3 Bourree 2",
     "composer": "Johann Sebastian Bach",
     "difficulty": "Advanced",
-    "category": "classical",
-    "price": "$5.99",
+    "category": "mp3 audio",
+    "price": "$1.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1291522/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1291522/Product.aspx",
-    "preview_image": "img/previews/Prelude_No_2.png"
+    "preview_image": "img/mp3_logo.png"
   },
   {
     "id": "cello-suite-no-3-bourree-1",
     "title": "Cello Suite no 3 Bourree 1",
     "composer": "Johann Sebastian Bach",
     "difficulty": "Advanced",
-    "category": "classical",
-    "price": "$5.99",
+    "category": "mp3 audio",
+    "price": "$1.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1291521/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1291521/Product.aspx",
-    "preview_image": "img/previews/Waltz_No_1_Op_57.png"
+    "preview_image": "img/mp3_logo.png"
   },
   {
     "id": "cello-suite-3-mvt-ll-allemande",
     "title": "Cello Suite 3 mvt ll Allemande",
     "composer": "Johann Sebastian Bach",
     "difficulty": "Advanced",
-    "category": "classical",
+    "category": "mp3 audio",
     "categories": [
       "classical",
       "mp3 audio"
     ],
     "price": "$1.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1291519/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1291519/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1291519/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
   },
   {
     "id": "cello-suite-no-3-mvt-lll-courante",
     "title": "Cello Suite no 3 mvt lll Courante",
     "composer": "Johann Sebastian Bach",
     "difficulty": "Advanced",
-    "category": "classical",
+    "category": "mp3 audio",
     "categories": [
       "classical",
       "mp3 audio"
     ],
     "price": "$1.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1291517/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1291517/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1291517/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
   },
   {
     "id": "tarantello-napoletana",
@@ -1352,7 +2130,7 @@
     "price": "$5.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1280908/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1280908/Product.aspx",
-    "preview_image": "img/previews/Waltz_No_1_Op_57.png"
+    "preview_image": "img/previews/Nocturne_Op_9_No_2_-_Chopin-preview.png"
   },
   {
     "id": "nocturne-op-48-no-1",
@@ -1363,7 +2141,7 @@
     "price": "$5.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1277295/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1277295/Product.aspx",
-    "preview_image": "img/previews/Waltz_No_1_Op_57.png"
+    "preview_image": "img/previews/Nocturne_Op_9_No_2_-_Chopin-preview.png"
   },
   {
     "id": "5-scale-forms-for-guitar",
@@ -1373,7 +2151,8 @@
     "category": "theory",
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1273053/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1273053/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1273053/Product.aspx",
+    "preview_image": "img/previews/Kuu_Gl_-_Swan_Lake_Theme_For_Guitar-preview.png"
   },
   {
     "id": "waltz-op-69-no-9-2",
@@ -1384,7 +2163,7 @@
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1273007/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1273007/Product.aspx",
-    "preview_image": "img/previews/Waltz_No_1_Op_57.png"
+    "preview_image": "img/previews/Waltz_Op_69_No_2_Combine_02_10_23-preview.png"
   },
   {
     "id": "fox-nfl-theme",
@@ -1405,7 +2184,8 @@
     "category": "theory",
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1270919/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1270919/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1270919/Product.aspx",
+    "preview_image": "img/previews/triad-chord-worksheet-smdpreview.png"
   },
   {
     "id": "drowsy-maggie",
@@ -1414,8 +2194,8 @@
     "difficulty": "Intermediate",
     "category": "folk world",
     "price": "$3.99",
-    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1270919/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1270919/Product.aspx",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1266866/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1266866/Product.aspx",
     "preview_image": "img/previews/Drowsy_Maggie_Guitar_7-preview.png"
   },
   {
@@ -1425,8 +2205,8 @@
     "difficulty": "Intermediate",
     "category": "traditional",
     "price": "$3.99",
-    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1270919/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1270919/Product.aspx",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1266773/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1266773/Product.aspx",
     "preview_image": "img/previews/Entertainer_6-preview.png"
   },
   {
@@ -1436,8 +2216,8 @@
     "difficulty": "Intermediate",
     "category": "traditional holiday",
     "price": "$3.99",
-    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1270919/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1270919/Product.aspx",
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1265565/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1265565/Product.aspx",
     "preview_image": "img/previews/Star Spangled Banner Sib 8 Combination-preview.png"
   },
   {
@@ -1460,7 +2240,7 @@
     "price": "$5.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1262867/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1262867/Product.aspx",
-    "preview_image": "img/previews/Waltz_No_1_Op_57.png"
+    "preview_image": "img/previews/Prelude_No_2.png"
   },
   {
     "id": "la-canción-del-emperador",
@@ -1482,7 +2262,7 @@
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1259404/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1259404/Product.aspx",
-    "preview_image": "img/previews/Study_No_13_Modes_of_D_Major.png"
+    "preview_image": "img/previews/Secondary_Dominance_Study_8-4-25-preview.png"
   },
   {
     "id": "study-no-11-dynamics",
@@ -1493,7 +2273,7 @@
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1259388/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1259388/Product.aspx",
-    "preview_image": "img/previews/Study_No_13_Modes_of_D_Major.png"
+    "preview_image": "img/previews/Study - Dynamics - Brian Streckfus-preview.png"
   },
   {
     "id": "study-no-10-modes-of-c-major",
@@ -1504,7 +2284,7 @@
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1259365/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1259365/Product.aspx",
-    "preview_image": "img/previews/Study_No_13_Modes_of_D_Major.png"
+    "preview_image": "img/previews/Modes_of_D_Major_-_Streckfus_-_Oct_2025-preview.png"
   },
   {
     "id": "g-major-e-minor-irish-folk",
@@ -1514,7 +2294,8 @@
     "category": "world",
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1874374/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1874374/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1874374/Product.aspx",
+    "preview_image": "img/previews/Major_+_minor_+_Penta_Forms-preview.png"
   },
   {
     "id": "nocturne-op9-no2",
@@ -1525,7 +2306,7 @@
     "price": "$5.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1874274/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1874274/Product.aspx",
-    "preview_image": "img/previews/chopin-nocturne-op37-1-preview.png"
+    "preview_image": "img/previews/Nocturne_Op_9_No_2_-_Chopin-preview.png"
   },
   {
     "id": "g-harmonic-minor-backing-track-d-jewish-scale",
@@ -1635,7 +2416,7 @@
     "price": "$2.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1256277/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1256277/Product.aspx",
-    "preview_image": "img/previews/Blank Guitar Sheet Music TAB Chord diagram v5-preview.png"
+    "preview_image": "img/previews/Brian's_Blank_Bass_Manuscript-preview.png"
   },
   {
     "id": "blank-guitar-sheet-music",
@@ -1677,9 +2458,9 @@
     "difficulty": "Intermediate",
     "category": "classical",
     "price": "$3.99",
-    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1252173/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1252173/Product.aspx",
-    "preview_image": "img/previews/Waltz_No_1_Op_57.png"
+    "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1252171/Product.aspx",
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1252171/Product.aspx",
+    "preview_image": "img/previews/Gnossienne_No_1_Combination_Version_3-preview.png"
   },
   {
     "id": "moonlight-sonata-1st-movement",
@@ -1756,7 +2537,7 @@
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1247833/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1247833/Product.aspx",
-    "preview_image": "img/previews/Waltz_No_1_Op_57.png"
+    "preview_image": "img/previews/Waltz_A_Minor_-_Opus_Posth_B_150_-_F_F_Chopin_2-preview.png"
   },
   {
     "id": "flow-my-tears",
@@ -1833,7 +2614,7 @@
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1235452/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1235452/Product.aspx",
-    "preview_image": "img/previews/Chord_Progression_Generators.png"
+    "preview_image": "img/previews/All Chord Progression Generators (1)-preview.png"
   },
   {
     "id": "a-minor-chord-progression-generator-guitar-7th-jazz-chords",
@@ -1940,7 +2721,11 @@
     "composer": "Traditional",
     "difficulty": "Intermediate",
     "category": "mp3 audio",
-    "tags": ["mp3", "rap", "hip hop"],
+    "tags": [
+      "mp3",
+      "rap",
+      "hip hop"
+    ],
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1233991/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1233991/Product.aspx",
@@ -1950,7 +2735,8 @@
       "full_audio": "audio/fulldownloads/off-kilter-grit-120-bpm-a-minor.mp3",
       "stripe_payment_link": "https://buy.stripe.com/YOUR_PAYMENT_LINK_HERE",
       "purchase_page": "audio-purchase.html?track=off-kiltergrit-120-bpm-a-minor"
-    }
+    },
+    "preview_image": "img/mp3_logo.png"
   },
   {
     "id": "a-harmonic-minor-chord-progression-generator-for-guitars-sma",
@@ -2005,7 +2791,7 @@
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1231854/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1231854/Product.aspx",
-    "preview_image": "img/previews/Study - Dynamics - Brian Streckfus-preview.png"
+    "preview_image": "img/previews/d-egyptian-etude-smdpreview.png"
   },
   {
     "id": "lost-boy",
@@ -2027,7 +2813,7 @@
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1229627/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1229627/Product.aspx",
-    "preview_image": "img/previews/Study_No_13_Modes_of_D_Major.png"
+    "preview_image": "img/previews/Study_No_6_+_7_-_Streckfus-preview.png"
   },
   {
     "id": "canción-del-emperador",
@@ -2060,7 +2846,7 @@
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1226179/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1226179/Product.aspx",
-    "preview_image": "img/previews/Teardrops_On_My_Guitar.png"
+    "preview_image": "img/previews/My_Heart_will_Go_On_4.0-preview.png"
   },
   {
     "id": "we-three-kings",
@@ -2126,7 +2912,7 @@
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1222105/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1222105/Product.aspx",
-    "preview_image": "img/previews/Dust_In_The_Wind.png"
+    "preview_image": "img/previews/Saints_Go_Marching_In_6-preview.png"
   },
   {
     "id": "red-river-valley",
@@ -2148,7 +2934,7 @@
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1222016/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1222016/Product.aspx",
-    "preview_image": "img/previews/Dust_In_The_Wind.png"
+    "preview_image": "img/previews/Mountain King 6-preview.png"
   },
   {
     "id": "god-rest-ye-merry-gentlemen",
@@ -2214,7 +3000,7 @@
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1221059/Product.aspx",
     "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1221059/Product.aspx",
-    "preview_image": "img/previews/Dust_In_The_Wind.png"
+    "preview_image": "img/previews/Down_in_the_Valley_6-preview.png"
   },
   {
     "id": "deep-river",
@@ -2323,7 +3109,8 @@
     "category": "mp3 audio",
     "price": "$1.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1910485/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1910485/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1910485/Product.aspx",
+    "preview_image": "img/mp3_logo.png"
   },
   {
     "id": "prelude-i-expectations-instrumental-ambient",
@@ -2773,17 +3560,19 @@
     "category": "jazz",
     "price": "$3.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1905005/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1905005/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1905005/Product.aspx",
+    "preview_image": "img/previews/autumn-leaves-arr-brian-streckfus-smdpreview.png"
   },
   {
     "id": "chopin-prelude-e-minor-op28-no4-arr-brian-streckfus",
     "title": "Prelude in E minor Op. 28 No. 4 (arr. Brian Streckfus)",
-    "composer": "Fr\u00e9d\u00e9ric Chopin",
+    "composer": "Frédéric Chopin",
     "difficulty": "Advanced",
     "category": "classical",
     "price": "$5.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1901242/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1901242/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1901242/Product.aspx",
+    "preview_image": "img/previews/Prelude_No_2.png"
   },
   {
     "id": "rockin-around-the-christmas-tree-arr-brian-streckfus",
@@ -2793,7 +3582,8 @@
     "category": "holiday",
     "price": "$2.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1889911/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1889911/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1889911/Product.aspx",
+    "preview_image": "img/previews/Its_Beginning_To_Look_a_Lot_Like_Christmas-preview.png"
   },
   {
     "id": "5-pentatonic-forms-brian-streckfus",
@@ -2803,7 +3593,8 @@
     "category": "theory",
     "price": "$1.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1963833/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1963833/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1963833/Product.aspx",
+    "preview_image": "img/previews/Major_+_Penta_Forms-preview.png"
   },
   {
     "id": "just-remember-i-love-you-arr-brian-streckfus",
@@ -2813,7 +3604,8 @@
     "category": "popular country",
     "price": "$2.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1963803/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1963803/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1963803/Product.aspx",
+    "preview_image": "img/previews/just-remember-i-love-you-arr-brian-streckfus-smdpreview.png"
   },
   {
     "id": "c-sharp-dorian-funk-backing-track-110-bpm",
@@ -2834,7 +3626,8 @@
     "category": "theory",
     "price": "$1.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1940345/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1940345/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1940345/Product.aspx",
+    "preview_image": "img/previews/the-most-beautiful-guitar-scales-and-theory-collection-smdpreview.png"
   },
   {
     "id": "lo-fi-eb-major-c-minor-backing-track",
@@ -2855,7 +3648,8 @@
     "category": "jazz blues",
     "price": "$6.49",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1932925/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1932925/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1932925/Product.aspx",
+    "preview_image": "img/previews/st-louis-blues-arr-brian-streckfus-bass-tab-smdpreview.png"
   },
   {
     "id": "all-12-keys-for-guitar-scale-chart-tab-sheet-music-letter-names",
@@ -2865,7 +3659,8 @@
     "category": "theory",
     "price": "$4.49",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1924139/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1924139/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1924139/Product.aspx",
+    "preview_image": "img/previews/all-12-keys-for-guitar-scale-chart-tab-sheet-music-letter-names-smdpreview.png"
   },
   {
     "id": "the-practical-guitarists-guide-to-music-theory",
@@ -2875,7 +3670,8 @@
     "category": "theory",
     "price": "$21.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1921901/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1921901/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1921901/Product.aspx",
+    "preview_image": "img/previews/the-practical-guitarists-guide-to-music-theory-smdpreview.png"
   },
   {
     "id": "all-12-harmonic-minor-scales-for-guitar",
@@ -2885,9 +3681,9 @@
     "category": "theory",
     "price": "$4.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1921661/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1921661/Product.aspx"
-  }
-  ,
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1921661/Product.aspx",
+    "preview_image": "img/previews/A_harmonic_minor_Roman_Numerals-preview.png"
+  },
   {
     "id": "the-essential-beginner-s-guitar-songbook-a-progressive-collection-arr-brian-streckfus",
     "title": "The Essential Beginner's Guitar Songbook - A Progressive Collection (arr. Brian Streckfus)",
@@ -2896,7 +3692,8 @@
     "category": "traditional folk",
     "price": "$19.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1921418/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1921418/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1921418/Product.aspx",
+    "preview_image": "img/previews/the-essential-beginner-s-guitar-songbook-a-progressive-collection-arr-brian-stre-smdpreview.png"
   },
   {
     "id": "she-will-be-loved-arr-brian-streckfus",
@@ -2906,6 +3703,7 @@
     "category": "popular",
     "price": "$2.99",
     "preview_url": "https://www.sheetmusicdirect.com/se/ID_No/1914633/Product.aspx",
-    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1914633/Product.aspx"
+    "sheet_music_direct_url": "https://www.sheetmusicdirect.com/se/ID_No/1914633/Product.aspx",
+    "preview_image": "img/previews/she-will-be-loved-arr-brian-streckfus-smdpreview.png"
   }
 ]
