@@ -1,11 +1,11 @@
 {
   "action": "buy",
-  "symbol": "HYPE/USD",
-  "quantity": 1.6228497241155468,
-  "price": 61.56,
+  "symbol": "CRV/USD",
+  "quantity": 591.3660555884093,
+  "price": 0.1689,
   "source": "MASTER_BOT_162",
   "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-  "timestamp": "2026-11-29T10:06:30.925105Z",
-  "received_at": "2026-11-29T10:06:30.925118Z",
-  "id": "2026-11-29T10:06:30.925118Z-HYPE/USD-buy"
+  "timestamp": "2026-11-29T14:01:14.137940Z",
+  "received_at": "2026-11-29T14:01:14.137976Z",
+  "id": "2026-11-29T14:01:14.137976Z-CRV/USD-buy"
 }
