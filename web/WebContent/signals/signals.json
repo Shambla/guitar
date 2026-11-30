@@ -1,6 +1,50 @@
 [
   {
     "action": "sell",
+    "symbol": "CRV/USD",
+    "quantity": 0.0,
+    "price": 0.1704,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-11-30T03:06:24.208727Z",
+    "received_at": "2026-11-30T03:06:24.208741Z",
+    "id": "2026-11-30T03:06:24.208741Z-CRV/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "CRV/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-11-30T03:06:23.612036Z",
+    "received_at": "2026-11-30T03:06:23.612053Z",
+    "id": "2026-11-30T03:06:23.612053Z-CRV/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "NEAR/USD",
+    "quantity": 0.00019505,
+    "price": 2.9808,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-11-30T03:01:09.804852Z",
+    "received_at": "2026-11-30T03:01:09.804865Z",
+    "id": "2026-11-30T03:01:09.804865Z-NEAR/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "NEAR/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-11-30T03:01:07.937145Z",
+    "received_at": "2026-11-30T03:01:07.937160Z",
+    "id": "2026-11-30T03:01:07.937160Z-NEAR/USD-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "RENDER/USD",
     "quantity": 0.01,
     "price": 1.3124,
