@@ -1,11 +1,11 @@
 {
-  "action": "buy",
-  "symbol": "PLSX/DAI",
-  "quantity": 100.0,
-  "price": null,
-  "source": "PulseChain DeFi",
-  "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-  "timestamp": "2026-11-30T20:08:04.080678Z",
-  "received_at": "2026-11-30T20:08:04.080725Z",
-  "id": "2026-11-30T20:08:04.080725Z-PLSX/DAI-buy"
+  "action": "sell",
+  "symbol": "ETH/USD",
+  "quantity": 0.0,
+  "price": 1620.68,
+  "source": "MASTER_BOT_162",
+  "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+  "timestamp": "2026-11-30T20:24:33.249254Z",
+  "received_at": "2026-11-30T20:24:33.250390Z",
+  "id": "2026-11-30T20:24:33.250390Z-ETH/USD-sell"
 }
