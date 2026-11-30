@@ -1,6 +1,17 @@
 [
   {
     "action": "sell",
+    "symbol": "PLSX/DAI",
+    "quantity": 100.0,
+    "price": null,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-11-30T08:01:17.446093Z",
+    "received_at": "2026-11-30T08:01:17.446107Z",
+    "id": "2026-11-30T08:01:17.446107Z-PLSX/DAI-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "HEX/DAI",
     "quantity": 100.0,
     "price": null,
@@ -2867,60 +2878,5 @@
     "timestamp": "2026-11-23T08:06:17.932784Z",
     "received_at": "2026-11-23T08:06:17.932803Z",
     "id": "2026-11-23T08:06:17.932803Z-PLSX/DAI-sell"
-  },
-  {
-    "action": "buy",
-    "symbol": "TAO/USD",
-    "quantity": 0.5224933382099378,
-    "price": 191.2,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-11-23T07:00:56.950113Z",
-    "received_at": "2026-11-23T07:00:56.950133Z",
-    "id": "2026-11-23T07:00:56.950133Z-TAO/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "TAO/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-11-23T07:00:49.705222Z",
-    "received_at": "2026-11-23T07:00:49.705816Z",
-    "id": "2026-11-23T07:00:49.705816Z-TAO/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "ETH/USD",
-    "quantity": 0.07529466,
-    "price": 1726.28,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON; position sized by JSON count",
-    "timestamp": "2026-11-23T06:11:51.991221Z",
-    "received_at": "2026-11-23T06:11:51.991280Z",
-    "id": "2026-11-23T06:11:51.991280Z-ETH/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "CRV/USD",
-    "quantity": 545.8515283842795,
-    "price": 0.183,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-11-23T06:06:32.613007Z",
-    "received_at": "2026-11-23T06:06:32.613022Z",
-    "id": "2026-11-23T06:06:32.613022Z-CRV/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "CRV/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-11-23T06:00:40.867801Z",
-    "received_at": "2026-11-23T06:00:40.867968Z",
-    "id": "2026-11-23T06:00:40.867968Z-CRV/USD-buy"
   }
 ]
