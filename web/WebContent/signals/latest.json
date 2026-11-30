@@ -1,11 +1,11 @@
 {
-  "action": "sell",
-  "symbol": "RENDER/USD",
-  "quantity": 100.0,
-  "price": null,
-  "source": "TradingView JSON",
-  "note": "🚫 JSON buy and sell conflict — no trade (weak / correlated signal)",
-  "timestamp": "2026-11-30T10:01:25.238151Z",
-  "received_at": "2026-11-30T10:01:25.238204Z",
-  "id": "2026-11-30T10:01:25.238204Z-RENDER/USD-sell"
+  "action": "buy",
+  "symbol": "HYPE/USD",
+  "quantity": 1.5554518587649713,
+  "price": 64.23,
+  "source": "MASTER_BOT_162",
+  "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+  "timestamp": "2026-11-30T14:01:24.676299Z",
+  "received_at": "2026-11-30T14:01:24.676317Z",
+  "id": "2026-11-30T14:01:24.676317Z-HYPE/USD-buy"
 }
