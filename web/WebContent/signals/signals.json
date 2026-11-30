@@ -1,6 +1,50 @@
 [
   {
     "action": "sell",
+    "symbol": "RENDER/USD",
+    "quantity": 0.01,
+    "price": 1.3124,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-11-30T03:00:50.315930Z",
+    "received_at": "2026-11-30T03:00:50.315949Z",
+    "id": "2026-11-30T03:00:50.315949Z-RENDER/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "RENDER/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-11-30T03:00:49.410906Z",
+    "received_at": "2026-11-30T03:00:49.411030Z",
+    "id": "2026-11-30T03:00:49.411030Z-RENDER/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "TAO/USD",
+    "quantity": 0.5251,
+    "price": 185.09,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-11-30T02:01:42.269734Z",
+    "received_at": "2026-11-30T02:01:42.269750Z",
+    "id": "2026-11-30T02:01:42.269750Z-TAO/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "TAO/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-11-30T02:01:20.084730Z",
+    "received_at": "2026-11-30T02:01:20.084749Z",
+    "id": "2026-11-30T02:01:20.084749Z-TAO/USD-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "FET/USD",
     "quantity": 0.03850811,
     "price": 0.12379,
@@ -2735,38 +2779,5 @@
     "timestamp": "2026-11-23T06:00:40.867801Z",
     "received_at": "2026-11-23T06:00:40.867968Z",
     "id": "2026-11-23T06:00:40.867968Z-CRV/USD-buy"
-  },
-  {
-    "action": "sell",
-    "symbol": "HEX/DAI",
-    "quantity": 100.0,
-    "price": null,
-    "source": "PulseChain DeFi",
-    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-    "timestamp": "2026-11-23T02:07:08.009898Z",
-    "received_at": "2026-11-23T02:07:08.009924Z",
-    "id": "2026-11-23T02:07:08.009924Z-HEX/DAI-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "BNB/USD",
-    "quantity": 0.0,
-    "price": 555.17,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-11-23T02:01:38.212549Z",
-    "received_at": "2026-11-23T02:01:38.212570Z",
-    "id": "2026-11-23T02:01:38.212570Z-BNB/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "BNB/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-11-23T02:01:29.548370Z",
-    "received_at": "2026-11-23T02:01:29.548391Z",
-    "id": "2026-11-23T02:01:29.548391Z-BNB/USD-sell"
   }
 ]
