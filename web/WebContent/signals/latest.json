@@ -1,11 +1,11 @@
 {
-  "action": "buy",
-  "symbol": "ETH/USD",
-  "quantity": 0.07964173,
-  "price": 1636.78,
-  "source": "MASTER_BOT_162",
-  "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON; position sized by JSON count",
-  "timestamp": "2026-11-30T14:07:00.587496Z",
-  "received_at": "2026-11-30T14:07:00.587510Z",
-  "id": "2026-11-30T14:07:00.587510Z-ETH/USD-buy"
+  "action": "sell",
+  "symbol": "NEAR/USD",
+  "quantity": 100.0,
+  "price": null,
+  "source": "TradingView JSON",
+  "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+  "timestamp": "2026-11-30T15:01:00.419386Z",
+  "received_at": "2026-11-30T15:01:00.419402Z",
+  "id": "2026-11-30T15:01:00.419402Z-NEAR/USD-sell"
 }
