@@ -5,7 +5,7 @@
   "price": null,
   "source": "TradingView JSON",
   "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-  "timestamp": "2026-11-30T15:01:00.419386Z",
-  "received_at": "2026-11-30T15:01:00.419402Z",
-  "id": "2026-11-30T15:01:00.419402Z-NEAR/USD-sell"
+  "timestamp": "2026-11-30T20:00:53.958647Z",
+  "received_at": "2026-11-30T20:00:53.958802Z",
+  "id": "2026-11-30T20:00:53.958802Z-NEAR/USD-sell"
 }
