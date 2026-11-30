@@ -1,11 +1,11 @@
 {
-  "action": "buy",
-  "symbol": "FET/USD",
+  "action": "sell",
+  "symbol": "RENDER/USD",
   "quantity": 100.0,
   "price": null,
   "source": "TradingView JSON",
   "note": "🚫 JSON buy and sell conflict — no trade (weak / correlated signal)",
-  "timestamp": "2026-11-30T10:01:11.710647Z",
-  "received_at": "2026-11-30T10:01:11.710660Z",
-  "id": "2026-11-30T10:01:11.710660Z-FET/USD-buy"
+  "timestamp": "2026-11-30T10:01:25.238151Z",
+  "received_at": "2026-11-30T10:01:25.238204Z",
+  "id": "2026-11-30T10:01:25.238204Z-RENDER/USD-sell"
 }
