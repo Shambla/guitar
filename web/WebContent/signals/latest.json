@@ -1,11 +1,11 @@
 {
   "action": "sell",
-  "symbol": "PLSX/DAI",
+  "symbol": "NEAR/USD",
   "quantity": 100.0,
   "price": null,
-  "source": "PulseChain DeFi",
-  "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-  "timestamp": "2026-12-01T20:09:54.788223Z",
-  "received_at": "2026-12-01T20:09:54.788240Z",
-  "id": "2026-12-01T20:09:54.788240Z-PLSX/DAI-sell"
+  "source": "TradingView JSON",
+  "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+  "timestamp": "2026-12-01T23:00:40.731046Z",
+  "received_at": "2026-12-01T23:00:40.731372Z",
+  "id": "2026-12-01T23:00:40.731372Z-NEAR/USD-sell"
 }
