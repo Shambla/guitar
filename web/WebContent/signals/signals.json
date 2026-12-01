@@ -1,5 +1,27 @@
 [
   {
+    "action": "sell",
+    "symbol": "NEAR/USD",
+    "quantity": 0.00019505,
+    "price": 3.083,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-12-01T02:00:58.782616Z",
+    "received_at": "2026-12-01T02:00:58.782634Z",
+    "id": "2026-12-01T02:00:58.782634Z-NEAR/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "NEAR/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-01T02:00:52.288253Z",
+    "received_at": "2026-12-01T02:00:52.288290Z",
+    "id": "2026-12-01T02:00:52.288290Z-NEAR/USD-sell"
+  },
+  {
     "action": "info",
     "symbol": "XLK",
     "price": 160.14999389648438,
