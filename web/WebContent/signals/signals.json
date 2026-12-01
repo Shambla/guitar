@@ -1,6 +1,17 @@
 [
   {
     "action": "sell",
+    "symbol": "PLSX/DAI",
+    "quantity": 100.0,
+    "price": null,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-01T08:07:36.410364Z",
+    "received_at": "2026-12-01T08:07:36.410387Z",
+    "id": "2026-12-01T08:07:36.410387Z-PLSX/DAI-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "FET/USD",
     "quantity": 0.03850811,
     "price": 0.1218,
