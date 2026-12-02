@@ -1,11 +1,11 @@
 {
   "action": "buy",
-  "symbol": "CRV/USD",
-  "quantity": 582.0721769499418,
-  "price": 0.1716,
-  "source": "MASTER_BOT_162",
-  "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-  "timestamp": "2026-12-02T10:06:49.728994Z",
-  "received_at": "2026-12-02T10:06:49.729009Z",
-  "id": "2026-12-02T10:06:49.729009Z-CRV/USD-buy"
+  "symbol": "HYPE/USD",
+  "quantity": 100.0,
+  "price": null,
+  "source": "TradingView JSON",
+  "note": "🚫 JSON buy and sell conflict — no trade (weak / correlated signal)",
+  "timestamp": "2026-12-02T14:01:08.337195Z",
+  "received_at": "2026-12-02T14:01:08.337210Z",
+  "id": "2026-12-02T14:01:08.337210Z-HYPE/USD-buy"
 }
