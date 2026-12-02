@@ -1,11 +1,11 @@
 {
   "action": "buy",
-  "symbol": "HEX/DAI",
+  "symbol": "PLSX/DAI",
   "quantity": 100.0,
   "price": null,
   "source": "PulseChain DeFi",
   "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-  "timestamp": "2026-12-02T02:23:06.624533Z",
-  "received_at": "2026-12-02T02:23:06.625014Z",
-  "id": "2026-12-02T02:23:06.625014Z-HEX/DAI-buy"
+  "timestamp": "2026-12-02T08:23:53.648761Z",
+  "received_at": "2026-12-02T08:23:53.649107Z",
+  "id": "2026-12-02T08:23:53.649107Z-PLSX/DAI-buy"
 }
