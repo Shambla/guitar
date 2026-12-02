@@ -1,11 +1,11 @@
 {
-  "action": "buy",
-  "symbol": "HYPE/USD",
-  "quantity": 100.0,
-  "price": null,
-  "source": "TradingView JSON",
-  "note": "🚫 JSON buy and sell conflict — no trade (weak / correlated signal)",
-  "timestamp": "2026-12-02T14:01:08.337195Z",
-  "received_at": "2026-12-02T14:01:08.337210Z",
-  "id": "2026-12-02T14:01:08.337210Z-HYPE/USD-buy"
+  "action": "sell",
+  "symbol": "ETH/USD",
+  "quantity": 0.0,
+  "price": 1658.27,
+  "source": "MASTER_BOT_162",
+  "note": "🔴 HMM Extreme (regime-only, no JSON confirmation needed)",
+  "timestamp": "2026-12-02T15:52:22.173929Z",
+  "received_at": "2026-12-02T15:52:22.173943Z",
+  "id": "2026-12-02T15:52:22.173943Z-ETH/USD-sell"
 }

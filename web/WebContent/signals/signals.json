@@ -1,5 +1,38 @@
 [
   {
+    "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.0,
+    "price": 1658.27,
+    "source": "MASTER_BOT_162",
+    "note": "🔴 HMM Extreme (regime-only, no JSON confirmation needed)",
+    "timestamp": "2026-12-02T15:52:22.173929Z",
+    "received_at": "2026-12-02T15:52:22.173943Z",
+    "id": "2026-12-02T15:52:22.173943Z-ETH/USD-sell"
+  },
+  {
+    "action": "buy",
+    "symbol": "CRV/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "🚫 JSON buy and sell conflict — no trade (weak / correlated signal)",
+    "timestamp": "2026-12-02T14:01:21.444194Z",
+    "received_at": "2026-12-02T14:01:21.444210Z",
+    "id": "2026-12-02T14:01:21.444210Z-CRV/USD-buy"
+  },
+  {
+    "action": "sell",
+    "symbol": "TAO/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "🚫 JSON buy and sell conflict — no trade (weak / correlated signal)",
+    "timestamp": "2026-12-02T14:01:19.695182Z",
+    "received_at": "2026-12-02T14:01:19.695200Z",
+    "id": "2026-12-02T14:01:19.695200Z-TAO/USD-sell"
+  },
+  {
     "action": "buy",
     "symbol": "HYPE/USD",
     "quantity": 100.0,
@@ -3362,38 +3395,5 @@
     "timestamp": "2026-11-27T14:00:49.500126Z",
     "received_at": "2026-11-27T14:00:49.500153Z",
     "id": "2026-11-27T14:00:49.500153Z-CRV/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "CRV/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-11-27T14:00:48.293134Z",
-    "received_at": "2026-11-27T14:00:48.293520Z",
-    "id": "2026-11-27T14:00:48.293520Z-CRV/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "CRV/USD",
-    "quantity": 0.0,
-    "price": 0.1746,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-11-26T23:00:35.609873Z",
-    "received_at": "2026-11-26T23:00:35.609890Z",
-    "id": "2026-11-26T23:00:35.609890Z-CRV/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "CRV/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-11-26T23:00:33.534514Z",
-    "received_at": "2026-11-26T23:00:33.534739Z",
-    "id": "2026-11-26T23:00:33.534739Z-CRV/USD-sell"
   }
 ]
