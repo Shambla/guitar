@@ -1,16 +1,5 @@
 [
   {
-    "action": "buy",
-    "symbol": "FET/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-12-02T17:01:13.085468Z",
-    "received_at": "2026-12-02T17:01:13.085480Z",
-    "id": "2026-12-02T17:01:13.085480Z-FET/USD-buy"
-  },
-  {
     "action": "info",
     "symbol": "XLK",
     "price": 161.85000610351562,
@@ -486,9 +475,9 @@
     "source": "MAIN_stock_strat12",
     "note": "Below thresholds | buy 12/16 | sell 12/13",
     "mixed_signal": false,
-    "timestamp": "2026-12-02T01:06:46.907299Z",
-    "received_at": "2026-12-02T01:06:46.907299Z",
-    "id": "2026-12-02T01:06:46.907299Z-PPLT-info",
+    "timestamp": "2026-12-02T17:03:35.375144Z",
+    "received_at": "2026-12-02T17:03:35.375144Z",
+    "id": "2026-12-02T17:03:35.375144Z-PPLT-info",
     "threshold_met": false,
     "buy_score": 12,
     "sell_score": 12,
@@ -1899,6 +1888,17 @@
     "yield_curve_sell_vote": false,
     "yield_curve_buy_vote": false,
     "reasons": "trend up, strong trend (ADX), volume present, price not extremely extended, not Friday, Monday timing, Keltner squeeze, bounce, or break up, ATR channel squeeze, bounce, or break up, OBV rising or bullish divergence, SuperTrend bullish, Stochastic RSI oversold, MACD above zero or cross up, Parabolic SAR bullish, rate of change positive, volume profile support or breakout, above VWAP or volume rising, volume rate of change positive, Kalman moving average support"
+  },
+  {
+    "action": "buy",
+    "symbol": "FET/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-02T17:01:13.085468Z",
+    "received_at": "2026-12-02T17:01:13.085480Z",
+    "id": "2026-12-02T17:01:13.085480Z-FET/USD-buy"
   },
   {
     "action": "sell",
