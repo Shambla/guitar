@@ -8,29 +8,37 @@
   "bullish": [
     {
       "symbol": "XLC",
-      "now_rank": 7,
+      "now_rank": 2,
       "from_rank": 20,
-      "move": 13,
-      "return_1m_pct": 3.8,
-      "blurb": "Was about #20 outside the top 10, now #7. 1-month return +3.8%."
+      "move": 18,
+      "return_1m_pct": 9.4,
+      "blurb": "Was about #20 outside the top 10, now #2. 1-month return +9.4%."
+    },
+    {
+      "symbol": "XLI",
+      "now_rank": 10,
+      "from_rank": 17,
+      "move": 7,
+      "return_1m_pct": -0.3,
+      "blurb": "Was about #17 outside the top 10, now #10. 1-month return -0.3%."
     },
     {
       "symbol": "F",
-      "now_rank": 4,
+      "now_rank": 8,
       "from_rank": 11,
-      "move": 7,
-      "return_1m_pct": 5.3,
-      "blurb": "Was about #11 outside the top 10, now #4. 1-month return +5.3%."
+      "move": 3,
+      "return_1m_pct": 0.5,
+      "blurb": "Was about #11 outside the top 10, now #8. 1-month return +0.5%."
     }
   ],
   "bearish": [
     {
-      "symbol": "XLV",
-      "now_rank": 8,
-      "from_rank": 1,
-      "move": 7,
-      "return_1m_pct": 2.8,
-      "blurb": "Was about #1 in the top 3, now #8. 1-month return +2.8%."
+      "symbol": "XLP",
+      "now_rank": 5,
+      "from_rank": 2,
+      "move": 3,
+      "return_1m_pct": 2.0,
+      "blurb": "Was about #2 in the top 3, now #5. 1-month return +2.0%."
     }
   ]
 }
