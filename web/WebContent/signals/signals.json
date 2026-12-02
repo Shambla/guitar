@@ -1,5 +1,16 @@
 [
   {
+    "action": "buy",
+    "symbol": "HEX/DAI",
+    "quantity": 100.0,
+    "price": null,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-02T02:23:06.624533Z",
+    "received_at": "2026-12-02T02:23:06.625014Z",
+    "id": "2026-12-02T02:23:06.625014Z-HEX/DAI-buy"
+  },
+  {
     "action": "info",
     "symbol": "XLK",
     "price": 161.85000610351562,
