@@ -1,6 +1,39 @@
 [
   {
     "action": "buy",
+    "symbol": "RENDER/USD",
+    "quantity": 83.166999334664,
+    "price": 1.2012,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-12-04T14:15:39.831873Z",
+    "received_at": "2026-12-04T14:15:39.831886Z",
+    "id": "2026-12-04T14:15:39.831886Z-RENDER/USD-buy"
+  },
+  {
+    "action": "buy",
+    "symbol": "ETH/USD",
+    "quantity": 0.06336171938361719,
+    "price": 1576.66,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-12-04T14:14:33.441505Z",
+    "received_at": "2026-12-04T14:14:33.441515Z",
+    "id": "2026-12-04T14:14:33.441515Z-ETH/USD-buy"
+  },
+  {
+    "action": "buy",
+    "symbol": "FET/USD",
+    "quantity": 847.74499830451,
+    "price": 0.11784,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-12-04T14:14:33.413319Z",
+    "received_at": "2026-12-04T14:14:33.413332Z",
+    "id": "2026-12-04T14:14:33.413332Z-FET/USD-buy"
+  },
+  {
+    "action": "buy",
     "symbol": "NEAR/USD",
     "quantity": 30.14045451805413,
     "price": 3.3145,
@@ -3339,38 +3372,5 @@
     "timestamp": "2026-11-29T02:59:39.655758Z",
     "received_at": "2026-11-29T02:59:39.655773Z",
     "id": "2026-11-29T02:59:39.655773Z-ETH/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1643.35,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-    "timestamp": "2026-11-29T02:32:09.305093Z",
-    "received_at": "2026-11-29T02:32:09.305110Z",
-    "id": "2026-11-29T02:32:09.305110Z-ETH/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "HYPE/USD",
-    "quantity": 1.546,
-    "price": 62.35,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-11-29T02:08:15.960625Z",
-    "received_at": "2026-11-29T02:08:15.960645Z",
-    "id": "2026-11-29T02:08:15.960645Z-HYPE/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "CRV/USD",
-    "quantity": 0.0,
-    "price": 0.1714,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-11-29T02:01:57.525461Z",
-    "received_at": "2026-11-29T02:01:57.525523Z",
-    "id": "2026-11-29T02:01:57.525523Z-CRV/USD-sell"
   }
 ]
