@@ -3,6 +3,17 @@
     "action": "sell",
     "symbol": "ETH/USD",
     "quantity": 0.0,
+    "price": 1529.84,
+    "source": "MASTER_BOT_162",
+    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+    "timestamp": "2026-12-04T21:04:45.547927Z",
+    "received_at": "2026-12-04T21:04:45.547952Z",
+    "id": "2026-12-04T21:04:45.547952Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.0,
     "price": 1517.59,
     "source": "MASTER_BOT_162",
     "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
@@ -3315,16 +3326,5 @@
     "timestamp": "2026-11-29T10:00:55.252325Z",
     "received_at": "2026-11-29T10:00:55.252405Z",
     "id": "2026-11-29T10:00:55.252405Z-HYPE/USD-buy"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1644.56,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-    "timestamp": "2026-11-29T02:59:39.655758Z",
-    "received_at": "2026-11-29T02:59:39.655773Z",
-    "id": "2026-11-29T02:59:39.655773Z-ETH/USD-sell"
   }
 ]
