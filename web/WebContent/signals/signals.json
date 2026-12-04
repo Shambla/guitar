@@ -1,6 +1,17 @@
 [
   {
     "action": "buy",
+    "symbol": "NEAR/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-04T23:00:54.942914Z",
+    "received_at": "2026-12-04T23:00:54.942986Z",
+    "id": "2026-12-04T23:00:54.942986Z-NEAR/USD-buy"
+  },
+  {
+    "action": "buy",
     "symbol": "HYPE/USD",
     "quantity": 1.6095284081764043,
     "price": 62.07,
@@ -3315,16 +3326,5 @@
     "timestamp": "2026-11-29T14:01:14.137940Z",
     "received_at": "2026-11-29T14:01:14.137976Z",
     "id": "2026-11-29T14:01:14.137976Z-CRV/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "CRV/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-11-29T14:01:12.263666Z",
-    "received_at": "2026-11-29T14:01:12.263680Z",
-    "id": "2026-11-29T14:01:12.263680Z-CRV/USD-buy"
   }
 ]
