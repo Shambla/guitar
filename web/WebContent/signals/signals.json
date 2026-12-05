@@ -1,6 +1,17 @@
 [
   {
     "action": "buy",
+    "symbol": "FET/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-05T18:00:54.705175Z",
+    "received_at": "2026-12-05T18:00:54.705197Z",
+    "id": "2026-12-05T18:00:54.705197Z-FET/USD-buy"
+  },
+  {
+    "action": "buy",
     "symbol": "PLSX/DAI",
     "quantity": 100.0,
     "price": null,
@@ -3315,16 +3326,5 @@
     "timestamp": "2026-11-30T03:01:09.804852Z",
     "received_at": "2026-11-30T03:01:09.804865Z",
     "id": "2026-11-30T03:01:09.804865Z-NEAR/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "NEAR/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-11-30T03:01:07.937145Z",
-    "received_at": "2026-11-30T03:01:07.937160Z",
-    "id": "2026-11-30T03:01:07.937160Z-NEAR/USD-sell"
   }
 ]

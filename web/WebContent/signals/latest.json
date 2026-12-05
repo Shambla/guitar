@@ -1,11 +1,11 @@
 {
   "action": "buy",
-  "symbol": "PLSX/DAI",
+  "symbol": "FET/USD",
   "quantity": 100.0,
   "price": null,
-  "source": "PulseChain DeFi",
-  "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-  "timestamp": "2026-12-05T16:01:43.746855Z",
-  "received_at": "2026-12-05T16:01:43.746873Z",
-  "id": "2026-12-05T16:01:43.746873Z-PLSX/DAI-buy"
+  "source": "TradingView JSON",
+  "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+  "timestamp": "2026-12-05T18:00:54.705175Z",
+  "received_at": "2026-12-05T18:00:54.705197Z",
+  "id": "2026-12-05T18:00:54.705197Z-FET/USD-buy"
 }
