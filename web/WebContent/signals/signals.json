@@ -1,6 +1,17 @@
 [
   {
     "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.0,
+    "price": 1324.68,
+    "source": "MASTER_BOT_162",
+    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+    "timestamp": "2026-12-05T12:37:52.455278Z",
+    "received_at": "2026-12-05T12:37:52.455293Z",
+    "id": "2026-12-05T12:37:52.455293Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "FET/USD",
     "quantity": 0.03850811,
     "price": 0.09419,
@@ -3315,16 +3326,5 @@
     "timestamp": "2026-11-30T00:24:40.438357Z",
     "received_at": "2026-11-30T00:24:40.438533Z",
     "id": "2026-11-30T00:24:40.438533Z-ENS/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ENS/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-11-30T00:24:39.624288Z",
-    "received_at": "2026-11-30T00:24:39.625530Z",
-    "id": "2026-11-30T00:24:39.625530Z-ENS/USD-sell"
   }
 ]
