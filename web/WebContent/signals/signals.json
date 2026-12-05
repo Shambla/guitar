@@ -1,5 +1,16 @@
 [
   {
+    "action": "sell",
+    "symbol": "FET/USD",
+    "quantity": 1010.43850812,
+    "price": 0.09476,
+    "source": "MASTER_BOT_162",
+    "note": "emergency_spot_drop_hma",
+    "timestamp": "2026-12-05T18:38:44.625255Z",
+    "received_at": "2026-12-05T18:38:44.625266Z",
+    "id": "2026-12-05T18:38:44.625266Z-FET/USD-sell"
+  },
+  {
     "action": "buy",
     "symbol": "FET/USD",
     "quantity": 1031.778786628147,
@@ -3315,16 +3326,5 @@
     "timestamp": "2026-11-30T03:06:24.208727Z",
     "received_at": "2026-11-30T03:06:24.208741Z",
     "id": "2026-11-30T03:06:24.208741Z-CRV/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "CRV/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-11-30T03:06:23.612036Z",
-    "received_at": "2026-11-30T03:06:23.612053Z",
-    "id": "2026-11-30T03:06:23.612053Z-CRV/USD-sell"
   }
 ]
