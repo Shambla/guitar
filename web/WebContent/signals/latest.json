@@ -1,11 +1,11 @@
 {
   "action": "sell",
-  "symbol": "ETH/USD",
+  "symbol": "CRV/USD",
   "quantity": 0.0,
-  "price": 1324.68,
+  "price": 0.1215,
   "source": "MASTER_BOT_162",
-  "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-  "timestamp": "2026-12-05T12:37:52.455278Z",
-  "received_at": "2026-12-05T12:37:52.455293Z",
-  "id": "2026-12-05T12:37:52.455293Z-ETH/USD-sell"
+  "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+  "timestamp": "2026-12-05T13:01:31.431457Z",
+  "received_at": "2026-12-05T13:01:31.431477Z",
+  "id": "2026-12-05T13:01:31.431477Z-CRV/USD-sell"
 }
