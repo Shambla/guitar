@@ -3,6 +3,17 @@
     "action": "sell",
     "symbol": "ETH/USD",
     "quantity": 0.0,
+    "price": 1273.85,
+    "source": "MASTER_BOT_162",
+    "note": "🔴 HMM Extreme (regime-only, no JSON confirmation needed)",
+    "timestamp": "2026-12-05T13:41:18.502610Z",
+    "received_at": "2026-12-05T13:41:18.502638Z",
+    "id": "2026-12-05T13:41:18.502638Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.0,
     "price": 1275.64,
     "source": "MASTER_BOT_162",
     "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
@@ -3315,16 +3326,5 @@
     "timestamp": "2026-11-30T02:01:42.269734Z",
     "received_at": "2026-11-30T02:01:42.269750Z",
     "id": "2026-11-30T02:01:42.269750Z-TAO/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "TAO/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-11-30T02:01:20.084730Z",
-    "received_at": "2026-11-30T02:01:20.084749Z",
-    "id": "2026-11-30T02:01:20.084749Z-TAO/USD-sell"
   }
 ]
