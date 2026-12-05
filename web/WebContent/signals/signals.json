@@ -1,5 +1,16 @@
 [
   {
+    "action": "buy",
+    "symbol": "CRV/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-05T19:02:14.681415Z",
+    "received_at": "2026-12-05T19:02:14.681428Z",
+    "id": "2026-12-05T19:02:14.681428Z-CRV/USD-buy"
+  },
+  {
     "action": "sell",
     "symbol": "ETH/USD",
     "quantity": 0.0,
@@ -3315,16 +3326,5 @@
     "timestamp": "2026-11-30T04:01:06.550436Z",
     "received_at": "2026-11-30T04:01:06.550450Z",
     "id": "2026-11-30T04:01:06.550450Z-TAO/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "HYPE/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-11-30T04:01:03.863107Z",
-    "received_at": "2026-11-30T04:01:03.863153Z",
-    "id": "2026-11-30T04:01:03.863153Z-HYPE/USD-buy"
   }
 ]
