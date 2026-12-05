@@ -1,5 +1,16 @@
 [
   {
+    "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.0,
+    "price": 1323.14,
+    "source": "MASTER_BOT_162",
+    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+    "timestamp": "2026-12-05T19:19:27.834725Z",
+    "received_at": "2026-12-05T19:19:27.834740Z",
+    "id": "2026-12-05T19:19:27.834740Z-ETH/USD-sell"
+  },
+  {
     "action": "buy",
     "symbol": "CRV/USD",
     "quantity": 788.6435331230284,
@@ -3315,16 +3326,5 @@
     "timestamp": "2026-11-30T04:01:08.758699Z",
     "received_at": "2026-11-30T04:01:08.758720Z",
     "id": "2026-11-30T04:01:08.758720Z-TAO/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "FET/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-11-30T04:01:07.848376Z",
-    "received_at": "2026-11-30T04:01:07.848390Z",
-    "id": "2026-11-30T04:01:07.848390Z-FET/USD-buy"
   }
 ]
