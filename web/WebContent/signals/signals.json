@@ -1,6 +1,17 @@
 [
   {
     "action": "sell",
+    "symbol": "HYPE/USD",
+    "quantity": 8.201,
+    "price": 58.17,
+    "source": "MASTER_BOT_162",
+    "note": "emergency_spot_drop_hma",
+    "timestamp": "2026-12-05T09:16:35.967262Z",
+    "received_at": "2026-12-05T09:16:35.967277Z",
+    "id": "2026-12-05T09:16:35.967277Z-HYPE/USD-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "ETH/USD",
     "quantity": 0.0,
     "price": 1409.37,
@@ -3315,16 +3326,5 @@
     "timestamp": "2026-11-29T23:01:14.939234Z",
     "received_at": "2026-11-29T23:01:14.940751Z",
     "id": "2026-11-29T23:01:14.940751Z-RENDER/USD-sell"
-  },
-  {
-    "action": "buy",
-    "symbol": "PLSX/DAI",
-    "quantity": 100.0,
-    "price": null,
-    "source": "PulseChain DeFi",
-    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-    "timestamp": "2026-11-29T20:01:26.465607Z",
-    "received_at": "2026-11-29T20:01:26.465620Z",
-    "id": "2026-11-29T20:01:26.465620Z-PLSX/DAI-buy"
   }
 ]
