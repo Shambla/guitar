@@ -1,11 +1,11 @@
 {
-  "action": "sell",
-  "symbol": "NEAR/USD",
+  "action": "buy",
+  "symbol": "HEX/DAI",
   "quantity": 100.0,
   "price": null,
-  "source": "TradingView JSON",
-  "note": "🚫 JSON buy and sell conflict — no trade (weak / correlated signal)",
-  "timestamp": "2026-12-06T02:00:42.760749Z",
-  "received_at": "2026-12-06T02:00:42.760854Z",
-  "id": "2026-12-06T02:00:42.760854Z-NEAR/USD-sell"
+  "source": "PulseChain DeFi",
+  "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+  "timestamp": "2026-12-06T02:05:13.689463Z",
+  "received_at": "2026-12-06T02:05:13.689476Z",
+  "id": "2026-12-06T02:05:13.689476Z-HEX/DAI-buy"
 }
