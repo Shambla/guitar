@@ -1,11 +1,11 @@
 {
   "action": "buy",
   "symbol": "ETH/USD",
-  "quantity": 0.06955263,
-  "price": 1434.88448,
+  "quantity": 0.10402219,
+  "price": 1437.76,
   "source": "MASTER_BOT_162",
-  "note": "🟡 HMM + JSON Confluence (HMM regime + JSON signal confirmed)",
-  "timestamp": "2026-12-06T18:34:36.370924Z",
-  "received_at": "2026-12-06T18:34:36.370943Z",
-  "id": "2026-12-06T18:34:36.370943Z-ETH/USD-buy"
+  "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON; position sized by JSON count",
+  "timestamp": "2026-12-06T18:40:13.481577Z",
+  "received_at": "2026-12-06T18:40:13.481591Z",
+  "id": "2026-12-06T18:40:13.481591Z-ETH/USD-buy"
 }

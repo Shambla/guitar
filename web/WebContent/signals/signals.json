@@ -2,6 +2,17 @@
   {
     "action": "buy",
     "symbol": "ETH/USD",
+    "quantity": 0.10402219,
+    "price": 1437.76,
+    "source": "MASTER_BOT_162",
+    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON; position sized by JSON count",
+    "timestamp": "2026-12-06T18:40:13.481577Z",
+    "received_at": "2026-12-06T18:40:13.481591Z",
+    "id": "2026-12-06T18:40:13.481591Z-ETH/USD-buy"
+  },
+  {
+    "action": "buy",
+    "symbol": "ETH/USD",
     "quantity": 0.06955263,
     "price": 1434.88448,
     "source": "MASTER_BOT_162",
@@ -3315,16 +3326,5 @@
     "timestamp": "2026-12-01T02:01:22.547164Z",
     "received_at": "2026-12-01T02:01:22.547177Z",
     "id": "2026-12-01T02:01:22.547177Z-TAO/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "RENDER/USD",
-    "quantity": 0.01,
-    "price": 1.2887,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-01T02:01:20.853882Z",
-    "received_at": "2026-12-01T02:01:20.853921Z",
-    "id": "2026-12-01T02:01:20.853921Z-RENDER/USD-sell"
   }
 ]
