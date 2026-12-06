@@ -1,11 +1,11 @@
 {
-  "action": "buy",
-  "symbol": "ETH/USD",
-  "quantity": 0.10625185,
-  "price": 1416.13,
+  "action": "sell",
+  "symbol": "NEAR/USD",
+  "quantity": 35.37119505356588,
+  "price": 2.9511,
   "source": "MASTER_BOT_162",
-  "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON; position sized by JSON count",
-  "timestamp": "2026-12-06T10:22:54.090342Z",
-  "received_at": "2026-12-06T10:22:54.090357Z",
-  "id": "2026-12-06T10:22:54.090357Z-ETH/USD-buy"
+  "note": "emergency_spot_drop_hma",
+  "timestamp": "2026-12-06T13:01:22.561097Z",
+  "received_at": "2026-12-06T13:01:22.561127Z",
+  "id": "2026-12-06T13:01:22.561127Z-NEAR/USD-sell"
 }
