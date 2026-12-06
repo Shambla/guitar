@@ -1,11 +1,11 @@
 {
   "action": "sell",
-  "symbol": "ETH/USD",
+  "symbol": "TAO/USD",
   "quantity": 0.0,
-  "price": 1317.13,
+  "price": 144.11,
   "source": "MASTER_BOT_162",
-  "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-  "timestamp": "2026-12-05T20:55:05.766575Z",
-  "received_at": "2026-12-05T20:55:05.766595Z",
-  "id": "2026-12-05T20:55:05.766595Z-ETH/USD-sell"
+  "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+  "timestamp": "2026-12-06T00:01:20.300053Z",
+  "received_at": "2026-12-06T00:01:20.300070Z",
+  "id": "2026-12-06T00:01:20.300070Z-TAO/USD-sell"
 }
