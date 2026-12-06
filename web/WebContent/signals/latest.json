@@ -1,11 +1,11 @@
 {
   "action": "sell",
-  "symbol": "NEAR/USD",
-  "quantity": 35.37119505356588,
-  "price": 2.9511,
+  "symbol": "RENDER/USD",
+  "quantity": 97.79,
+  "price": 1.0483,
   "source": "MASTER_BOT_162",
   "note": "emergency_spot_drop_hma",
-  "timestamp": "2026-12-06T13:01:22.561097Z",
-  "received_at": "2026-12-06T13:01:22.561127Z",
-  "id": "2026-12-06T13:01:22.561127Z-NEAR/USD-sell"
+  "timestamp": "2026-12-06T13:41:48.108369Z",
+  "received_at": "2026-12-06T13:41:48.108381Z",
+  "id": "2026-12-06T13:41:48.108381Z-RENDER/USD-sell"
 }
