@@ -1,6 +1,17 @@
 [
   {
     "action": "buy",
+    "symbol": "NEAR/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-06T05:00:51.174264Z",
+    "received_at": "2026-12-06T05:00:51.174296Z",
+    "id": "2026-12-06T05:00:51.174296Z-NEAR/USD-buy"
+  },
+  {
+    "action": "buy",
     "symbol": "ETH/USD",
     "quantity": 0.07179266278986288,
     "price": 1391.51,
@@ -3315,16 +3326,5 @@
     "timestamp": "2026-11-30T20:00:53.958647Z",
     "received_at": "2026-11-30T20:00:53.958802Z",
     "id": "2026-11-30T20:00:53.958802Z-NEAR/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "NEAR/USD",
-    "quantity": 0.00019505,
-    "price": 2.9357,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-11-30T15:01:06.363966Z",
-    "received_at": "2026-11-30T15:01:06.363981Z",
-    "id": "2026-11-30T15:01:06.363981Z-NEAR/USD-sell"
   }
 ]
