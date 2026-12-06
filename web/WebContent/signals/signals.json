@@ -1,6 +1,28 @@
 [
   {
     "action": "sell",
+    "symbol": "CRV/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-06T14:01:08.328534Z",
+    "received_at": "2026-12-06T14:01:08.328550Z",
+    "id": "2026-12-06T14:01:08.328550Z-CRV/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.14240764,
+    "price": 1409.54,
+    "source": "MASTER_BOT_162",
+    "note": "emergency_spot_drop_hma",
+    "timestamp": "2026-12-06T13:42:15.131540Z",
+    "received_at": "2026-12-06T13:42:15.131560Z",
+    "id": "2026-12-06T13:42:15.131560Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "RENDER/USD",
     "quantity": 97.79,
     "price": 1.0483,
@@ -3304,27 +3326,5 @@
     "timestamp": "2026-12-01T02:00:52.288253Z",
     "received_at": "2026-12-01T02:00:52.288290Z",
     "id": "2026-12-01T02:00:52.288290Z-NEAR/USD-sell"
-  },
-  {
-    "action": "buy",
-    "symbol": "RENDER/USD",
-    "quantity": 77.1604938271605,
-    "price": 1.2947,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-11-30T23:01:07.288797Z",
-    "received_at": "2026-11-30T23:01:07.288823Z",
-    "id": "2026-11-30T23:01:07.288823Z-RENDER/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "RENDER/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-11-30T23:01:04.154286Z",
-    "received_at": "2026-11-30T23:01:04.154355Z",
-    "id": "2026-11-30T23:01:04.154355Z-RENDER/USD-buy"
   }
 ]
