@@ -1,5 +1,16 @@
 [
   {
+    "action": "sell",
+    "symbol": "HEX/DAI",
+    "quantity": 100.0,
+    "price": null,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-07T19:03:52.900204Z",
+    "received_at": "2026-12-07T19:03:52.900224Z",
+    "id": "2026-12-07T19:03:52.900224Z-HEX/DAI-sell"
+  },
+  {
     "action": "info",
     "symbol": "XLK",
     "price": 160.80999755859375,
@@ -3359,16 +3370,5 @@
     "timestamp": "2026-12-02T14:01:21.444194Z",
     "received_at": "2026-12-02T14:01:21.444210Z",
     "id": "2026-12-02T14:01:21.444210Z-CRV/USD-buy"
-  },
-  {
-    "action": "sell",
-    "symbol": "TAO/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "🚫 JSON buy and sell conflict — no trade (weak / correlated signal)",
-    "timestamp": "2026-12-02T14:01:19.695182Z",
-    "received_at": "2026-12-02T14:01:19.695200Z",
-    "id": "2026-12-02T14:01:19.695200Z-TAO/USD-sell"
   }
 ]
