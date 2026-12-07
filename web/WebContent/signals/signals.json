@@ -1,6 +1,17 @@
 [
   {
     "action": "sell",
+    "symbol": "PLSX/DAI",
+    "quantity": 100.0,
+    "price": null,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-07T20:14:53.099069Z",
+    "received_at": "2026-12-07T20:14:53.099082Z",
+    "id": "2026-12-07T20:14:53.099082Z-PLSX/DAI-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "HEX/DAI",
     "quantity": 100.0,
     "price": null,
@@ -3359,16 +3370,5 @@
     "timestamp": "2026-12-02T15:52:22.173929Z",
     "received_at": "2026-12-02T15:52:22.173943Z",
     "id": "2026-12-02T15:52:22.173943Z-ETH/USD-sell"
-  },
-  {
-    "action": "buy",
-    "symbol": "CRV/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "🚫 JSON buy and sell conflict — no trade (weak / correlated signal)",
-    "timestamp": "2026-12-02T14:01:21.444194Z",
-    "received_at": "2026-12-02T14:01:21.444210Z",
-    "id": "2026-12-02T14:01:21.444210Z-CRV/USD-buy"
   }
 ]
