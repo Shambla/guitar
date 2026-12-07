@@ -1,11 +1,11 @@
 {
   "action": "sell",
-  "symbol": "CRV/USD",
-  "quantity": 759.87,
-  "price": 0.1297,
-  "source": "MASTER_BOT_162",
-  "note": "emergency_spot_drop_hma",
-  "timestamp": "2026-12-07T10:35:19.325080Z",
-  "received_at": "2026-12-07T10:35:19.325107Z",
-  "id": "2026-12-07T10:35:19.325107Z-CRV/USD-sell"
+  "symbol": "HYPE/USD",
+  "quantity": 100.0,
+  "price": null,
+  "source": "TradingView JSON",
+  "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+  "timestamp": "2026-12-07T11:00:59.500643Z",
+  "received_at": "2026-12-07T11:00:59.500684Z",
+  "id": "2026-12-07T11:00:59.500684Z-HYPE/USD-sell"
 }
