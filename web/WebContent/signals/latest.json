@@ -1,11 +1,11 @@
 {
   "action": "sell",
-  "symbol": "NEAR/USD",
-  "quantity": 100.0,
-  "price": null,
-  "source": "TradingView JSON",
-  "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-  "timestamp": "2026-12-07T00:01:32.850067Z",
-  "received_at": "2026-12-07T00:01:32.850353Z",
-  "id": "2026-12-07T00:01:32.850353Z-NEAR/USD-sell"
+  "symbol": "HYPE/USD",
+  "quantity": 1.605,
+  "price": 60.95,
+  "source": "MASTER_BOT_162",
+  "note": "emergency_spot_drop_hma",
+  "timestamp": "2026-12-07T01:04:55.835770Z",
+  "received_at": "2026-12-07T01:04:55.836178Z",
+  "id": "2026-12-07T01:04:55.836178Z-HYPE/USD-sell"
 }
