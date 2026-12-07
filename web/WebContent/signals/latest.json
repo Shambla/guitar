@@ -1,11 +1,11 @@
 {
   "action": "sell",
-  "symbol": "HYPE/USD",
-  "quantity": 1.605,
-  "price": 60.95,
-  "source": "MASTER_BOT_162",
-  "note": "emergency_spot_drop_hma",
-  "timestamp": "2026-12-07T01:04:55.835770Z",
-  "received_at": "2026-12-07T01:04:55.836178Z",
-  "id": "2026-12-07T01:04:55.836178Z-HYPE/USD-sell"
+  "symbol": "HEX/DAI",
+  "quantity": 100.0,
+  "price": null,
+  "source": "PulseChain DeFi",
+  "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+  "timestamp": "2026-12-07T03:05:13.240707Z",
+  "received_at": "2026-12-07T03:05:13.241063Z",
+  "id": "2026-12-07T03:05:13.241063Z-HEX/DAI-sell"
 }
