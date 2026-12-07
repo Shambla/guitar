@@ -1,5 +1,16 @@
 [
   {
+    "action": "buy",
+    "symbol": "RENDER/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-07T17:00:56.058566Z",
+    "received_at": "2026-12-07T17:00:56.058579Z",
+    "id": "2026-12-07T17:00:56.058579Z-RENDER/USD-buy"
+  },
+  {
     "action": "info",
     "symbol": "XLK",
     "price": 160.80999755859375,
@@ -3359,16 +3370,5 @@
     "timestamp": "2026-12-02T14:01:19.695182Z",
     "received_at": "2026-12-02T14:01:19.695200Z",
     "id": "2026-12-02T14:01:19.695200Z-TAO/USD-sell"
-  },
-  {
-    "action": "buy",
-    "symbol": "HYPE/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "🚫 JSON buy and sell conflict — no trade (weak / correlated signal)",
-    "timestamp": "2026-12-02T14:01:08.337195Z",
-    "received_at": "2026-12-02T14:01:08.337210Z",
-    "id": "2026-12-02T14:01:08.337210Z-HYPE/USD-buy"
   }
 ]
