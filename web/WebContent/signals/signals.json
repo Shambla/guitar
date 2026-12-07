@@ -1,6 +1,28 @@
 [
   {
     "action": "sell",
+    "symbol": "FET/USD",
+    "quantity": 1018.43850812,
+    "price": 0.09515,
+    "source": "MASTER_BOT_162",
+    "note": "emergency_spot_drop_hma",
+    "timestamp": "2026-12-07T12:08:12.955520Z",
+    "received_at": "2026-12-07T12:08:12.955548Z",
+    "id": "2026-12-07T12:08:12.955548Z-FET/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "HYPE/USD",
+    "quantity": 1.59099999,
+    "price": 61.06,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-12-07T11:01:34.023770Z",
+    "received_at": "2026-12-07T11:01:34.023786Z",
+    "id": "2026-12-07T11:01:34.023786Z-HYPE/USD-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "HYPE/USD",
     "quantity": 100.0,
     "price": null,
@@ -3348,27 +3370,5 @@
     "timestamp": "2026-12-02T08:23:53.648761Z",
     "received_at": "2026-12-02T08:23:53.649107Z",
     "id": "2026-12-02T08:23:53.649107Z-PLSX/DAI-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "HEX/DAI",
-    "quantity": 100.0,
-    "price": null,
-    "source": "PulseChain DeFi",
-    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-    "timestamp": "2026-12-02T02:23:06.624533Z",
-    "received_at": "2026-12-02T02:23:06.625014Z",
-    "id": "2026-12-02T02:23:06.625014Z-HEX/DAI-buy"
-  },
-  {
-    "action": "sell",
-    "symbol": "NEAR/USD",
-    "quantity": 30.58419505,
-    "price": 3.1977,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-01T23:01:09.614943Z",
-    "received_at": "2026-12-01T23:01:09.614992Z",
-    "id": "2026-12-01T23:01:09.614992Z-NEAR/USD-sell"
   }
 ]
