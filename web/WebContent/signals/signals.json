@@ -1,5 +1,16 @@
 [
   {
+    "action": "sell",
+    "symbol": "CRV/USD",
+    "quantity": 759.87,
+    "price": 0.1297,
+    "source": "MASTER_BOT_162",
+    "note": "emergency_spot_drop_hma",
+    "timestamp": "2026-12-07T10:35:19.325080Z",
+    "received_at": "2026-12-07T10:35:19.325107Z",
+    "id": "2026-12-07T10:35:19.325107Z-CRV/USD-sell"
+  },
+  {
     "action": "buy",
     "symbol": "CRV/USD",
     "quantity": 759.8784194528876,
@@ -3359,16 +3370,5 @@
     "timestamp": "2026-12-01T23:00:40.731046Z",
     "received_at": "2026-12-01T23:00:40.731372Z",
     "id": "2026-12-01T23:00:40.731372Z-NEAR/USD-sell"
-  },
-  {
-    "action": "buy",
-    "symbol": "ETH/USD",
-    "quantity": 0.07118113,
-    "price": 1688.25,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON; position sized by JSON count",
-    "timestamp": "2026-12-01T20:10:17.192411Z",
-    "received_at": "2026-12-01T20:10:17.192422Z",
-    "id": "2026-12-01T20:10:17.192422Z-ETH/USD-buy"
   }
 ]

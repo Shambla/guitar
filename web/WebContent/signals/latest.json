@@ -1,11 +1,11 @@
 {
-  "action": "buy",
+  "action": "sell",
   "symbol": "CRV/USD",
-  "quantity": 759.8784194528876,
-  "price": 0.1315,
+  "quantity": 759.87,
+  "price": 0.1297,
   "source": "MASTER_BOT_162",
-  "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-  "timestamp": "2026-12-07T10:06:37.595970Z",
-  "received_at": "2026-12-07T10:06:37.595987Z",
-  "id": "2026-12-07T10:06:37.595987Z-CRV/USD-buy"
+  "note": "emergency_spot_drop_hma",
+  "timestamp": "2026-12-07T10:35:19.325080Z",
+  "received_at": "2026-12-07T10:35:19.325107Z",
+  "id": "2026-12-07T10:35:19.325107Z-CRV/USD-sell"
 }
