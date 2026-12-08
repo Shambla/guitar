@@ -1,5 +1,16 @@
 [
   {
+    "action": "buy",
+    "symbol": "RENDER/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-08T09:01:18.987359Z",
+    "received_at": "2026-12-08T09:01:18.987647Z",
+    "id": "2026-12-08T09:01:18.987647Z-RENDER/USD-buy"
+  },
+  {
     "action": "sell",
     "symbol": "ETH/USD",
     "quantity": 0.0,
@@ -3359,16 +3370,5 @@
     "timestamp": "2026-12-02T22:10:24.732481Z",
     "received_at": "2026-12-02T22:10:24.732498Z",
     "id": "2026-12-02T22:10:24.732498Z-HEX/DAI-buy"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1672.0,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-    "timestamp": "2026-12-02T21:06:36.372011Z",
-    "received_at": "2026-12-02T21:06:36.372049Z",
-    "id": "2026-12-02T21:06:36.372049Z-ETH/USD-sell"
   }
 ]
