@@ -1,5 +1,16 @@
 [
   {
+    "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.0,
+    "price": 1431.09,
+    "source": "MASTER_BOT_162",
+    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+    "timestamp": "2026-12-08T21:33:54.765247Z",
+    "received_at": "2026-12-08T21:33:54.765284Z",
+    "id": "2026-12-08T21:33:54.765284Z-ETH/USD-sell"
+  },
+  {
     "action": "info",
     "symbol": "XLK",
     "price": 157.22999572753906,
@@ -3359,16 +3370,5 @@
     "timestamp": "2026-12-04T14:10:53.837785Z",
     "received_at": "2026-12-04T14:10:53.837798Z",
     "id": "2026-12-04T14:10:53.837798Z-TAO/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "CRV/USD",
-    "quantity": 656.5988181221273,
-    "price": 0.1521,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-04T14:10:53.815800Z",
-    "received_at": "2026-12-04T14:10:53.815819Z",
-    "id": "2026-12-04T14:10:53.815819Z-CRV/USD-buy"
   }
 ]
