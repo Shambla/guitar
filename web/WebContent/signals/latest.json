@@ -1,11 +1,11 @@
 {
-  "action": "buy",
+  "action": "sell",
   "symbol": "ETH/USD",
   "quantity": 100.0,
-  "price": null,
+  "price": 1415.75,
   "source": "TradingView JSON",
   "note": "🚫 JSON buy and sell conflict — no trade (weak / correlated signal)",
-  "timestamp": "2026-12-08T15:01:06.971426Z",
-  "received_at": "2026-12-08T15:01:06.971440Z",
-  "id": "2026-12-08T15:01:06.971440Z-ETH/USD-buy"
+  "timestamp": "2026-12-08T15:01:16.321046Z",
+  "received_at": "2026-12-08T15:01:16.321059Z",
+  "id": "2026-12-08T15:01:16.321059Z-ETH/USD-sell"
 }
