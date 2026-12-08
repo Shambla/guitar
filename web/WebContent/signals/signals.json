@@ -1,6 +1,28 @@
 [
   {
     "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.0,
+    "price": 1437.63,
+    "source": "MASTER_BOT_162",
+    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+    "timestamp": "2026-12-08T04:06:04.254712Z",
+    "received_at": "2026-12-08T04:06:04.254730Z",
+    "id": "2026-12-08T04:06:04.254730Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "NEAR/USD",
+    "quantity": 0.00019505,
+    "price": 2.9089,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-12-08T04:01:29.622643Z",
+    "received_at": "2026-12-08T04:01:29.622665Z",
+    "id": "2026-12-08T04:01:29.622665Z-NEAR/USD-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "NEAR/USD",
     "quantity": 100.0,
     "price": null,
@@ -3348,27 +3370,5 @@
     "timestamp": "2026-12-02T20:32:12.957119Z",
     "received_at": "2026-12-02T20:32:12.958193Z",
     "id": "2026-12-02T20:32:12.958193Z-ETH/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "CRV/USD",
-    "quantity": 573.72,
-    "price": 0.1716,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-02T20:11:30.187870Z",
-    "received_at": "2026-12-02T20:11:30.187885Z",
-    "id": "2026-12-02T20:11:30.187885Z-CRV/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1676.17,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-    "timestamp": "2026-12-02T20:04:50.092019Z",
-    "received_at": "2026-12-02T20:04:50.092041Z",
-    "id": "2026-12-02T20:04:50.092041Z-ETH/USD-sell"
   }
 ]
