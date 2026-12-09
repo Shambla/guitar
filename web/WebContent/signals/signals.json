@@ -2,6 +2,39 @@
   {
     "action": "sell",
     "symbol": "ETH/USD",
+    "quantity": 0.0,
+    "price": 1415.77,
+    "source": "MASTER_BOT_162",
+    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+    "timestamp": "2026-12-09T04:36:20.830664Z",
+    "received_at": "2026-12-09T04:36:20.830772Z",
+    "id": "2026-12-09T04:36:20.830772Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.0,
+    "price": 1418.28,
+    "source": "MASTER_BOT_162",
+    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+    "timestamp": "2026-12-09T04:01:46.954055Z",
+    "received_at": "2026-12-09T04:01:46.954075Z",
+    "id": "2026-12-09T04:01:46.954075Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.0,
+    "price": 1419.38,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-12-09T04:01:26.690660Z",
+    "received_at": "2026-12-09T04:01:26.690679Z",
+    "id": "2026-12-09T04:01:26.690679Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "ETH/USD",
     "quantity": 100.0,
     "price": null,
     "source": "TradingView JSON",
@@ -3358,38 +3391,5 @@
     "timestamp": "2026-12-04T21:04:45.547927Z",
     "received_at": "2026-12-04T21:04:45.547952Z",
     "id": "2026-12-04T21:04:45.547952Z-ETH/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1517.59,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-    "timestamp": "2026-12-04T20:37:12.184919Z",
-    "received_at": "2026-12-04T20:37:12.184944Z",
-    "id": "2026-12-04T20:37:12.184944Z-ETH/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.14324823,
-    "price": 1517.36,
-    "source": "MASTER_BOT_162",
-    "note": "🔴 HMM Extreme (regime-only, no JSON confirmation needed)",
-    "timestamp": "2026-12-04T20:37:08.426329Z",
-    "received_at": "2026-12-04T20:37:08.426381Z",
-    "id": "2026-12-04T20:37:08.426381Z-ETH/USD-sell"
-  },
-  {
-    "action": "buy",
-    "symbol": "RENDER/USD",
-    "quantity": 83.166999334664,
-    "price": 1.2012,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-04T14:15:39.831873Z",
-    "received_at": "2026-12-04T14:15:39.831886Z",
-    "id": "2026-12-04T14:15:39.831886Z-RENDER/USD-buy"
   }
 ]
