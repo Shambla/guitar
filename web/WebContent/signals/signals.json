@@ -1,5 +1,16 @@
 [
   {
+    "action": "sell",
+    "symbol": "FET/USD",
+    "quantity": 1061.43850812,
+    "price": 0.08719,
+    "source": "MASTER_BOT_162",
+    "note": "emergency_spot_drop_hma",
+    "timestamp": "2026-12-09T01:42:55.376767Z",
+    "received_at": "2026-12-09T01:42:55.376790Z",
+    "id": "2026-12-09T01:42:55.376790Z-FET/USD-sell"
+  },
+  {
     "action": "info",
     "symbol": "XLK",
     "price": 157.22999572753906,
@@ -3380,27 +3391,5 @@
     "timestamp": "2026-12-04T14:14:33.413319Z",
     "received_at": "2026-12-04T14:14:33.413332Z",
     "id": "2026-12-04T14:14:33.413332Z-FET/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "NEAR/USD",
-    "quantity": 30.14045451805413,
-    "price": 3.3145,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-04T14:13:43.136912Z",
-    "received_at": "2026-12-04T14:13:43.136926Z",
-    "id": "2026-12-04T14:13:43.136926Z-NEAR/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "TAO/USD",
-    "quantity": 0.5909816204716033,
-    "price": 169.04,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-04T14:10:53.837785Z",
-    "received_at": "2026-12-04T14:10:53.837798Z",
-    "id": "2026-12-04T14:10:53.837798Z-TAO/USD-buy"
   }
 ]

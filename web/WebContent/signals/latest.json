@@ -1,11 +1,11 @@
 {
   "action": "sell",
-  "symbol": "ETH/USD",
-  "quantity": 0.0,
-  "price": 1431.09,
+  "symbol": "FET/USD",
+  "quantity": 1061.43850812,
+  "price": 0.08719,
   "source": "MASTER_BOT_162",
-  "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-  "timestamp": "2026-12-08T21:33:54.765247Z",
-  "received_at": "2026-12-08T21:33:54.765284Z",
-  "id": "2026-12-08T21:33:54.765284Z-ETH/USD-sell"
+  "note": "emergency_spot_drop_hma",
+  "timestamp": "2026-12-09T01:42:55.376767Z",
+  "received_at": "2026-12-09T01:42:55.376790Z",
+  "id": "2026-12-09T01:42:55.376790Z-FET/USD-sell"
 }
