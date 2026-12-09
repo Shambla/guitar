@@ -1,11 +1,11 @@
 {
   "action": "buy",
-  "symbol": "ETH/USD",
+  "symbol": "HEX/DAI",
   "quantity": 100.0,
-  "price": 1435.41,
-  "source": "TradingView JSON",
-  "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-  "timestamp": "2026-12-09T10:02:36.243999Z",
-  "received_at": "2026-12-09T10:02:36.244022Z",
-  "id": "2026-12-09T10:02:36.244022Z-ETH/USD-buy"
+  "price": null,
+  "source": "PulseChain DeFi",
+  "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+  "timestamp": "2026-12-09T14:01:38.937240Z",
+  "received_at": "2026-12-09T14:01:38.937395Z",
+  "id": "2026-12-09T14:01:38.937395Z-HEX/DAI-buy"
 }
