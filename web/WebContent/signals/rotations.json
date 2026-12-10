@@ -1,52 +1,52 @@
 {
   "title": "Recent rotations",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-09",
   "ready": true,
   "history_scans": 12,
   "history_needed": 3,
   "message": "Best 3 each way. A bullish rotation climbed into the top 10 from the wider pack. A bearish rotation was a top-3 leader and has slipped. These are not buy or sell orders.",
   "bullish": [
     {
-      "symbol": "XLC",
-      "now_rank": 2,
-      "from_rank": 18,
-      "move": 16,
-      "return_1m_pct": 2.9,
-      "blurb": "Was about #18 outside the top 10, now #2. 1-month return +2.9%."
-    },
-    {
       "symbol": "XLE",
-      "now_rank": 6,
+      "now_rank": 5,
       "from_rank": 20,
-      "move": 14,
-      "return_1m_pct": -1.0,
-      "blurb": "Was about #20 outside the top 10, now #6. 1-month return -1.0%."
+      "move": 15,
+      "return_1m_pct": 1.7,
+      "blurb": "Was about #20 outside the top 10, now #5. 1-month return +1.7%."
     },
     {
-      "symbol": "XLI",
-      "now_rank": 5,
-      "from_rank": 13,
-      "move": 8,
-      "return_1m_pct": 0.7,
-      "blurb": "Was about #13 outside the top 10, now #5. 1-month return +0.7%."
+      "symbol": "XLC",
+      "now_rank": 1,
+      "from_rank": 15,
+      "move": 14,
+      "return_1m_pct": 6.7,
+      "blurb": "Was about #15 outside the top 10, now #1. 1-month return +6.7%."
+    },
+    {
+      "symbol": "EWJ",
+      "now_rank": 6,
+      "from_rank": 18,
+      "move": 12,
+      "return_1m_pct": 1.6,
+      "blurb": "Was about #18 outside the top 10, now #6. 1-month return +1.6%."
     }
   ],
   "bearish": [
     {
       "symbol": "XLV",
-      "now_rank": 10,
+      "now_rank": 8,
       "from_rank": 1,
-      "move": 9,
-      "return_1m_pct": -2.3,
-      "blurb": "Was about #1 in the top 3, now #10. 1-month return -2.3%."
+      "move": 7,
+      "return_1m_pct": 0.2,
+      "blurb": "Was about #1 in the top 3, now #8. 1-month return +0.2%."
     },
     {
       "symbol": "XLP",
       "now_rank": 4,
       "from_rank": 2,
       "move": 2,
-      "return_1m_pct": 0.7,
-      "blurb": "Was about #2 in the top 3, now #4. 1-month return +0.7%."
+      "return_1m_pct": 2.1,
+      "blurb": "Was about #2 in the top 3, now #4. 1-month return +2.1%."
     }
   ]
 }
