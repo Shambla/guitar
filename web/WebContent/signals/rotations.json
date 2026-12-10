@@ -1,6 +1,6 @@
 {
   "title": "Recent rotations",
-  "as_of": "2026-12-09",
+  "as_of": "2026-12-10",
   "ready": true,
   "history_scans": 12,
   "history_needed": 3,
@@ -17,10 +17,10 @@
     {
       "symbol": "XLC",
       "now_rank": 1,
-      "from_rank": 15,
-      "move": 14,
+      "from_rank": 14,
+      "move": 13,
       "return_1m_pct": 6.7,
-      "blurb": "Was about #15 outside the top 10, now #1. 1-month return +6.7%."
+      "blurb": "Was about #14 outside the top 10, now #1. 1-month return +6.7%."
     },
     {
       "symbol": "EWJ",
@@ -32,14 +32,6 @@
     }
   ],
   "bearish": [
-    {
-      "symbol": "XLV",
-      "now_rank": 8,
-      "from_rank": 1,
-      "move": 7,
-      "return_1m_pct": 0.2,
-      "blurb": "Was about #1 in the top 3, now #8. 1-month return +0.2%."
-    },
     {
       "symbol": "XLP",
       "now_rank": 4,
