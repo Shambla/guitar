@@ -2,10 +2,10 @@
   "action": "sell",
   "symbol": "ETH/USD",
   "quantity": 0.0,
-  "price": 1445.97,
+  "price": 1420.07,
   "source": "MASTER_BOT_162",
   "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-  "timestamp": "2026-12-11T14:22:28.445041Z",
-  "received_at": "2026-12-11T14:22:28.445061Z",
-  "id": "2026-12-11T14:22:28.445061Z-ETH/USD-sell"
+  "timestamp": "2026-12-11T14:56:41.859330Z",
+  "received_at": "2026-12-11T14:56:41.859349Z",
+  "id": "2026-12-11T14:56:41.859349Z-ETH/USD-sell"
 }
