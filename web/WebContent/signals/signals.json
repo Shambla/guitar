@@ -1,5 +1,16 @@
 [
   {
+    "action": "buy",
+    "symbol": "PLSX/DAI",
+    "quantity": 100.0,
+    "price": null,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-11T08:22:55.366320Z",
+    "received_at": "2026-12-11T08:22:55.367540Z",
+    "id": "2026-12-11T08:22:55.367540Z-PLSX/DAI-buy"
+  },
+  {
     "action": "sell",
     "symbol": "ETH/USD",
     "quantity": 0.0,
@@ -3378,16 +3389,5 @@
     "timestamp": "2026-12-05T16:01:43.746855Z",
     "received_at": "2026-12-05T16:01:43.746873Z",
     "id": "2026-12-05T16:01:43.746873Z-PLSX/DAI-buy"
-  },
-  {
-    "action": "sell",
-    "symbol": "HEX/DAI",
-    "quantity": 100.0,
-    "price": null,
-    "source": "PulseChain DeFi",
-    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-    "timestamp": "2026-12-05T14:01:44.221921Z",
-    "received_at": "2026-12-05T14:01:44.221935Z",
-    "id": "2026-12-05T14:01:44.221935Z-HEX/DAI-sell"
   }
 ]
