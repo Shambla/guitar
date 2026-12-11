@@ -1,6 +1,6 @@
 {
   "title": "Recent rotations",
-  "as_of": "2026-12-10",
+  "as_of": "2026-12-11",
   "ready": true,
   "history_scans": 12,
   "history_needed": 3,
@@ -8,37 +8,28 @@
   "bullish": [
     {
       "symbol": "XLE",
-      "now_rank": 5,
-      "from_rank": 20,
-      "move": 15,
-      "return_1m_pct": 1.7,
-      "blurb": "Was about #20 outside the top 10, now #5. 1-month return +1.7%."
+      "now_rank": 3,
+      "from_rank": 21,
+      "move": 18,
+      "return_1m_pct": -0.7,
+      "blurb": "Was about #21 outside the top 10, now #3. 1-month return -0.7%."
+    },
+    {
+      "symbol": "USO",
+      "now_rank": 8,
+      "from_rank": 25,
+      "move": 17,
+      "return_1m_pct": -3.6,
+      "blurb": "Was about #25 outside the top 10, now #8. 1-month return -3.6%."
     },
     {
       "symbol": "XLC",
       "now_rank": 1,
       "from_rank": 14,
       "move": 13,
-      "return_1m_pct": 6.7,
-      "blurb": "Was about #14 outside the top 10, now #1. 1-month return +6.7%."
-    },
-    {
-      "symbol": "EWJ",
-      "now_rank": 6,
-      "from_rank": 18,
-      "move": 12,
       "return_1m_pct": 1.6,
-      "blurb": "Was about #18 outside the top 10, now #6. 1-month return +1.6%."
+      "blurb": "Was about #14 outside the top 10, now #1. 1-month return +1.6%."
     }
   ],
-  "bearish": [
-    {
-      "symbol": "XLP",
-      "now_rank": 4,
-      "from_rank": 2,
-      "move": 2,
-      "return_1m_pct": 2.1,
-      "blurb": "Was about #2 in the top 3, now #4. 1-month return +2.1%."
-    }
-  ]
+  "bearish": []
 }
