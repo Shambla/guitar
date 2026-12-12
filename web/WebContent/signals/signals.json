@@ -1,5 +1,16 @@
 [
   {
+    "action": "buy",
+    "symbol": "HEX/DAI",
+    "quantity": 100.0,
+    "price": null,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-12T02:00:47.304216Z",
+    "received_at": "2026-12-12T02:00:47.304334Z",
+    "id": "2026-12-12T02:00:47.304334Z-HEX/DAI-buy"
+  },
+  {
     "action": "sell",
     "symbol": "SPY",
     "quantity": null,
@@ -3403,16 +3414,5 @@
     "timestamp": "2026-12-05T20:00:53.212187Z",
     "received_at": "2026-12-05T20:00:53.212203Z",
     "id": "2026-12-05T20:00:53.212203Z-RENDER/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1323.14,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-    "timestamp": "2026-12-05T19:19:27.834725Z",
-    "received_at": "2026-12-05T19:19:27.834740Z",
-    "id": "2026-12-05T19:19:27.834740Z-ETH/USD-sell"
   }
 ]
