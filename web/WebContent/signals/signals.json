@@ -3,6 +3,17 @@
     "action": "buy",
     "symbol": "ETH/USD",
     "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-13T06:00:58.697026Z",
+    "received_at": "2026-12-13T06:00:58.697369Z",
+    "id": "2026-12-13T06:00:58.697369Z-ETH/USD-buy"
+  },
+  {
+    "action": "buy",
+    "symbol": "ETH/USD",
+    "quantity": 100.0,
     "price": 1466.3,
     "source": "TradingView JSON",
     "note": "📩 Raw JSON signal received (may trigger confluence trades)",
@@ -3349,71 +3360,5 @@
     "timestamp": "2026-12-06T10:01:42.184585Z",
     "received_at": "2026-12-06T10:01:42.184630Z",
     "id": "2026-12-06T10:01:42.184630Z-FET/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "NEAR/USD",
-    "quantity": 35.37193590605214,
-    "price": 2.8243,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-06T05:01:34.024005Z",
-    "received_at": "2026-12-06T05:01:34.024042Z",
-    "id": "2026-12-06T05:01:34.024042Z-NEAR/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "NEAR/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-12-06T05:00:51.174264Z",
-    "received_at": "2026-12-06T05:00:51.174296Z",
-    "id": "2026-12-06T05:00:51.174296Z-NEAR/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "ETH/USD",
-    "quantity": 0.07179266278986288,
-    "price": 1391.51,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-06T04:06:34.478182Z",
-    "received_at": "2026-12-06T04:06:34.478211Z",
-    "id": "2026-12-06T04:06:34.478211Z-ETH/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "ETH/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-12-06T04:01:01.097298Z",
-    "received_at": "2026-12-06T04:01:01.097432Z",
-    "id": "2026-12-06T04:01:01.097432Z-ETH/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "RENDER/USD",
-    "quantity": 98.92175289346127,
-    "price": 1.0099,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-06T03:06:38.758754Z",
-    "received_at": "2026-12-06T03:06:38.758846Z",
-    "id": "2026-12-06T03:06:38.758846Z-RENDER/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "RENDER/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-12-06T03:00:53.632205Z",
-    "received_at": "2026-12-06T03:00:53.632218Z",
-    "id": "2026-12-06T03:00:53.632218Z-RENDER/USD-buy"
   }
 ]
