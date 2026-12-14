@@ -1,6 +1,17 @@
 [
   {
     "action": "sell",
+    "symbol": "NEAR/USD",
+    "quantity": 39.53419505356588,
+    "price": 2.3581,
+    "source": "MASTER_BOT_162",
+    "note": "emergency_spot_drop_hma",
+    "timestamp": "2026-12-14T19:29:06.306725Z",
+    "received_at": "2026-12-14T19:29:06.307660Z",
+    "id": "2026-12-14T19:29:06.307660Z-NEAR/USD-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "SPY",
     "quantity": null,
     "price": 705.2899780273438,
@@ -3099,16 +3110,5 @@
     "timestamp": "2026-12-07T20:14:53.099069Z",
     "received_at": "2026-12-07T20:14:53.099082Z",
     "id": "2026-12-07T20:14:53.099082Z-PLSX/DAI-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "HEX/DAI",
-    "quantity": 100.0,
-    "price": null,
-    "source": "PulseChain DeFi",
-    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-    "timestamp": "2026-12-07T19:03:52.900204Z",
-    "received_at": "2026-12-07T19:03:52.900224Z",
-    "id": "2026-12-07T19:03:52.900224Z-HEX/DAI-sell"
   }
 ]
