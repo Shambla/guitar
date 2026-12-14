@@ -1,13 +1,11 @@
 {
   "action": "sell",
-  "symbol": "SPY",
-  "quantity": null,
-  "price": 705.2899780273438,
-  "source": "MAIN_stock_strat14",
-  "note": "buy 13/41 | sell 18/40 | Strength=4/10 | MTF:D-only (no higher timeframe confirmation) | Reasons: trend down, strong trend (ADX), RSI extended, volume present, price not extremely extended, Bollinger squeeze, bounce, or break down, ATR channel squeeze, bounce, or break down, OBV falling or bearish divergence, SuperTrend bearish, Stochastic RSI overbought, Parabolic SAR bearish, rate of change negative, volume profile resistance or breakdown, below VWAP or volume falling, volume rate of change negative, OBV bearish divergence, Kalman moving average resistance, Friday timing",
-  "timestamp": "2026-12-14T17:08:52.374993Z",
-  "received_at": "2026-12-14T17:08:52.375013Z",
-  "id": "2026-12-14T17:08:52.375013Z-SPY-sell",
-  "pnl_pct": -0.304,
-  "entry_price": 769.7899780273438
+  "symbol": "ETH/USD",
+  "quantity": 0.0,
+  "price": 1444.43,
+  "source": "MASTER_BOT_162",
+  "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+  "timestamp": "2026-12-14T17:10:00.854872Z",
+  "received_at": "2026-12-14T17:10:00.854891Z",
+  "id": "2026-12-14T17:10:00.854891Z-ETH/USD-sell"
 }
