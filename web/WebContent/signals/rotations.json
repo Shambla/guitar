@@ -1,6 +1,6 @@
 {
   "title": "Recent rotations",
-  "as_of": "2026-12-13",
+  "as_of": "2026-12-14",
   "ready": true,
   "history_scans": 12,
   "history_needed": 3,
@@ -21,14 +21,6 @@
       "move": 9,
       "return_1m_pct": -1.6,
       "blurb": "Was about #12 outside the top 10, now #3. 1-month return -1.6%."
-    },
-    {
-      "symbol": "XLI",
-      "now_rank": 7,
-      "from_rank": 13,
-      "move": 6,
-      "return_1m_pct": -4.4,
-      "blurb": "Was about #13 outside the top 10, now #7. 1-month return -4.4%."
     }
   ],
   "bearish": [
