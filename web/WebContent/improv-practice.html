@@ -1020,6 +1020,35 @@
 			border: 0;
 		}
 
+		/* Custom volume: YouTube’s own slider collapses to mute-only in a ~240px PIP. */
+		.improv-screen .lab-pip-vol {
+			display: none;
+			align-items: center;
+			gap: 6px;
+			padding: 4px 8px 8px;
+		}
+		.improv-screen .lab-pip-vol.is-on { display: flex; }
+		.improv-screen .lab-pip-vol-mute {
+			flex: 0 0 auto;
+			width: 26px;
+			height: 24px;
+			padding: 0;
+			border-radius: 6px;
+			border: 1px solid var(--lab-line);
+			background: transparent;
+			color: var(--lab-text);
+			font-size: 13px;
+			line-height: 1;
+			cursor: pointer;
+		}
+		.improv-screen .lab-pip-vol input[type="range"] {
+			flex: 1;
+			min-width: 0;
+			height: 4px;
+			accent-color: #e0b15a;
+			cursor: pointer;
+		}
+
 		.improv-screen .lab-pip-results {
 			position: absolute;
 			right: 0;
@@ -1560,6 +1589,10 @@
 			</div>
 			<ul class="lab-pip-results" id="lab-pip-results" hidden></ul>
 			<div class="lab-pip-video" id="lab-pip-video" hidden></div>
+			<div class="lab-pip-vol" id="lab-pip-vol" hidden>
+				<button type="button" class="lab-pip-vol-mute" id="lab-pip-vol-mute" aria-label="Mute" title="Mute / unmute">&#128266;</button>
+				<input type="range" id="lab-pip-vol-range" min="0" max="100" step="1" value="80" aria-label="YouTube volume">
+			</div>
 		</div>
 		<button type="button" class="lab-pip-fab" id="lab-pip-fab" aria-label="Show YouTube player" hidden>&#9654;</button>
 
@@ -1867,13 +1900,18 @@
 			var minBtn = document.getElementById('lab-pip-min');
 			var grip = document.getElementById('lab-pip-grip');
 			var labAudio = document.getElementById('lab-audio');
+			var volRow = document.getElementById('lab-pip-vol');
+			var volMute = document.getElementById('lab-pip-vol-mute');
+			var volRange = document.getElementById('lab-pip-vol-range');
 			if (!screen || !pip) return;
 
 			// Public browser key: restrict it to brianstreckfus.com in Google Cloud Console.
 			// Each search costs 100 of the key's 10,000 daily quota units, so results are cached per session.
 			var API_KEY = 'AIzaSyCNdFVx45bBA3_402O-UUREh9MmFL0vS0I';
-			var KEYS = { video: 'labPipVideo', min: 'labPipMin', pos: 'labPipPos' };
+			var KEYS = { video: 'labPipVideo', min: 'labPipMin', pos: 'labPipPos', vol: 'labPipVol', muted: 'labPipMuted' };
 			var iframe = null;
+			var volLevel = 80;
+			var volMuted = false;
 
 			function save(key, value) {
 				try { if (value == null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch (e) {}
@@ -1882,6 +1920,13 @@
 				try { return localStorage.getItem(key); } catch (e) { return null; }
 			}
 
+			(function initVolState() {
+				var n = parseInt(recall(KEYS.vol), 10);
+				if (!isNaN(n)) volLevel = Math.max(0, Math.min(100, n));
+				volMuted = recall(KEYS.muted) === '1';
+				if (volRange) volRange.value = String(volLevel);
+			})();
+
 			function videoIdFrom(text) {
 				text = (text || '').trim();
 				if (/^[\w-]{11}$/.test(text)) return text;
@@ -1889,10 +1934,37 @@
 				return m ? m[1] : null;
 			}
 
-			function send(func) {
+			function send(func, args) {
 				if (iframe && iframe.contentWindow) {
-					iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: '' }), '*');
+					iframe.contentWindow.postMessage(JSON.stringify({
+						event: 'command',
+						func: func,
+						args: args == null ? '' : args
+					}), '*');
 				}
+			}
+
+			function paintVolUi() {
+				if (!volMute || !volRange) return;
+				volMute.textContent = volMuted || volLevel === 0 ? '\uD83D\uDD07' : (volLevel < 40 ? '\uD83D\uDD08' : '\uD83D\uDD0A');
+				volMute.setAttribute('aria-label', volMuted || volLevel === 0 ? 'Unmute' : 'Mute');
+				volRange.value = String(volLevel);
+			}
+
+			function applyVolume() {
+				paintVolUi();
+				if (volMuted || volLevel === 0) {
+					send('mute');
+				} else {
+					send('unMute');
+					send('setVolume', [volLevel]);
+				}
+			}
+
+			function showVolRow(on) {
+				if (!volRow) return;
+				volRow.hidden = !on;
+				volRow.classList.toggle('is-on', !!on);
 			}
 
 			function loadVideo(id, autoplay) {
@@ -1904,6 +1976,9 @@
 					iframe.allowFullscreen = true;
 					iframe.addEventListener('load', function () {
 						iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'lab-pip' }), '*');
+						// Apply after the embed finishes bootstrapping the JS API.
+						setTimeout(applyVolume, 400);
+						setTimeout(applyVolume, 1200);
 					});
 					video.appendChild(iframe);
 				}
@@ -1911,6 +1986,29 @@
 					'?enablejsapi=1&rel=0&playsinline=1' + (autoplay ? '&autoplay=1' : '') +
 					'&origin=' + encodeURIComponent(location.origin);
 				video.hidden = false;
+				showVolRow(true);
+				paintVolUi();
+			}
+
+			if (volRange) {
+				volRange.addEventListener('input', function () {
+					volLevel = parseInt(volRange.value, 10) || 0;
+					if (volLevel > 0) volMuted = false;
+					save(KEYS.vol, String(volLevel));
+					save(KEYS.muted, volMuted ? '1' : '0');
+					applyVolume();
+				});
+			}
+			if (volMute) {
+				volMute.addEventListener('click', function () {
+					volMuted = !volMuted;
+					if (!volMuted && volLevel === 0) {
+						volLevel = 50;
+						save(KEYS.vol, String(volLevel));
+					}
+					save(KEYS.muted, volMuted ? '1' : '0');
+					applyVolume();
+				});
 			}
 
 			window.addEventListener('message', function (event) {
@@ -2024,6 +2122,9 @@
 					send('pauseVideo');
 				} else if (!iframe && recall(KEYS.video)) {
 					loadVideo(recall(KEYS.video), false);
+				} else if (!min && iframe) {
+					showVolRow(true);
+					applyVolume();
 				}
 			}
 			minBtn.addEventListener('click', function () { setMinimized(true); });
@@ -2688,7 +2789,8 @@
 			var skipBtn = document.getElementById('lab-tour-skip');
 			if (!screen || !helpBtn || !spot || !tip) return;
 
-			var TOUR_KEY = 'improvPracticeTourSeen';
+			/* v2 — added scale-PDF color tip (blue/teal home vs red/pink dissonant). */
+			var TOUR_KEY = 'improvPracticeTourSeen_v2';
 			var index = -1;
 			var active = false;
 
@@ -2725,6 +2827,39 @@
 					pick: function () { return document.getElementById('lab-tour-key'); },
 					title: 'Key',
 					body: 'Picks the scale chart and filters your MP3 backing tracks to that key. Useful with YouTube too: after the song box answers, the chart often jumps to the song’s key so you can jam over the video.'
+				},
+				{
+					pick: function () {
+						var live = document.getElementById('lab-chart-live');
+						var canvas = document.getElementById('lab-pdf-canvas');
+						var empty = document.getElementById('lab-empty');
+						if (live && !live.hidden && canvas) return canvas;
+						if (live && !live.hidden) return live;
+						return empty || document.querySelector('.lab-chart');
+					},
+					title: 'Scale PDF colors — resolve to blue',
+					body: 'On the scale chart, blue / teal notes are the normal stable “home” tones. Red / pink notes are usually dissonant and unstable. Train yourself to resolve back to blue — that is the fastest way out of any awkward-sounding note. Open the PDF link if you want a printable copy.',
+					prepare: function () {
+						var keySel = document.getElementById('lab-key');
+						if (!keySel) return;
+						if (!keySel.value && keySel.options && keySel.options.length) {
+							/* Prefer a major key so the color legend is obvious on the chart. */
+							var prefer = ['C', 'G', 'D', 'A', 'E', 'F'];
+							var i, j, opt, found = '';
+							for (i = 0; i < prefer.length; i++) {
+								for (j = 0; j < keySel.options.length; j++) {
+									opt = keySel.options[j];
+									if (opt.value === prefer[i] || opt.text === prefer[i]) {
+										found = opt.value;
+										break;
+									}
+								}
+								if (found) break;
+							}
+							keySel.value = found || keySel.options[1] && keySel.options[1].value || keySel.options[0].value;
+							keySel.dispatchEvent(new Event('change', { bubbles: true }));
+						}
+					}
 				},
 				{
 					pick: function () { return document.getElementById('lab-tour-genre'); },

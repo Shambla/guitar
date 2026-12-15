@@ -2,6 +2,22 @@
 
 1. Watch 3 YouTube videos all the way through, get a free PDF.
 
+## MIDI Manipulator live on the site — ask brother (2026-11-29)
+**TODO:** Get help from brother (pro programmer) to put the MIDI / MusicXML Manipulator **live** on the public site, not only the downloadable Client zip / LAN Flask on the laptop.
+
+- Site is **static S3 + CloudFront**; the manipulator is a **Flask + music21 (+ ffmpeg for short video)** app. Those do not run inside S3 — need a real backend or a tunnel to a always-on host.
+- Friend originally set up AWS; ownership / how the account, bucket, and CloudFront distribution are wired is unclear — walk through with brother (and friend if needed) before changing infra.
+- Options to discuss: Cloudflare Tunnel / small VPS / container on the same AWS account; keep Client zip as offline fallback; optional simple auth so random uploads cannot burn CPU.
+- LAN reference today: `creator-tools/midi_manipulator_lan_server.py` (local Wi‑Fi); do not treat that as production.
+
+## Domain / site URL — maybe rename (open question)
+**TODO (decide later, no rush):** Revisit whether the public URL should stay a personal name (`brianstreckfus.com`) or become a product/brand domain.
+
+- Site started as resume/bio and has morphed into music tools, catalog, improv practice, signals, creator downloads, etc.
+- **Personal name:** can feel egotistical; also builds trust (self-help / teacher / solo-creator brands often work that way).
+- **Brand / product name:** clearer “what is this,” easier to sell tools/MP3s without making everything “about me”; migration cost (DNS, CloudFront, Stripe success URLs, OAuth keys, sitemap, old links).
+- Do not rename casually — inventory every place the domain is hard-coded (Stripe, Google API key referrers, Cloudflare Worker, email, catalog links) before any cutover.
+
 ## MP3 Downloads — memorable track names
 **TODO:** Rename Rap May 2026 / Reggae / beat catalog titles to more memorable names (current labels like “Rap 1 — May 2026” and “Reggae 1 D minor” are placeholders). Update `mp3-downloads-data.json` titles (and filenames/ids only if needed for Stripe + URLs).
 
