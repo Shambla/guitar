@@ -2,6 +2,39 @@
   {
     "action": "sell",
     "symbol": "ETH/USD",
+    "quantity": 0.0,
+    "price": 1383.74,
+    "source": "MASTER_BOT_162",
+    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+    "timestamp": "2026-12-15T17:18:45.259432Z",
+    "received_at": "2026-12-15T17:18:45.260227Z",
+    "id": "2026-12-15T17:18:45.260227Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "HEX/DAI",
+    "quantity": 100.0,
+    "price": null,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-15T17:07:59.625672Z",
+    "received_at": "2026-12-15T17:07:59.625705Z",
+    "id": "2026-12-15T17:07:59.625705Z-HEX/DAI-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.0,
+    "price": 1384.38,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-12-15T17:01:22.224009Z",
+    "received_at": "2026-12-15T17:01:22.224038Z",
+    "id": "2026-12-15T17:01:22.224038Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "ETH/USD",
     "quantity": 100.0,
     "price": null,
     "source": "TradingView JSON",
