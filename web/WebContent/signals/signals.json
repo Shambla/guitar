@@ -1,6 +1,17 @@
 [
   {
     "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.0,
+    "price": 1349.91,
+    "source": "MASTER_BOT_162",
+    "note": "🔴 HMM Extreme (regime-only, no JSON confirmation needed)",
+    "timestamp": "2026-12-16T22:02:13.560311Z",
+    "received_at": "2026-12-16T22:02:13.560428Z",
+    "id": "2026-12-16T22:02:13.560428Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "SPY",
     "quantity": null,
     "price": 705.2899780273438,
@@ -2946,16 +2957,5 @@
     "timestamp": "2026-12-10T02:01:19.732356Z",
     "received_at": "2026-12-10T02:01:19.732461Z",
     "id": "2026-12-10T02:01:19.732461Z-ETH/USD-sell"
-  },
-  {
-    "action": "buy",
-    "symbol": "PLSX/DAI",
-    "quantity": 100.0,
-    "price": null,
-    "source": "PulseChain DeFi",
-    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-    "timestamp": "2026-12-09T20:16:57.303357Z",
-    "received_at": "2026-12-09T20:16:57.303506Z",
-    "id": "2026-12-09T20:16:57.303506Z-PLSX/DAI-buy"
   }
 ]
