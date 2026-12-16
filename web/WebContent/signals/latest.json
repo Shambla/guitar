@@ -1,11 +1,11 @@
 {
-  "action": "sell",
-  "symbol": "ETH/USD",
-  "quantity": 0.0,
-  "price": 1375.34,
-  "source": "MASTER_BOT_162",
-  "note": "🔴 HMM Extreme (regime-only, no JSON confirmation needed)",
-  "timestamp": "2026-12-16T13:02:11.405800Z",
-  "received_at": "2026-12-16T13:02:11.407071Z",
-  "id": "2026-12-16T13:02:11.407071Z-ETH/USD-sell"
+  "action": "buy",
+  "symbol": "HEX/DAI",
+  "quantity": 100.0,
+  "price": null,
+  "source": "PulseChain DeFi",
+  "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+  "timestamp": "2026-12-16T14:03:41.277610Z",
+  "received_at": "2026-12-16T14:03:41.279089Z",
+  "id": "2026-12-16T14:03:41.279089Z-HEX/DAI-buy"
 }
