@@ -1,6 +1,17 @@
 [
   {
     "action": "sell",
+    "symbol": "HYPE/USD",
+    "quantity": 100.0,
+    "price": 63.09,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-16T23:01:22.140677Z",
+    "received_at": "2026-12-16T23:01:22.140719Z",
+    "id": "2026-12-16T23:01:22.140719Z-HYPE/USD-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "ETH/USD",
     "quantity": 0.0,
     "price": 1349.91,

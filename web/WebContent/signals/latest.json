@@ -1,11 +1,11 @@
 {
   "action": "sell",
-  "symbol": "ETH/USD",
-  "quantity": 0.0,
-  "price": 1349.91,
-  "source": "MASTER_BOT_162",
-  "note": "🔴 HMM Extreme (regime-only, no JSON confirmation needed)",
-  "timestamp": "2026-12-16T22:02:13.560311Z",
-  "received_at": "2026-12-16T22:02:13.560428Z",
-  "id": "2026-12-16T22:02:13.560428Z-ETH/USD-sell"
+  "symbol": "HYPE/USD",
+  "quantity": 100.0,
+  "price": 63.09,
+  "source": "TradingView JSON",
+  "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+  "timestamp": "2026-12-16T23:01:22.140677Z",
+  "received_at": "2026-12-16T23:01:22.140719Z",
+  "id": "2026-12-16T23:01:22.140719Z-HYPE/USD-sell"
 }
