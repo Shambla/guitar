@@ -814,9 +814,9 @@
     "source": "MAIN_stock_strat12",
     "note": "Above thresholds | buy 13/16 | sell 17/13",
     "mixed_signal": false,
-    "timestamp": "2026-12-15T11:26:42.537419Z",
-    "received_at": "2026-12-15T11:26:42.537419Z",
-    "id": "2026-12-15T11:26:42.537419Z-MCHI-info",
+    "timestamp": "2026-12-16T07:20:08.143818Z",
+    "received_at": "2026-12-16T07:20:08.143818Z",
+    "id": "2026-12-16T07:20:08.143818Z-MCHI-info",
     "threshold_met": true,
     "buy_score": 13,
     "sell_score": 17,
@@ -1409,9 +1409,9 @@
     "quantity": null,
     "source": "MAIN_stock_strat14",
     "note": "buy 13/41 | sell 17/40 | Strength=2/10 | MTF:D-only (no higher timeframe confirmation) | Reasons: trend down, strong trend (ADX), RSI extended, volume present, price not extremely extended, Bollinger squeeze, bounce, or break down, Keltner squeeze, bounce, or break down, ATR channel squeeze, bounce, or break down, OBV falling or bearish divergence, SuperTrend bearish, Stochastic RSI overbought, MACD cross down, volume profile resistance or breakdown, volume rate of change negative, OBV bearish divergence, Kalman moving average resistance, Friday timing",
-    "timestamp": "2026-12-15T11:26:42.434642Z",
-    "received_at": "2026-12-15T11:26:42.434642Z",
-    "id": "2026-12-15T11:26:42.434642Z-MCHI-sell",
+    "timestamp": "2026-12-16T07:20:08.073461Z",
+    "received_at": "2026-12-16T07:20:08.073461Z",
+    "id": "2026-12-16T07:20:08.073461Z-MCHI-sell",
     "buy_score": 13,
     "sell_score": 17,
     "total_buy_components": 41,
@@ -2099,6 +2099,17 @@
     "reasons": "RSI extended, price not extremely extended, Bollinger squeeze, bounce, or break down, Keltner squeeze, bounce, or break down, ATR channel squeeze, bounce, or break down, OBV falling or bearish divergence, SuperTrend bearish, Stochastic RSI overbought, rate of change negative, volume profile resistance or breakdown, below VWAP or volume falling, volume rate of change negative, Kalman moving average resistance, Friday timing",
     "pnl_pct": 6.2715,
     "entry_price": 173.9600067138672
+  },
+  {
+    "action": "sell",
+    "symbol": "HEX/DAI",
+    "quantity": 100.0,
+    "price": null,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-16T07:04:20.844148Z",
+    "received_at": "2026-12-16T07:04:20.845077Z",
+    "id": "2026-12-16T07:04:20.845077Z-HEX/DAI-sell"
   },
   {
     "action": "sell",
@@ -2880,16 +2891,5 @@
     "timestamp": "2026-12-09T09:14:45.094885Z",
     "received_at": "2026-12-09T09:14:45.094980Z",
     "id": "2026-12-09T09:14:45.094980Z-HYPE/USD-buy"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1415.77,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-    "timestamp": "2026-12-09T04:36:20.830664Z",
-    "received_at": "2026-12-09T04:36:20.830772Z",
-    "id": "2026-12-09T04:36:20.830772Z-ETH/USD-sell"
   }
 ]
