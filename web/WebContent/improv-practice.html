@@ -1790,6 +1790,40 @@
 				arrow buttons (or ← → keys), or download it free — no signup.
 			</p>
 
+			<!--
+			========================================================================
+			STRIPE MEMBERSHIP — $4.99 / month (COMMENTED OUT — flip on when ready)
+			------------------------------------------------------------------------
+			1. Stripe Dashboard → Product "12 Keys Studio" (or similar)
+			2. Price: $4.99 · Billing: Recurring · Monthly
+			3. Create Payment Link from that price
+			4. After payment → Success URL:
+			   https://brianstreckfus.com/improv-practice.html?member=true
+			5. Paste buy.stripe.com URL into STRIPE_12KEYS_MEMBERSHIP.paymentLink below
+			6. Uncomment this HTML block + the JS block near the bottom of this file
+			7. Set enabled: true
+			Optional: Customer Portal for cancel / update card
+			Tax tip: if charging US/EU, enable Stripe Tax + registrations on the Price
+			========================================================================
+			<section class="mp3-membership" id="12keys-membership" aria-labelledby="12keys-membership-heading">
+				<h2 id="12keys-membership-heading">12 Keys Studio — membership</h2>
+				<p>
+					Unlock the interactive studio (modes, fretboard, print packet) for
+					<strong>$4.99 / month</strong>. Cancel anytime.
+				</p>
+				<p>
+					<a class="mp3-btn-primary"
+						id="12keys-stripe-subscribe"
+						href="https://buy.stripe.com/YOUR_12KEYS_MONTHLY_LINK_HERE">
+						Subscribe — $4.99 / month
+					</a>
+				</p>
+				<p class="mp3-stripe-hint">
+					Secure checkout via Stripe. After payment you return here with membership access.
+				</p>
+			</section>
+			-->
+
 			<div class="mp3-pdf-toolbar" role="group" aria-label="PDF page controls">
 				<button type="button" id="pdf-prev" aria-label="Previous page">← Prev</button>
 				<span class="mp3-pdf-page-label" id="pdf-page-label" aria-live="polite">Page — / —</span>
@@ -1837,6 +1871,45 @@
 	<script src="script/practice-lab.js?v=20261109-fill"></script>
 	<script src="script/mp3-downloads.js?v=20261102-60s"></script>
 	<script src="script/beauty-scales-viewer.js"></script>
+	<script>
+		/*
+		========================================================================
+		STRIPE 12 KEYS MEMBERSHIP — $4.99 / month (OFF)
+		Same Payment Link pattern as signals.html / MP3 Buy buttons.
+		Uncomment when the buy.stripe.com link exists, then set enabled: true.
+		========================================================================
+		(function () {
+			var STRIPE_12KEYS_MEMBERSHIP = {
+				enabled: false,
+				priceLabel: '$4.99/month',
+				paymentLink: 'https://buy.stripe.com/YOUR_12KEYS_MONTHLY_LINK_HERE',
+				storageKey: 'bs_12keys_member',
+				successParam: 'member'
+			};
+
+			function paymentLinkReady(url) {
+				return !!(url && url.indexOf('YOUR_12KEYS_MONTHLY_LINK') === -1);
+			}
+
+			var params = new URLSearchParams(window.location.search);
+			if (params.get(STRIPE_12KEYS_MEMBERSHIP.successParam) === 'true') {
+				try { localStorage.setItem(STRIPE_12KEYS_MEMBERSHIP.storageKey, 'true'); } catch (e) {}
+				if (window.history && window.history.replaceState) {
+					params.delete(STRIPE_12KEYS_MEMBERSHIP.successParam);
+					var clean = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+					window.history.replaceState({}, document.title, clean);
+				}
+			}
+
+			if (!STRIPE_12KEYS_MEMBERSHIP.enabled) return;
+
+			var link = document.getElementById('12keys-stripe-subscribe');
+			if (link && paymentLinkReady(STRIPE_12KEYS_MEMBERSHIP.paymentLink)) {
+				link.href = STRIPE_12KEYS_MEMBERSHIP.paymentLink;
+			}
+		})();
+		*/
+	</script>
 	<script>
 		(function () {
 			var nav = document.querySelector('nav');

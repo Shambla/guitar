@@ -1,0 +1,16 @@
+# 12 Keys Interactive Guitar Studio — Python dependencies
+#
+# server.py uses the Python STANDARD LIBRARY only (no pip packages required).
+# Leave this file empty of package pins on purpose.
+#
+# Optional (system / PATH tool, not imported by Python):
+#   yt-dlp   → needed only for /api/yt-resolve and /api/yt-stream
+#
+# Prefer installing yt-dlp outside this file so we don't imply a pip requirement
+# for the whole studio. Options (ask before Homebrew):
+#   brew install yt-dlp
+#   pipx install yt-dlp
+#   python3 -m venv .venv && .venv/bin/pip install -U yt-dlp
+#
+# If you later want a pip-managed yt-dlp for a dedicated venv, uncomment:
+# yt-dlp>=2024.1.0
