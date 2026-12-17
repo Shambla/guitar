@@ -1522,6 +1522,22 @@
 			body.lab-away .improv-screen .lab-player { display: none; }
 			#browse-mp3s { padding-bottom: 70px; }
 		}
+
+		.classic-improv-banner {
+			margin: 10px 14px 0;
+			padding: 10px 14px;
+			border-radius: 10px;
+			border: 1px solid rgba(120, 180, 255, 0.35);
+			background: rgba(40, 70, 110, 0.35);
+			color: #dce8f8;
+			font-size: 0.95rem;
+			line-height: 1.4;
+			text-align: center;
+		}
+		.classic-improv-banner a {
+			color: #9fd0ff;
+			font-weight: 700;
+		}
 	</style>
 </head>
 <body class="mp3-downloads-page">
@@ -1530,13 +1546,19 @@
 		<button type="button" class="nav-menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav-links">&#9776;</button>
 		<div class="content" id="site-nav-links">
 			<a href="catalog.html">&#128220; CATALOG</a>
-			<a href="improv-practice.html" style="font-weight: bold;">&#127911; IMPROV PRACTICE</a>
-			<a href="#12-keys-studio">&#127912; 12 KEYS STUDIO</a>
+			<a href="12-keys/index.html" style="font-weight: bold;">&#127912; ALL KEYS PRACTICE</a>
+			<a href="improv-practice.html">&#127911; CLASSIC IMPROV</a>
 			<a href="index.html#contact">CONTACT</a>
 		</div>
 	</nav>
 
-	<section class="improv-screen" aria-label="Improv Practice">
+	<p class="classic-improv-banner" role="note">
+		Looking for the interactive fretboard?
+		<a href="12-keys/index.html"><strong>Open All Keys Practice</strong></a>
+		(12 Keys Guitar Studio) — this page is the classic key/genre charts and MP3 store.
+	</p>
+
+	<section class="improv-screen" aria-label="Classic Improv Practice">
 		<div class="lab-rotate">
 			<strong>Turn your phone sideways</strong>
 			<p>The scale chart and the player share one screen. Landscape fits both.</p>
@@ -1666,7 +1688,8 @@
 			</p>
 			<div class="mp3-hero-actions">
 				<a class="mp3-btn-outline mp3-btn-outline-accent" href="#mp3-browse">Browse tracks</a>
-				<a class="mp3-btn-outline mp3-btn-outline-accent" href="#12-keys-studio">12 Keys Studio ↓</a>
+				<a class="mp3-btn-outline mp3-btn-outline-accent" href="12-keys/index.html">All Keys Practice ↗</a>
+				<a class="mp3-btn-outline" href="#12-keys-studio">Embedded studio ↓</a>
 				<a class="mp3-btn-outline" href="#free-scales">12 Keys PDFs ↓</a>
 				<a class="mp3-btn-outline" href="#mp3-license-summary">License summary</a>
 				<a class="mp3-btn-outline" href="#mp3-why">Why buy here</a>

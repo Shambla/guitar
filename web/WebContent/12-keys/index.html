@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>12 Keys Guitar Studio — Brian Streckfus</title>
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <!-- 3-Plane 2.5D Background Stage (z-scene) -->
@@ -30,7 +30,7 @@
       </div>
 
       <div class="topbar-controls">
-        <a id="btn-back-improv" class="tool-btn" href="../improv-practice.html" style="text-decoration:none;">← Improv Practice</a>
+        <a id="btn-back-home" class="tool-btn" href="../index.html" style="text-decoration:none;">← Home</a>
         <!-- Independent Panel Toggles: Guitar Neck + YouTube standalone by default -->
         <div class="panel-toggle-group" role="group" aria-label="Show or Hide Studio Panels">
           <button type="button" id="btn-toggle-notation" class="tool-btn panel-toggle-btn" aria-pressed="false" title="Show or hide Treble Staff &amp; 6-String TAB sheet music">
@@ -402,6 +402,17 @@
         </span>
       </div>
     </footer>
+
+    <!-- Classic Improv Practice (key/genre charts + MP3 store) — secondary entry -->
+    <nav class="studio-site-nav" id="classic-improv-nav" aria-label="Site links">
+      <a href="../index.html">Home</a>
+      <span aria-hidden="true">·</span>
+      <a href="../improv-practice.html">Classic Improv Practice</a>
+      <span aria-hidden="true">·</span>
+      <a href="../improv-practice.html#browse-mp3s">MP3 Downloads</a>
+      <span aria-hidden="true">·</span>
+      <a href="../improv-practice.html#free-scales">12 Keys PDFs</a>
+    </nav>
   </div>
 
   <!-- Google Flow Nano Banana 3 Assets & Fret Calibrator Modal -->
@@ -456,16 +467,27 @@
 
   <script>
     (function () {
-      var backLink = document.getElementById('btn-back-improv');
-      if (!backLink) return;
       var params = new URLSearchParams(window.location.search);
       var isEmbedded = window.self !== window.top || params.get('embed') === '1';
+      var homeLink = document.getElementById('btn-back-home');
+      var classicNav = document.getElementById('classic-improv-nav');
       if (isEmbedded) {
-        backLink.hidden = true;
+        if (homeLink) homeLink.hidden = true;
+        if (classicNav) classicNav.hidden = true;
         return;
       }
       if (window.location.hostname.endsWith('.vercel.app')) {
-        backLink.href = 'https://brianstreckfus.com/improv-practice.html';
+        if (homeLink) homeLink.href = 'https://brianstreckfus.com/';
+        if (classicNav) {
+          classicNav.querySelectorAll('a').forEach(function (a) {
+            var href = a.getAttribute('href') || '';
+            if (href.indexOf('improv-practice') !== -1) {
+              a.href = 'https://brianstreckfus.com/' + href.replace(/^\.\.\//, '');
+            } else if (href.indexOf('index.html') !== -1) {
+              a.href = 'https://brianstreckfus.com/';
+            }
+          });
+        }
       }
     })();
   </script>
