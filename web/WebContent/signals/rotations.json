@@ -1,36 +1,35 @@
 {
   "title": "Recent rotations",
-  "as_of": "2026-12-16",
+  "as_of": "2026-12-17",
   "ready": true,
   "history_scans": 12,
   "history_needed": 3,
   "message": "Best 3 each way. A bullish rotation climbed into the top 10 from the wider pack. A bearish rotation was a top-3 leader and has slipped. These are not buy or sell orders.",
   "bullish": [
     {
+      "symbol": "SOXX",
+      "now_rank": 6,
+      "from_rank": 25,
+      "move": 19,
+      "return_1m_pct": -3.1,
+      "blurb": "Was about #25 outside the top 10, now #6. 1-month return -3.1%."
+    },
+    {
       "symbol": "F",
-      "now_rank": 10,
+      "now_rank": 5,
       "from_rank": 21,
-      "move": 11,
-      "return_1m_pct": -4.7,
-      "blurb": "Was about #21 outside the top 10, now #10. 1-month return -4.7%."
+      "move": 16,
+      "return_1m_pct": -1.2,
+      "blurb": "Was about #21 outside the top 10, now #5. 1-month return -1.2%."
     },
     {
       "symbol": "HYG",
       "now_rank": 3,
       "from_rank": 12,
       "move": 9,
-      "return_1m_pct": -1.6,
-      "blurb": "Was about #12 outside the top 10, now #3. 1-month return -1.6%."
+      "return_1m_pct": -0.8,
+      "blurb": "Was about #12 outside the top 10, now #3. 1-month return -0.8%."
     }
   ],
-  "bearish": [
-    {
-      "symbol": "JETS",
-      "now_rank": 6,
-      "from_rank": 3,
-      "move": 3,
-      "return_1m_pct": -3.2,
-      "blurb": "Was about #3 in the top 3, now #6. 1-month return -3.2%."
-    }
-  ]
+  "bearish": []
 }
