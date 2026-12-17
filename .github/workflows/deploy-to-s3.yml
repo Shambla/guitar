@@ -23,6 +23,7 @@ jobs:
       - name: Sync Files to S3
         run: |
           aws s3 sync ./web/WebContent s3://${{ secrets.S3_BUCKET }} --delete --size-only \
+            --exclude ".vercel/*" \
             --exclude "venv_*/*" \
             --exclude "pdfs/*" \
             --exclude "img/uploading_folder/*" \

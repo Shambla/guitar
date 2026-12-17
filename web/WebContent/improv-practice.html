@@ -566,6 +566,40 @@
 			.mp3-pdf-download { margin-left: 0; width: 100%; text-align: center; }
 		}
 
+		.mp3-studio-section {
+			max-width: 100%;
+		}
+
+		.mp3-studio-actions {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 10px;
+			margin-bottom: 14px;
+		}
+
+		.mp3-studio-actions .mp3-pdf-download {
+			margin-left: 0;
+		}
+
+		.mp3-studio-frame {
+			width: 100%;
+			height: min(920px, 85vh);
+			min-height: 640px;
+			border: 1px solid var(--mp3-line);
+			border-radius: 12px;
+			background: #070914;
+			display: block;
+			box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+		}
+
+		@media (max-width: 768px) {
+			.mp3-studio-frame {
+				height: 78vh;
+				min-height: 520px;
+			}
+		}
+
 		/* 2026-11-02 — Practice lab is the first screen. The old store is #browse-mp3s below. */
 		.improv-screen {
 			--lab-bg: #07090c;
@@ -1497,7 +1531,7 @@
 		<div class="content" id="site-nav-links">
 			<a href="catalog.html">&#128220; CATALOG</a>
 			<a href="improv-practice.html" style="font-weight: bold;">&#127911; IMPROV PRACTICE</a>
-			<a href="#free-scales">&#127912; FREE SCALES PDF</a>
+			<a href="#12-keys-studio">&#127912; 12 KEYS STUDIO</a>
 			<a href="index.html#contact">CONTACT</a>
 		</div>
 	</nav>
@@ -1632,7 +1666,8 @@
 			</p>
 			<div class="mp3-hero-actions">
 				<a class="mp3-btn-outline mp3-btn-outline-accent" href="#mp3-browse">Browse tracks</a>
-				<a class="mp3-btn-outline mp3-btn-outline-accent" href="#free-scales">Free scales PDF ↓</a>
+				<a class="mp3-btn-outline mp3-btn-outline-accent" href="#12-keys-studio">12 Keys Studio ↓</a>
+				<a class="mp3-btn-outline" href="#free-scales">12 Keys PDFs ↓</a>
 				<a class="mp3-btn-outline" href="#mp3-license-summary">License summary</a>
 				<a class="mp3-btn-outline" href="#mp3-why">Why buy here</a>
 				<a class="mp3-btn-outline" href="catalog.html">Sheet music catalog</a>
@@ -1780,6 +1815,25 @@
 				<a href="mailto:brianstreckfus@gmail.com?subject=MP3%20download%20help">brianstreckfus@gmail.com</a>
 				with your Stripe receipt and which track you bought.
 			</p>
+		</section>
+
+		<section class="mp3-scales-free mp3-studio-section" id="12-keys-studio" aria-labelledby="12keys-studio-heading">
+			<h2 id="12keys-studio-heading">12 Keys Interactive Guitar Studio</h2>
+			<p>
+				Explore all 12 keys and 8 modes on an interactive fretboard, jam over chord progressions,
+				listen with the mic tuner, or export a print-friendly 12-key PDF packet.
+			</p>
+			<div class="mp3-studio-actions">
+				<a class="mp3-pdf-download" href="12-keys/">Open Full-Screen Studio ↗</a>
+				<a class="mp3-btn-outline" href="#free-scales">Download Printable PDFs ↓</a>
+			</div>
+			<iframe
+				class="mp3-studio-frame"
+				src="12-keys/index.html?embed=1"
+				title="12 Keys Interactive Guitar Studio"
+				loading="lazy"
+				allow="microphone; display-capture; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen">
+			</iframe>
 		</section>
 
 		<section class="mp3-scales-free" id="free-scales" aria-labelledby="free-scales-heading">

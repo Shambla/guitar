@@ -61,6 +61,9 @@ client_secrets.json
 web/WebContent/youtube_token.json
 web/WebContent/token*.json
 
+# Vercel
+.vercel
+
 # Full MP3s at audio/fulldownloads/*.mp3 are tracked (private repo backup + S3 deploy).
 # Keep messy DAW/export subfolders local only.
 web/WebContent/audio/fulldownloads/Rap May 2026/
