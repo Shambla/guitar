@@ -6,6 +6,7 @@
  */
 
 import { STRINGS, FRET_COUNT } from './music-theory.js';
+import { MODE_SOLFEGE_DEGREES } from './notation-renderer.js?v=8';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -22,7 +23,7 @@ function el(tag, attrs = {}, text = null) {
  * Compute subtle realistic guitar fret X positions from nutX to fret12X.
  * Blends 38% logarithmic real guitar scale with 62% uniform readability so frets 9-12 stay spacious.
  */
-export function computeFretPositions(nutX, fret12X, count = FRET_COUNT) {
+function computeFretPositions(nutX, fret12X, count = FRET_COUNT) {
   const span = fret12X - nutX;
   const positions = [nutX];
   const logMax = 1 - Math.pow(2, -count / 12); // 0.5
@@ -47,16 +48,16 @@ const FLOW_NEON_GEOMETRY = {
   badgeRadius: 11.6,
 };
 
-function getStringYAtX(sIdx, x, useFlowGeom, fallbackStringYs) {
+function getStringYAtX(sIdx, x, useFlowGeom, fallbackStringYs, yScale = 1) {
   if (!useFlowGeom) return fallbackStringYs[sIdx];
   const { fretXs, nutTopY, nutBotY, fret12TopY, fret12BotY } = FLOW_NEON_GEOMETRY;
   const t = Math.max(0, Math.min(1, (x - fretXs[0]) / (fretXs[12] - fretXs[0])));
-  const topY = nutTopY + (fret12TopY - nutTopY) * t;
-  const botY = nutBotY + (fret12BotY - nutBotY) * t;
+  const topY = (nutTopY + (fret12TopY - nutTopY) * t) * yScale;
+  const botY = (nutBotY + (fret12BotY - nutBotY) * t) * yScale;
   return topY + (sIdx / (STRINGS.length - 1)) * (botY - topY);
 }
 
-export const BOX_WINDOWS = {
+const BOX_WINDOWS = {
   all: null,
   open: [0, 4],
   pos2: [3, 7],
@@ -64,6 +65,50 @@ export const BOX_WINDOWS = {
   pos4: [7, 11],
   pos5: [9, 12],
 };
+
+/**
+ * Compute key-anchored fret windows for CAGED (Intermediate) and 3NPS (Advanced/Fusion)
+ * relative to the active key's tonic pitch class on String 6 (Low E = PC 4).
+ */
+export function getPositionWindow(boxFilter, difficulty, ctx) {
+  if (!boxFilter || boxFilter === 'all') return null;
+
+  // Beginner uses classic open / fixed fret zones
+  if (difficulty === 'beginner' || !ctx) {
+    return BOX_WINDOWS[boxFilter] || null;
+  }
+
+  const rootNote = ctx.scaleSequence?.[0];
+  const rootPc = rootNote ? rootNote.pc : 0;
+  const rootS6 = (rootPc - 4 + 12) % 12; // 0..11 fret of tonic on Low E
+
+  // Offset anchors from E-shape (0) -> D(+2) -> C(+5) -> A(+7) -> G(+9)
+  const cagedOffsets = {
+    open: 0,  // E-shape (or Open when root near nut)
+    pos2: 2,  // D-shape
+    pos3: 5,  // C-shape
+    pos4: 7,  // A-shape
+    pos5: 9,  // G-shape
+  };
+
+  if (difficulty === 'intermediate') {
+    const start = (rootS6 + (cagedOffsets[boxFilter] ?? 0)) % 12;
+    const minF = Math.min(8, start);
+    return [minF, Math.min(12, minF + 4)];
+  }
+
+  // Advanced / Fusion / Poly Pro: wider 5-fret diagonal 3-Notes-Per-String (3NPS) pockets
+  const npsOffsets = {
+    open: 0,
+    pos2: 2,
+    pos3: 4,
+    pos4: 7,
+    pos5: 9,
+  };
+  const start = (rootS6 + (npsOffsets[boxFilter] ?? 0)) % 12;
+  const minF = Math.min(7, start);
+  return [minF, Math.min(12, minF + 5)];
+}
 
 export function renderFretboardSVG(ctx, options = {}) {
   const {
@@ -75,35 +120,37 @@ export function renderFretboardSVG(ctx, options = {}) {
     scaleFilter = 'full',
     pentatonicPcs = null,
     boxFilter = 'all',
+    difficulty = 'intermediate',
   } = options;
 
+  const yScale = 1.42;
   const width = 1200;
-  const height = 310;
+  const height = Math.round(310 * yScale);
   const nutX = hasFlowNeck ? FLOW_NEON_GEOMETRY.fretXs[0] : 114;
   const fret12X = hasFlowNeck ? FLOW_NEON_GEOMETRY.fretXs[12] : 1152;
-  const neckTop = 44;
-  const neckBottom = 250;
+  const neckTop = 36;
+  const neckBottom = 374;
   const neckHeight = neckBottom - neckTop;
 
   const fretXs = hasFlowNeck
     ? FLOW_NEON_GEOMETRY.fretXs
     : computeFretPositions(nutX, fret12X, FRET_COUNT);
   const stringYs = STRINGS.map((_, idx) => {
-    const pad = 22;
+    const pad = 28;
     return neckTop + pad + (idx / (STRINGS.length - 1)) * (neckHeight - pad * 2);
   });
-  const fretNumY = hasFlowNeck ? FLOW_NEON_GEOMETRY.fretNumY : neckBottom + 44;
+  const fretNumY = hasFlowNeck ? Math.round(FLOW_NEON_GEOMETRY.fretNumY * yScale) : neckBottom + 44;
   const openX = hasFlowNeck ? FLOW_NEON_GEOMETRY.openX : nutX - 36;
-  const r = hasFlowNeck ? FLOW_NEON_GEOMETRY.badgeRadius : 15;
+  const r = hasFlowNeck ? FLOW_NEON_GEOMETRY.badgeRadius * 1.24 : 18.5;
 
   const svg = el('svg', {
-    class: `fretboard-svg${hasFlowNeck ? ' has-flow-neck' : ''}`,
+    class: `fretboard-svg is-tall-neck${hasFlowNeck ? ' has-flow-neck' : ''}`,
     viewBox: `0 0 ${width} ${height}`,
     role: 'img',
     'aria-label': `${ctx.headline} 12-fret interactive guitar fretboard`,
   });
 
-  // Defs for wood grain & neon edge sheen when using built-in procedural neck
+  // Defs for wood grain, neon edge sheen, and vivid iridescent Mother-of-Pearl inlays
   const defs = el('defs');
   defs.innerHTML = `
     <linearGradient id="neonNeckGrad" x1="0" y1="0" x2="0" y2="1">
@@ -121,6 +168,25 @@ export function renderFretboardSVG(ctx, options = {}) {
       <stop offset="0%" stop-color="#0b1024" />
       <stop offset="100%" stop-color="#141a35" />
     </linearGradient>
+    <linearGradient id="mopInlayGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+      <stop offset="22%" stop-color="#a5f3fc" stop-opacity="0.92" />
+      <stop offset="48%" stop-color="#f5f3ff" stop-opacity="0.95" />
+      <stop offset="72%" stop-color="#f0abfc" stop-opacity="0.88" />
+      <stop offset="88%" stop-color="#fef08a" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.96" />
+    </linearGradient>
+    <linearGradient id="mopInnerSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+      <stop offset="50%" stop-color="#cffafe" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#fae8ff" stop-opacity="0.82" />
+    </linearGradient>
+    <radialGradient id="mopDotGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="48%" stop-color="#bae6fd" />
+      <stop offset="82%" stop-color="#e9d5ff" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </radialGradient>
   `;
   svg.appendChild(defs);
 
@@ -177,13 +243,64 @@ export function renderFretboardSVG(ctx, options = {}) {
       'text-anchor': 'middle',
     }, String(f)));
 
-    // Inlay dots
+    // Vivid tall ornate Mother-of-Pearl inlays ON the fretboard + classic marker dots at frets 3, 5, 7, 9, 12
     if (inlayFrets.includes(f)) {
+      const topS = getStringYAtX(0, midX, hasFlowNeck, stringYs, yScale);
+      const botS = getStringYAtX(STRINGS.length - 1, midX, hasFlowNeck, stringYs, yScale);
+      const spanY = botS - topS;
+      const midY = (topS + botS) / 2;
+      const fretW = x - fretXs[f - 1];
+      const dotY = hasFlowNeck ? botS + 34 : neckBottom + 18;
+
+      const drawOrnateMopInlay = (cx, cy, halfW, halfH) => {
+        // Ornate crowned split-diamond mother-of-pearl silhouette
+        const d = [
+          `M ${cx} ${cy - halfH}`,
+          `Q ${cx + halfW * 0.42} ${cy - halfH * 0.56}, ${cx + halfW} ${cy - halfH * 0.22}`,
+          `L ${cx + halfW * 0.68} ${cy}`,
+          `L ${cx + halfW} ${cy + halfH * 0.22}`,
+          `Q ${cx + halfW * 0.42} ${cy + halfH * 0.56}, ${cx} ${cy + halfH}`,
+          `Q ${cx - halfW * 0.42} ${cy + halfH * 0.56}, ${cx - halfW} ${cy + halfH * 0.22}`,
+          `L ${cx - halfW * 0.68} ${cy}`,
+          `L ${cx - halfW} ${cy - halfH * 0.22}`,
+          `Q ${cx - halfW * 0.42} ${cy - halfH * 0.56}, ${cx} ${cy - halfH} Z`,
+        ].join(' ');
+        fretsGroup.appendChild(el('path', {
+          d,
+          class: 'fret-mop-inlay',
+          fill: 'url(#mopInlayGrad)',
+        }));
+
+        // Inner iridescent pearl facet highlight
+        const innerD = [
+          `M ${cx} ${cy - halfH * 0.64}`,
+          `L ${cx + halfW * 0.42} ${cy}`,
+          `L ${cx} ${cy + halfH * 0.64}`,
+          `L ${cx - halfW * 0.42} ${cy} Z`,
+        ].join(' ');
+        fretsGroup.appendChild(el('path', {
+          d: innerD,
+          class: 'fret-mop-facet',
+          fill: 'url(#mopInnerSheen)',
+        }));
+      };
+
       if (f === 12) {
-        fretsGroup.appendChild(el('circle', { cx: midX - 9, cy: neckBottom + 18, r: 5.5, class: 'fret-inlay-dot' }));
-        fretsGroup.appendChild(el('circle', { cx: midX + 9, cy: neckBottom + 18, r: 5.5, class: 'fret-inlay-dot' }));
+        // Double tall ornate MOP twin inlays at the 12th fret octave
+        const halfW = Math.min(11.5, fretW * 0.2);
+        const halfH = spanY * 0.24;
+        drawOrnateMopInlay(midX, midY - spanY * 0.26, halfW, halfH);
+        drawOrnateMopInlay(midX, midY + spanY * 0.26, halfW, halfH);
+        // Classic double fret marker dots below neck
+        fretsGroup.appendChild(el('circle', { cx: midX - 9, cy: dotY, r: 5.5, class: 'fret-inlay-dot', fill: 'url(#mopDotGrad)' }));
+        fretsGroup.appendChild(el('circle', { cx: midX + 9, cy: dotY, r: 5.5, class: 'fret-inlay-dot', fill: 'url(#mopDotGrad)' }));
       } else {
-        fretsGroup.appendChild(el('circle', { cx: midX, cy: neckBottom + 18, r: 5.5, class: 'fret-inlay-dot' }));
+        // Tall ornate single MOP centerpiece inlay spanning across the center strings
+        const halfW = Math.min(15.5, fretW * 0.22);
+        const halfH = spanY * 0.36;
+        drawOrnateMopInlay(midX, midY, halfW, halfH);
+        // Classic single fret marker dot below neck
+        fretsGroup.appendChild(el('circle', { cx: midX, cy: dotY, r: 5.5, class: 'fret-inlay-dot', fill: 'url(#mopDotGrad)' }));
       }
     }
   }
@@ -199,8 +316,8 @@ export function renderFretboardSVG(ctx, options = {}) {
   // 6 Strings (graduated thickness, vibratable on pluck)
   const stringsGroup = el('g', { class: 'guitar-strings' });
   STRINGS.forEach((s, idx) => {
-    const yStart = getStringYAtX(idx, nutX, hasFlowNeck, stringYs);
-    const yEnd = getStringYAtX(idx, fret12X, hasFlowNeck, stringYs);
+    const yStart = getStringYAtX(idx, nutX, hasFlowNeck, stringYs, yScale);
+    const yEnd = getStringYAtX(idx, fret12X, hasFlowNeck, stringYs, yScale);
     stringsGroup.appendChild(el('line', {
       x1: hasFlowNeck ? nutX : 24,
       y1: yStart,
@@ -221,14 +338,14 @@ export function renderFretboardSVG(ctx, options = {}) {
   });
   svg.appendChild(stringsGroup);
 
-  // Active CAGED / Position Box Highlight Band (when filtering to a 4-5 fret soloing pocket)
-  const boxRange = BOX_WINDOWS[boxFilter] || null;
+  // Active Key-Anchored CAGED / 3NPS Position Highlight Band
+  const boxRange = getPositionWindow(boxFilter, difficulty, ctx);
   if (boxRange) {
     const [fMin, fMax] = boxRange;
     const xStart = fMin === 0 ? openX - 24 : fretXs[fMin - 1];
     const xEnd = fretXs[fMax];
-    const yTop = hasFlowNeck ? FLOW_NEON_GEOMETRY.fret12TopY - 14 : neckTop - 6;
-    const yBot = hasFlowNeck ? FLOW_NEON_GEOMETRY.fret12BotY + 14 : neckBottom + 6;
+    const yTop = hasFlowNeck ? FLOW_NEON_GEOMETRY.fret12TopY * yScale - 14 : neckTop - 6;
+    const yBot = hasFlowNeck ? FLOW_NEON_GEOMETRY.fret12BotY * yScale + 14 : neckBottom + 6;
     svg.appendChild(el('rect', {
       x: xStart,
       y: yTop,
@@ -241,19 +358,26 @@ export function renderFretboardSVG(ctx, options = {}) {
 
   // Interactive Note Markers across frets 0..12
   const notesGroup = el('g', { class: 'fretboard-notes' });
+  const solfegeList = (MODE_SOLFEGE_DEGREES[ctx.focusMode] || MODE_SOLFEGE_DEGREES.major).solfege;
+  const pcToSolfege = new Map();
+  (ctx.scaleSequence || []).slice(0, 7).forEach((sn, i) => {
+    if (!pcToSolfege.has(sn.pc)) pcToSolfege.set(sn.pc, solfegeList[i] || sn.display);
+  });
 
   ctx.fretboardNotes.forEach((n) => {
     const sIdx = n.stringNumber - 1;
     const x = n.fret === 0
       ? openX
       : (fretXs[n.fret - 1] + fretXs[n.fret]) / 2;
-    const y = getStringYAtX(sIdx, x, hasFlowNeck, stringYs);
+    const y = getStringYAtX(sIdx, x, hasFlowNeck, stringYs, yScale);
     // Taper badge radius smoothly along the Flow neck so Open strings have crisp breathing room
     // while Frets 3..12 grow even larger and easier to read
     const neckT = hasFlowNeck
       ? Math.max(0, Math.min(1, (x - fretXs[0]) / (fretXs[12] - fretXs[0])))
       : 0;
-    const noteR = hasFlowNeck ? 10.4 + 2.2 * neckT : r;
+    const noteR = hasFlowNeck
+      ? 12.8 + 2.6 * neckT
+      : r;
 
     const outsideBox = Boolean(boxRange && (n.fret < boxRange[0] || n.fret > boxRange[1]));
     const outsidePent = scaleFilter === 'pentatonic' && pentatonicPcs && !pentatonicPcs.has(n.pc);
@@ -359,6 +483,7 @@ export function renderFretboardSVG(ctx, options = {}) {
 
     let label = n.display;
     if (labelMode === 'degrees') label = n.degreeLabel;
+    else if (labelMode === 'solfege') label = pcToSolfege.get(n.pc) || n.display;
     else if (labelMode === 'functions') label = n.funcShort;
 
     g.appendChild(el('text', {

@@ -3,14 +3,16 @@
  */
 
 import { KEYS, FUNCTION_META, MODE_META, getKeyContext, getPentatonicPitchClasses } from './music-theory.js';
-import { getDiatonicChords, getProgressionPresets, renderMiniChordSVG } from './chord-engine.js';
-import { GuitarAudioEngine } from './audio-engine.js';
-import { renderNotationSVG } from './notation-renderer.js';
-import { renderFretboardSVG } from './fretboard-renderer.js';
+import { getDiatonicChords, getProgressionPresets, renderMiniChordSVG, DIFFICULTY_TIERS } from './chord-engine.js?v=9';
+import { GuitarAudioEngine } from './audio-engine.js?v=9';
+import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=8';
+import { renderNotationSVG } from './notation-renderer.js?v=8';
+import { renderFretboardSVG } from './fretboard-renderer.js?v=8';
 import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js';
-import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js';
+import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=8';
 import { MicPitchDetector } from './mic-tuner.js';
-import { YouTubeChordStudio } from './youtube-sync.js';
+import { YouTubeChordStudio } from './youtube-sync.js?v=9';
+import { downloadJamLoopMidi } from './midi-export.js?v=9';
 
 const state = {
   keyId: 'C',
@@ -37,16 +39,97 @@ const state = {
   jamBar: 0,
   jamBeat: 0,
 
-  // Improv Box & Pentatonic filters
+  // Improv Box & Pentatonic filters + 5-Tier Difficulty + Layout & Drum preferences
+  difficulty: 'intermediate', // 'beginner' | 'intermediate' | 'advanced' | 'fusion' | 'poly_pro'
+  keyRailStyle: 'piano', // 'piano' | 'fifths'
+  capo: 0, // 0..7 semitones
+  guitarVolume: 85, // 0..100
+  chordPosOverrides: {}, // { [degreeIdx]: posIdx }
+  voiceLeadCenter: 5, // rolling fret center for Poly Pro minimal voice-leading
   scaleFilter: 'full', // 'full' | 'pentatonic'
   boxFilter: 'all', // 'all' | 'open' | 'pos2' | 'pos3' | 'pos4' | 'pos5'
+  panels: {
+    notation: false, // Sheet Music OFF by default (Neck + YouTube standalone)
+    chords: false,   // Chords OFF by default
+    youtube: true,   // YouTube ON by default
+  },
+
+  // Percussion Engine state
+  drumGroove: 'rock',
+  drumKit: 'acoustic', // 'acoustic' | 'lofi'
+  drumVolume: 72, // 0..100
+  isDrumsPlaying: false, // standalone Drums Only mode
 
   // Live YouTube chord target & Mic pitch state
   ytActiveChord: null,
   micPitch: null,
 };
 
+const PREFS_STORAGE_KEY = '12keys_studio_prefs_v2';
+
+function loadStudioPrefs() {
+  try {
+    const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+    if (!raw) return;
+    const prefs = JSON.parse(raw);
+    if (prefs.difficulty && DIFFICULTY_TIERS[prefs.difficulty]) {
+      state.difficulty = prefs.difficulty;
+    }
+    if (prefs.keyRailStyle === 'piano' || prefs.keyRailStyle === 'fifths') {
+      state.keyRailStyle = prefs.keyRailStyle;
+    }
+    if (prefs.theme === 'neon' || prefs.theme === 'print') {
+      state.theme = prefs.theme;
+    }
+    if (['notes', 'degrees', 'solfege', 'functions'].includes(prefs.labelMode)) {
+      state.labelMode = prefs.labelMode;
+    }
+    if (typeof prefs.capo === 'number' && !Number.isNaN(prefs.capo)) {
+      state.capo = Math.max(0, Math.min(7, Math.round(prefs.capo)));
+    }
+    if (typeof prefs.guitarVolume === 'number' && !Number.isNaN(prefs.guitarVolume)) {
+      state.guitarVolume = Math.max(0, Math.min(100, prefs.guitarVolume));
+    }
+    if (prefs.panels && typeof prefs.panels === 'object') {
+      if (typeof prefs.panels.notation === 'boolean') state.panels.notation = prefs.panels.notation;
+      if (typeof prefs.panels.chords === 'boolean') state.panels.chords = prefs.panels.chords;
+      if (typeof prefs.panels.youtube === 'boolean') state.panels.youtube = prefs.panels.youtube;
+    }
+    if (prefs.drumGroove && DRUM_GROOVES[prefs.drumGroove]) {
+      state.drumGroove = prefs.drumGroove;
+    }
+    if (prefs.drumKit === 'acoustic' || prefs.drumKit === 'lofi') {
+      state.drumKit = prefs.drumKit;
+    }
+    if (typeof prefs.drumVolume === 'number' && !Number.isNaN(prefs.drumVolume)) {
+      state.drumVolume = Math.max(0, Math.min(100, prefs.drumVolume));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function saveStudioPrefs() {
+  try {
+    localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
+      difficulty: state.difficulty,
+      keyRailStyle: state.keyRailStyle,
+      theme: state.theme,
+      labelMode: state.labelMode,
+      capo: state.capo,
+      guitarVolume: state.guitarVolume,
+      panels: state.panels,
+      drumGroove: state.drumGroove,
+      drumKit: state.drumKit,
+      drumVolume: state.drumVolume,
+    }));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 const audio = new GuitarAudioEngine();
+const drums = new DrumEngine(audio);
 let flowManager = null;
 let micDetector = null;
 let ytStudio = null;
@@ -56,7 +139,11 @@ function getCurrentContext() {
 }
 
 function getCurrentChords(ctx = getCurrentContext()) {
-  return getDiatonicChords(ctx, state.voicingStyle);
+  return getDiatonicChords(ctx, state.voicingStyle, {
+    difficulty: state.difficulty,
+    positionOverrides: state.chordPosOverrides,
+    voiceLeadCenter: state.difficulty === 'poly_pro' ? state.voiceLeadCenter : null,
+  });
 }
 
 function getActiveChord(chords = getCurrentChords()) {
@@ -78,11 +165,7 @@ function updateReadout(note) {
   if (!readout) return;
   if (!note) {
     const ctx = getCurrentContext();
-    const modeLabel = ctx.focusMode === 'harmonicMinor'
-      ? ctx.key.minorName.replace('minor', 'Harmonic minor')
-      : ctx.focusMode === 'minor'
-        ? ctx.key.minorName
-        : ctx.key.majorName;
+    const modeLabel = (ctx.headline || ctx.key.majorName).split('·')[0].trim();
     readout.innerHTML = `<span class="readout-muted">Click any fret, chord, staff note, or TAB — press <kbd>Space</kbd> to play ${modeLabel}</span>`;
     return;
   }
@@ -166,11 +249,58 @@ function stopSequence() {
   }
 }
 
+function updateDrumPlayButton() {
+  const btn = document.getElementById('btn-drums-play');
+  if (!btn) return;
+  const active = state.isDrumsPlaying;
+  btn.classList.toggle('is-playing', active);
+  btn.setAttribute('aria-pressed', String(active));
+  btn.textContent = active ? '■ Drums' : '🥁 Drums';
+}
+
+function stopStandaloneDrums() {
+  if (!state.isDrumsPlaying) return;
+  state.isDrumsPlaying = false;
+  drums.stop();
+  updateDrumPlayButton();
+  document.querySelectorAll('.beat-dot').forEach((d) => d.classList.remove('is-active'));
+}
+
+function startStandaloneDrums() {
+  stopSequence();
+  stopJamLoop();
+  if (state.drumGroove === 'off') {
+    state.drumGroove = 'rock';
+    saveStudioPrefs();
+  }
+  drums.setGroove(state.drumGroove);
+  drums.setKit(state.drumKit);
+  drums.setVolume(state.drumVolume / 100);
+  state.isDrumsPlaying = true;
+  syncControlStates();
+
+  drums.start({
+    bpm: state.bpm,
+    onBeat: ({ beat, delayMs }) => {
+      setTimeout(() => {
+        if (!state.isDrumsPlaying) return;
+        document.querySelectorAll('.beat-dot').forEach((d) => {
+          d.classList.toggle('is-active', Number(d.dataset.beat) === beat);
+        });
+      }, delayMs);
+    },
+  });
+}
+
 function stopJamLoop() {
+  const wasJamming = state.isJamming;
   state.isJamming = false;
   if (state.jamTimer) {
     clearTimeout(state.jamTimer);
     state.jamTimer = null;
+  }
+  if (wasJamming && !state.isDrumsPlaying) {
+    drums.stop();
   }
   state.jamBeat = 0;
   const btn = document.getElementById('btn-jam-loop');
@@ -179,12 +309,15 @@ function stopJamLoop() {
     btn.textContent = '▶ Jam Loop';
   }
   document.querySelectorAll('.beat-dot').forEach((d) => d.classList.remove('is-active'));
-  renderChordStudio();
-  renderFretboardOnly();
+  if (wasJamming) {
+    renderChordStudio();
+    renderFretboardOnly();
+  }
 }
 
 function startJamLoop() {
   stopSequence();
+  stopStandaloneDrums();
   stopJamLoop();
   if (!state.loopDegrees.length) return;
 
@@ -198,53 +331,57 @@ function startJamLoop() {
     btn.textContent = '■ Stop Jam';
   }
 
-  const tick = () => {
-    if (!state.isJamming) return;
-    const ctx = getCurrentContext();
-    const chords = getCurrentChords(ctx);
-    const deg = state.loopDegrees[state.jamBar % state.loopDegrees.length];
-    const chord = chords[deg];
-    const beatMs = Math.round((60 / state.bpm) * 1000);
+  drums.setGroove(state.drumGroove);
+  drums.setKit(state.drumKit);
+  drums.setVolume(state.drumVolume / 100);
 
-    // Update beat cursor dots
-    document.querySelectorAll('.beat-dot').forEach((d) => {
-      d.classList.toggle('is-active', Number(d.dataset.beat) === state.jamBeat);
-    });
+  drums.start({
+    bpm: state.bpm,
+    onBeat: ({ bar, beat, scheduledTime, delayMs }) => {
+      if (!state.isJamming) return;
+      const ctx = getCurrentContext();
+      const chords = getCurrentChords(ctx);
+      const barIdx = bar % state.loopDegrees.length;
+      const deg = state.loopDegrees[barIdx];
+      const chord = chords[deg];
+      const beatSec = 60 / state.bpm;
+      const startOffset = audio.ctx ? Math.max(0, scheduledTime - audio.ctx.currentTime) : 0;
 
-    if (state.jamBeat === 0 && chord) {
-      // Bar downbeat: strum full chord + live-shift fretboard chord targets!
-      audio.playBeatPulse(true);
-      audio.playChord(chord.midis, {
-        tone: state.tone,
-        strumMs: 24,
-        duration: Math.max(1.5, (beatMs * 3.6) / 1000),
-        velocity: 0.95,
-      });
-      renderChordStudio(ctx, chords);
-      renderFretboardOnly(ctx, chords);
-    } else if (state.jamBeat === 2 && chord) {
-      // Beat 3: light rhythmic re-strum to keep improv pocket grooving
-      audio.playBeatPulse(false);
-      audio.playChord(chord.midis.slice(-4), {
-        tone: state.tone,
-        strumMs: 18,
-        duration: Math.max(0.9, (beatMs * 1.8) / 1000),
-        velocity: 0.52,
-      });
-    } else {
-      audio.playBeatPulse(false);
-    }
+      if (beat === 0 && chord) {
+        if (state.difficulty === 'poly_pro' && typeof chord.centerFret === 'number') {
+          state.voiceLeadCenter = chord.centerFret;
+        }
+        audio.playChord(chord.midis, {
+          tone: state.tone,
+          strumMs: 24,
+          startOffset,
+          duration: Math.max(1.5, beatSec * 3.6),
+          velocity: 0.95,
+        });
+      } else if (beat === 2 && chord) {
+        audio.playChord(chord.midis.slice(-4), {
+          tone: state.tone,
+          strumMs: 18,
+          startOffset,
+          duration: Math.max(0.9, beatSec * 1.8),
+          velocity: 0.52,
+        });
+      }
 
-    state.jamBeat += 1;
-    if (state.jamBeat >= 4) {
-      state.jamBeat = 0;
-      state.jamBar = (state.jamBar + 1) % state.loopDegrees.length;
-    }
-
-    state.jamTimer = setTimeout(tick, beatMs);
-  };
-
-  tick();
+      setTimeout(() => {
+        if (!state.isJamming) return;
+        state.jamBar = barIdx;
+        state.jamBeat = beat;
+        document.querySelectorAll('.beat-dot').forEach((d) => {
+          d.classList.toggle('is-active', Number(d.dataset.beat) === beat);
+        });
+        if (beat === 0) {
+          renderChordStudio(ctx, chords);
+          renderFretboardOnly(ctx, chords);
+        }
+      }, delayMs);
+    },
+  });
 }
 
 function buildSequenceOrder(seq) {
@@ -317,30 +454,97 @@ function syncPresetForMode() {
   if (sel) sel.value = match.id;
 }
 
+const PIANO_WHITE_KEYS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const PIANO_BLACK_KEYS = [
+  { id: 'Db', slot: 1, enhLabel: 'C♯/D♭' },
+  { id: 'Eb', slot: 2, enhLabel: 'E♭' },
+  { id: 'Fs', slot: 4, enhLabel: 'F♯/G♭' },
+  { id: 'Ab', slot: 5, enhLabel: 'A♭' },
+  { id: 'Bb', slot: 6, enhLabel: 'B♭' },
+];
+
+function selectKeyWithAudio(keyId) {
+  stopSequence();
+  stopJamLoop();
+  state.keyId = keyId;
+  renderAll();
+  const ctx = getCurrentContext();
+  if (ctx?.scaleSequence?.[0]) {
+    audio.playNote(ctx.scaleSequence[0].midi, {
+      tone: state.tone,
+      duration: 1.15,
+    });
+  }
+}
+
 function renderKeyRail() {
   const rail = document.getElementById('key-rail');
   if (!rail) return;
   rail.innerHTML = '';
   const isMinorFamily = state.focusMode === 'minor' || state.focusMode === 'harmonicMinor';
 
-  KEYS.forEach((k) => {
+  if (state.keyRailStyle === 'fifths') {
+    rail.className = 'key-rail';
+    KEYS.forEach((k) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `key-chip${k.id === state.keyId ? ' is-active' : ''}`;
+      btn.dataset.keyId = k.id;
+      btn.setAttribute('aria-pressed', String(k.id === state.keyId));
+      btn.innerHTML = `
+        <span class="key-chip-main">${isMinorFamily ? k.minorName.replace(' minor', 'm') : k.majorName.replace(' Major', '')}</span>
+        <span class="key-chip-sub">${k.sigLabel}</span>
+      `;
+      btn.title = `${k.majorName} / ${k.minorName} (${k.sigDescription}) — Click to switch & hear tonic`;
+      btn.addEventListener('click', () => selectKeyWithAudio(k.id));
+      rail.appendChild(btn);
+    });
+    return;
+  }
+
+  rail.className = 'piano-keyboard';
+  const keyById = new Map(KEYS.map((k) => [k.id, k]));
+
+  const makeKeyButton = (k, isBlack, extra = {}) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `key-chip${k.id === state.keyId ? ' is-active' : ''}`;
+    btn.className = `piano-key ${isBlack ? 'piano-key-black' : 'piano-key-white'}${k.id === state.keyId ? ' is-active' : ''}`;
     btn.dataset.keyId = k.id;
+    btn.setAttribute('aria-pressed', String(k.id === state.keyId));
+
+    const mainLabel = isMinorFamily
+      ? k.minorName.replace(' minor', 'm')
+      : (isBlack && extra.enhLabel ? extra.enhLabel : k.majorName.replace(' Major', ''));
+
     btn.innerHTML = `
-      <span class="key-chip-main">${isMinorFamily ? k.minorName.replace(' minor', 'm') : k.majorName.replace(' Major', '')}</span>
-      <span class="key-chip-sub">${k.sigLabel}</span>
+      <span class="piano-key-main">${mainLabel}</span>
+      <span class="piano-key-sub">${k.sigLabel}</span>
     `;
-    btn.title = `${k.majorName} / ${k.minorName} (${k.sigDescription})`;
-    btn.addEventListener('click', () => {
-      stopSequence();
-      stopJamLoop();
-      state.keyId = k.id;
-      renderAll();
-    });
-    rail.appendChild(btn);
+    btn.title = `${k.majorName} / ${k.minorName} (${k.sigDescription}) — Click to switch & hear tonic`;
+    if (isBlack && typeof extra.slot === 'number') {
+      btn.style.left = `${(extra.slot / 7) * 100}%`;
+    }
+    btn.addEventListener('click', () => selectKeyWithAudio(k.id));
+    return btn;
+  };
+
+  // Render 7 White Keys side-by-side
+  const whiteRow = document.createElement('div');
+  whiteRow.className = 'piano-white-row';
+  PIANO_WHITE_KEYS.forEach((id) => {
+    const k = keyById.get(id);
+    if (k) whiteRow.appendChild(makeKeyButton(k, false));
   });
+  rail.appendChild(whiteRow);
+
+  // Render 5 Black Keys positioned over the exact C-D, D-E, F-G, G-A, A-B gaps
+  const blackLayer = document.createElement('div');
+  blackLayer.className = 'piano-black-layer';
+  PIANO_BLACK_KEYS.forEach((spec) => {
+    const k = keyById.get(spec.id);
+    if (k) blackLayer.appendChild(makeKeyButton(k, true, spec));
+  });
+  rail.appendChild(blackLayer);
 }
 
 function renderHeaderAndLegend(ctx) {
@@ -362,6 +566,17 @@ function renderHeaderAndLegend(ctx) {
     }
   }
   if (sigEl) sigEl.textContent = ctx.key.sigDescription;
+  const capoPill = document.getElementById('capo-sounding-pill');
+  if (capoPill) {
+    if (state.capo > 0 && ctx.scaleSequence?.[0]) {
+      const pcNames = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+      const soundingPc = (ctx.scaleSequence[0].pc + state.capo) % 12;
+      capoPill.textContent = `Capo ${state.capo} → Sounds in ${pcNames[soundingPc]}`;
+      capoPill.hidden = false;
+    } else {
+      capoPill.hidden = true;
+    }
+  }
   if (enhEl) {
     enhEl.textContent = ctx.key.enharmonicSubtitle || '';
     enhEl.hidden = !ctx.key.enharmonicSubtitle;
@@ -446,13 +661,39 @@ function renderChordStudio(ctx = getCurrentContext(), chords = getCurrentChords(
       diagramWrap.className = 'chord-diagram-wrap';
       diagramWrap.appendChild(renderMiniChordSVG(ch));
 
+      const posBtn = document.createElement('button');
+      posBtn.type = 'button';
+      posBtn.className = 'chord-pos-btn';
+      const totalPos = ch.voicings ? ch.voicings.length : 1;
+      const curPos = (ch.activePosIdx ?? 0) + 1;
+      posBtn.textContent = `${ch.positionLabel || 'Std'}${totalPos > 1 ? ` · ${curPos}/${totalPos} ▸` : ''}`;
+      posBtn.title = totalPos > 1
+        ? `Click to cycle through ${totalPos} neck positions for ${ch.symbol}`
+        : `${ch.positionLabel || 'Standard'} voicing`;
+      posBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (totalPos <= 1) return;
+        const nextIdx = ((ch.activePosIdx ?? 0) + 1) % totalPos;
+        state.chordPosOverrides[idx] = nextIdx;
+        state.selectedChordIndex = idx;
+        state.ytActiveChord = null;
+        const updatedChords = getCurrentChords(ctx);
+        const nextChord = updatedChords[idx];
+        if (nextChord) {
+          audio.playChord(nextChord.midis, { tone: state.tone, strumMs: 24, duration: 2.1 });
+        }
+        renderChordStudio(ctx, updatedChords);
+        renderFretboardOnly(ctx, updatedChords);
+      });
+
       card.appendChild(header);
       card.appendChild(sym);
       card.appendChild(diagramWrap);
+      card.appendChild(posBtn);
 
       // Clicking the card strums the chord and targets its chord tones on the fretboard
       card.addEventListener('click', (ev) => {
-        if (ev.target.closest('.chord-add-btn')) return;
+        if (ev.target.closest('.chord-add-btn') || ev.target.closest('.chord-pos-btn')) return;
         stopSequence();
         if (state.isJamming) stopJamLoop();
         state.ytActiveChord = null;
@@ -464,7 +705,7 @@ function renderChordStudio(ctx = getCurrentContext(), chords = getCurrentChords(
 
       header.querySelector('.chord-add-btn')?.addEventListener('click', (ev) => {
         ev.stopPropagation();
-        if (state.loopDegrees.length < 8) {
+        if (state.loopDegrees.length < 16) {
           state.loopDegrees.push(idx);
           renderChordStudio();
         }
@@ -502,6 +743,7 @@ function renderFretboardOnly(ctx = getCurrentContext(), chords = getCurrentChord
         scaleFilter: state.scaleFilter,
         pentatonicPcs,
         boxFilter: state.boxFilter,
+        difficulty: state.difficulty,
         onNoteClick: (n) => {
           stopSequence();
           playInteractiveNote(n);
@@ -536,7 +778,42 @@ function renderStudioViews(ctx) {
 function syncControlStates() {
   document.documentElement.setAttribute('data-theme', state.theme);
   document.documentElement.setAttribute('data-ink', state.inkMode);
+  document.documentElement.setAttribute('data-show-notation', String(state.panels.notation));
+  document.documentElement.setAttribute('data-show-chords', String(state.panels.chords));
+  document.documentElement.setAttribute('data-show-youtube', String(state.panels.youtube));
 
+  const notationBtn = document.getElementById('btn-toggle-notation');
+  if (notationBtn) {
+    notationBtn.classList.toggle('is-active', state.panels.notation);
+    notationBtn.setAttribute('aria-pressed', String(state.panels.notation));
+  }
+  const chordsBtn = document.getElementById('btn-toggle-chords');
+  if (chordsBtn) {
+    chordsBtn.classList.toggle('is-active', state.panels.chords);
+    chordsBtn.setAttribute('aria-pressed', String(state.panels.chords));
+  }
+  const ytBtn = document.getElementById('btn-toggle-youtube');
+  if (ytBtn) {
+    ytBtn.classList.toggle('is-active', state.panels.youtube);
+    ytBtn.setAttribute('aria-pressed', String(state.panels.youtube));
+  }
+
+  const drumGrooveSel = document.getElementById('select-drum-groove');
+  if (drumGrooveSel) drumGrooveSel.value = state.drumGroove;
+  document.querySelectorAll('[data-drum-kit-btn]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.drumKitBtn === state.drumKit);
+  });
+  const drumVolInput = document.getElementById('input-drum-vol');
+  if (drumVolInput) drumVolInput.value = String(state.drumVolume);
+  const gtrVolInput = document.getElementById('input-guitar-vol');
+  if (gtrVolInput) gtrVolInput.value = String(state.guitarVolume);
+  const capoSel = document.getElementById('select-capo');
+  if (capoSel) capoSel.value = String(state.capo);
+  updateDrumPlayButton();
+
+  document.querySelectorAll('[data-key-style-btn]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.keyStyleBtn === state.keyRailStyle);
+  });
   document.querySelectorAll('[data-theme-btn]').forEach((b) => {
     b.classList.toggle('is-active', b.dataset.themeBtn === state.theme);
   });
@@ -554,8 +831,23 @@ function syncControlStates() {
   document.querySelectorAll('[data-scale-filter]').forEach((b) => {
     b.classList.toggle('is-active', b.dataset.scaleFilter === state.scaleFilter);
   });
+  document.querySelectorAll('[data-difficulty-btn]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.difficultyBtn === state.difficulty);
+  });
+
+  // Dynamically label position buttons per active tier (Open vs CAGED vs 3NPS)
+  const posLabelsByTier = {
+    beginner: { all: 'All Frets', open: 'Open 0–4', pos2: 'Pos 2', pos3: 'Pos 3', pos4: 'Pos 4', pos5: 'Pos 5' },
+    intermediate: { all: 'All Frets', open: 'E-Shape', pos2: 'D-Shape', pos3: 'C-Shape', pos4: 'A-Shape', pos5: 'G-Shape' },
+    advanced: { all: 'All Frets', open: '3NPS 1', pos2: '3NPS 2', pos3: '3NPS 3', pos4: '3NPS 4', pos5: '3NPS 5' },
+    fusion: { all: 'All Frets', open: '3NPS 1', pos2: '3NPS 2', pos3: '3NPS 3', pos4: '3NPS 4', pos5: '3NPS 5' },
+    poly_pro: { all: 'All Neck', open: 'Zone 1', pos2: 'Zone 2', pos3: 'Zone 3', pos4: 'Zone 4', pos5: 'Zone 5' },
+  };
+  const posLabels = posLabelsByTier[state.difficulty] || posLabelsByTier.intermediate;
   document.querySelectorAll('[data-box-filter]').forEach((b) => {
-    b.classList.toggle('is-active', b.dataset.boxFilter === state.boxFilter);
+    const key = b.dataset.boxFilter;
+    if (posLabels[key]) b.textContent = posLabels[key];
+    b.classList.toggle('is-active', key === state.boxFilter);
   });
 
   const bwToggle = document.getElementById('btn-bw-ink');
@@ -654,6 +946,60 @@ function renderAll() {
 }
 
 function wireEvents() {
+  // Independent panel toggles (Sheet Music, Chords, YouTube)
+  document.getElementById('btn-toggle-notation')?.addEventListener('click', () => {
+    state.panels.notation = !state.panels.notation;
+    saveStudioPrefs();
+    syncControlStates();
+  });
+  document.getElementById('btn-toggle-chords')?.addEventListener('click', () => {
+    state.panels.chords = !state.panels.chords;
+    saveStudioPrefs();
+    syncControlStates();
+  });
+  document.getElementById('btn-toggle-youtube')?.addEventListener('click', () => {
+    state.panels.youtube = !state.panels.youtube;
+    saveStudioPrefs();
+    syncControlStates();
+  });
+
+  // Compact Drum Strip controls (standalone Drums Only + Jam Loop groove selection)
+  document.getElementById('btn-drums-play')?.addEventListener('click', () => {
+    if (state.isDrumsPlaying) stopStandaloneDrums();
+    else startStandaloneDrums();
+  });
+  document.getElementById('select-drum-groove')?.addEventListener('change', (ev) => {
+    state.drumGroove = ev.target.value;
+    drums.setGroove(state.drumGroove);
+    saveStudioPrefs();
+    if (state.drumGroove === 'off' && state.isDrumsPlaying) {
+      stopStandaloneDrums();
+    }
+  });
+  document.querySelectorAll('[data-drum-kit-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.drumKit = btn.dataset.drumKitBtn;
+      drums.setKit(state.drumKit);
+      saveStudioPrefs();
+      syncControlStates();
+    });
+  });
+  document.getElementById('input-drum-vol')?.addEventListener('input', (ev) => {
+    state.drumVolume = Number(ev.target.value);
+    drums.setVolume(state.drumVolume / 100);
+    saveStudioPrefs();
+  });
+
+  // Piano Keyboard <-> Circle of Fifths style toggle
+  document.querySelectorAll('[data-key-style-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.keyRailStyle = btn.dataset.keyStyleBtn;
+      saveStudioPrefs();
+      syncControlStates();
+      renderKeyRail();
+    });
+  });
+
   // Theme toggle
   document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -662,8 +1008,24 @@ function wireEvents() {
         state.tone = 'acoustic';
         audio.setTone('acoustic');
       }
+      saveStudioPrefs();
       renderAll();
     });
+  });
+
+  // Capo selector (0..7 semitones)
+  document.getElementById('select-capo')?.addEventListener('change', (ev) => {
+    state.capo = Math.max(0, Math.min(7, Number(ev.target.value) || 0));
+    audio.setCapo(state.capo);
+    saveStudioPrefs();
+    renderHeaderAndLegend(getCurrentContext());
+  });
+
+  // Guitar synth volume slider
+  document.getElementById('input-guitar-vol')?.addEventListener('input', (ev) => {
+    state.guitarVolume = Number(ev.target.value);
+    audio.setVolume(state.guitarVolume / 100);
+    saveStudioPrefs();
   });
 
   // Major / Natural Minor / Harmonic Minor focus toggle
@@ -739,11 +1101,19 @@ function wireEvents() {
     const on = await ytStudio?.toggleTabCapture();
     btn?.classList.toggle('is-active', Boolean(on));
   });
+  document.getElementById('input-local-audio')?.addEventListener('change', (ev) => {
+    const file = ev.target.files?.[0];
+    if (file) {
+      ytStudio?.loadLocalAudioFile(file);
+      ev.target.value = '';
+    }
+  });
 
-  // Label mode toggle
+  // Label mode toggle (Notes / Degrees / Solfege / Functions)
   document.querySelectorAll('[data-label-btn]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.labelMode = btn.dataset.labelBtn;
+      saveStudioPrefs();
       renderAll();
     });
   });
@@ -777,6 +1147,20 @@ function wireEvents() {
     else startJamLoop();
   });
 
+  // Export Jam Loop to Standard MIDI (.mid)
+  document.getElementById('btn-export-midi')?.addEventListener('click', () => {
+    const ctx = getCurrentContext();
+    const chords = getCurrentChords(ctx);
+    if (!state.loopDegrees.length) return;
+    downloadJamLoopMidi({
+      chords,
+      loopDegrees: state.loopDegrees,
+      bpm: state.bpm,
+      keyLabel: ctx.headline || ctx.key.majorName,
+      capo: state.capo,
+    });
+  });
+
   // Reset Jam Loop to active preset
   document.getElementById('btn-reset-loop')?.addEventListener('click', () => {
     syncPresetForMode();
@@ -790,6 +1174,29 @@ function wireEvents() {
     state.ytActiveChord = null;
     renderChordStudio();
     renderFretboardOnly();
+  });
+
+  // 5-Tier Skill Difficulty selector (Beginner -> Poly Pro)
+  document.querySelectorAll('[data-difficulty-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextTier = btn.dataset.difficultyBtn;
+      if (!DIFFICULTY_TIERS[nextTier]) return;
+      state.difficulty = nextTier;
+      state.chordPosOverrides = {};
+      state.voiceLeadCenter = 5;
+      const tierMeta = DIFFICULTY_TIERS[nextTier];
+      state.voicingStyle = tierMeta.defaultVoicing;
+      state.scaleFilter = tierMeta.defaultScaleFilter;
+      if (nextTier === 'beginner') {
+        state.boxFilter = 'open';
+      } else if (state.boxFilter === 'open' && nextTier === 'poly_pro') {
+        state.boxFilter = 'all';
+      }
+      saveStudioPrefs();
+      syncControlStates();
+      renderChordStudio();
+      renderFretboardOnly();
+    });
   });
 
   // Scale Filter (Full vs Pentatonic)
@@ -833,9 +1240,10 @@ function wireEvents() {
     syncControlStates();
   });
 
-  // BPM slider
+  // BPM slider (updates scale playback, Jam Loop, and Drum Engine live)
   document.getElementById('input-bpm')?.addEventListener('input', (ev) => {
     state.bpm = Number(ev.target.value);
+    drums.setBpm(state.bpm);
     const out = document.getElementById('bpm-value');
     if (out) out.textContent = `${state.bpm} BPM`;
   });
@@ -863,7 +1271,8 @@ function wireEvents() {
   document.getElementById('btn-print-packet')?.addEventListener('click', () => {
     stopSequence();
     stopJamLoop();
-    triggerPacketPrint(state.focusMode, state.labelMode, state.voicingStyle);
+    stopStandaloneDrums();
+    triggerPacketPrint(state.focusMode, state.labelMode, state.voicingStyle, state.difficulty);
   });
 
   // Google Flow Assets & Calibrator modal
@@ -900,8 +1309,13 @@ function wireEvents() {
     if (ev.code === 'Space') {
       ev.preventDefault();
       if (state.isJamming) stopJamLoop();
+      else if (state.isDrumsPlaying) stopStandaloneDrums();
       else if (state.isPlaying) stopSequence();
       else startSequence();
+    } else if (ev.key.toLowerCase() === 'd') {
+      ev.preventDefault();
+      if (state.isDrumsPlaying) stopStandaloneDrums();
+      else startStandaloneDrums();
     } else if (ev.key === 'ArrowRight') {
       ev.preventDefault();
       stopSequence();
@@ -989,7 +1403,6 @@ function init() {
       if (keyStatus && status !== 'idle') keyStatus.textContent = msg;
     }
   );
-  window.__STUDIO_SIMULATE_MIC_PITCH__ = (midi, cents = 0) => micDetector.simulateMidi(midi, cents);
 
   ytStudio = new YouTubeChordStudio({
     getCurrentKeyContext: () => getCurrentContext(),
@@ -1008,6 +1421,13 @@ function init() {
     },
   });
 
+  loadStudioPrefs();
+  audio.setVolume(state.guitarVolume / 100);
+  audio.setCapo(state.capo);
+  drums.setGroove(state.drumGroove);
+  drums.setKit(state.drumKit);
+  drums.setVolume(state.drumVolume / 100);
+  drums.setBpm(state.bpm);
   syncPresetForMode();
   wireEvents();
   renderAll();

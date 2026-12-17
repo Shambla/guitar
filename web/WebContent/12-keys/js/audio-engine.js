@@ -31,19 +31,41 @@ const PRESETS = {
     gain: 0.40,
     duration: 1.45,
   },
+  overdrive: {
+    label: 'Overdrive',
+    damping: 0.4995,
+    brightness: 0.98,
+    reverbMix: 0.16,
+    gain: 0.46,
+    duration: 2.1,
+  },
 };
+
+function makeTubeDriveCurve(drive = 22) {
+  const n = 2048;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i += 1) {
+    const x = (i * 2) / n - 1;
+    curve[i] = Math.tanh(x * drive) / Math.tanh(drive);
+  }
+  return curve;
+}
 
 export class GuitarAudioEngine {
   constructor() {
     this.ctx = null;
     this.masterGain = null;
+    this.compressor = null;
     this.reverbNode = null;
     this.reverbSend = null;
     this.pickNoiseBuffer = null;
+    this.driveCurve = makeTubeDriveCurve(16);
     this.bufferCache = new Map();
     this.activeNodes = new Set();
     this.tone = 'electric';
     this.muted = false;
+    this.volume = 0.88;
+    this.capo = 0;
 
     if (typeof window !== 'undefined') {
       window.__STUDIO_AUDIO_LOG__ = window.__STUDIO_AUDIO_LOG__ || [];
@@ -62,7 +84,7 @@ export class GuitarAudioEngine {
 
     this.ctx = new AudioCtx();
     this.masterGain = this.ctx.createGain();
-    this.masterGain.gain.value = 0.88;
+    this.masterGain.gain.value = this.volume;
 
     const comp = this.ctx.createDynamicsCompressor();
     comp.threshold.value = -13;
@@ -70,6 +92,7 @@ export class GuitarAudioEngine {
     comp.ratio.value = 4;
     comp.attack.value = 0.003;
     comp.release.value = 0.14;
+    this.compressor = comp;
 
     this.reverbNode = this.createReverbImpulse(1.5, 2.4);
     const reverbGain = this.ctx.createGain();
@@ -109,6 +132,27 @@ export class GuitarAudioEngine {
     const convolver = ctx.createConvolver();
     convolver.buffer = impulse;
     return convolver;
+  }
+
+  /**
+   * Expose the dry master compressor bus so the DrumEngine shares the same
+   * AudioContext and limiter without getting washed out by guitar reverb.
+   */
+  getDryBus() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.compressor) return null;
+    return { ctx, destination: this.compressor };
+  }
+
+  setVolume(val) {
+    this.volume = Math.max(0, Math.min(1, Number(val) || 0));
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.015);
+    }
+  }
+
+  setCapo(semitones) {
+    this.capo = Math.max(0, Math.min(7, Number(semitones) || 0));
   }
 
   setTone(toneId) {
@@ -336,6 +380,51 @@ export class GuitarAudioEngine {
     this.trackNode(sub);
   }
 
+  playOverdrive(ctx, now, midi, freq, duration, preset) {
+    const src = ctx.createBufferSource();
+    src.buffer = this.getCachedPluckBuffer('overdrive', midi, preset);
+
+    // Pre-gain into warm tube soft-clipping WaveShaperNode -> tight 4x12 guitar cabinet filter
+    const preGain = ctx.createGain();
+    preGain.gain.value = 2.8;
+
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = this.driveCurve;
+    shaper.oversample = '2x';
+
+    const midPush = ctx.createBiquadFilter();
+    midPush.type = 'peaking';
+    midPush.frequency.value = 920;
+    midPush.Q.value = 1.1;
+    midPush.gain.value = 4.2;
+
+    const cabLp = ctx.createBiquadFilter();
+    cabLp.type = 'lowpass';
+    cabLp.frequency.value = 3400;
+    cabLp.Q.value = 0.85;
+
+    const cabHp = ctx.createBiquadFilter();
+    cabHp.type = 'highpass';
+    cabHp.frequency.value = 95;
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.001, now);
+    env.gain.linearRampToValueAtTime(preset.gain, now + 0.004);
+    env.gain.exponentialRampToValueAtTime(0.0012, now + duration);
+
+    src.connect(preGain);
+    preGain.connect(shaper);
+    shaper.connect(midPush);
+    midPush.connect(cabLp);
+    cabLp.connect(cabHp);
+    cabHp.connect(env);
+    env.connect(this.masterGain);
+
+    src.start(now);
+    src.stop(now + duration + 0.04);
+    this.trackNode(src);
+  }
+
   playNote(midi, options = {}) {
     const toneId = options.tone || this.tone;
     const preset = PRESETS[toneId] || PRESETS.electric;
@@ -367,15 +456,18 @@ export class GuitarAudioEngine {
     }
 
     const now = ctx.currentTime + startOffset;
-    const freq = midiToFrequency(midi);
+    const soundingMidi = midi + (this.capo || 0);
+    const freq = midiToFrequency(soundingMidi);
     const scaledPreset = gainScale === 1.0 ? preset : { ...preset, gain: preset.gain * gainScale };
 
     if (toneId === 'acoustic') {
-      this.playAcoustic(ctx, now, midi, freq, duration, scaledPreset);
+      this.playAcoustic(ctx, now, soundingMidi, freq, duration, scaledPreset);
     } else if (toneId === 'neon') {
       this.playNeonSynth(ctx, now, freq, duration, scaledPreset);
+    } else if (toneId === 'overdrive') {
+      this.playOverdrive(ctx, now, soundingMidi, freq, duration, scaledPreset);
     } else {
-      this.playElectric(ctx, now, midi, freq, duration, scaledPreset);
+      this.playElectric(ctx, now, soundingMidi, freq, duration, scaledPreset);
     }
   }
 
@@ -385,6 +477,7 @@ export class GuitarAudioEngine {
   playChord(midis, options = {}) {
     if (!midis || !midis.length) return;
     const strumSec = (options.strumMs ?? 24) / 1000;
+    const baseOffset = Math.max(0, options.startOffset ?? 0);
     const duration = options.duration ?? 2.1;
     const toneId = options.tone || this.tone;
     const scale = Math.min(0.68, 2.2 / Math.max(3, midis.length)) * (options.velocity ?? 1.0);
@@ -393,7 +486,7 @@ export class GuitarAudioEngine {
       this.playNote(midi, {
         tone: toneId,
         duration,
-        startOffset: idx * strumSec,
+        startOffset: baseOffset + idx * strumSec,
         gainScale: scale,
         silentLog: idx > 0,
       });

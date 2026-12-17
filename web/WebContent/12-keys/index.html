@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="neon" data-ink="color">
+<html lang="en" data-theme="neon" data-ink="color" data-show-notation="false" data-show-chords="false" data-show-youtube="true">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>12 Keys Interactive Guitar Studio — Nano Banana 3 Edition</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <title>12 Keys Guitar Studio — Brian Streckfus</title>
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <!-- 3-Plane 2.5D Background Stage (z-scene) -->
@@ -31,6 +31,19 @@
 
       <div class="topbar-controls">
         <a id="btn-back-improv" class="tool-btn" href="../improv-practice.html" style="text-decoration:none;">← Improv Practice</a>
+        <!-- Independent Panel Toggles: Guitar Neck + YouTube standalone by default -->
+        <div class="panel-toggle-group" role="group" aria-label="Show or Hide Studio Panels">
+          <button type="button" id="btn-toggle-notation" class="tool-btn panel-toggle-btn" aria-pressed="false" title="Show or hide Treble Staff &amp; 6-String TAB sheet music">
+            Sheet Music
+          </button>
+          <button type="button" id="btn-toggle-chords" class="tool-btn panel-toggle-btn" aria-pressed="false" title="Show or hide Chord Progression Studio &amp; Jam Looper">
+            Chords
+          </button>
+          <button type="button" id="btn-toggle-youtube" class="tool-btn panel-toggle-btn is-active" aria-pressed="true" title="Show or hide YouTube Play-Along Deck">
+            YouTube
+          </button>
+        </div>
+
         <!-- Theme Mode: Neon (Beautiful) vs Print Friendly (Wood/Paper) -->
         <div class="segmented" role="group" aria-label="Visual Theme">
           <button type="button" class="seg-btn is-active" data-theme-btn="neon">Neon Studio</button>
@@ -70,16 +83,23 @@
         </a>
         -->
 
-        <!-- Google Flow Nano Banana 3 Layer Manager -->
-        <button type="button" id="btn-flow-assets" class="tool-btn tool-btn-accent" title="Manage Google Flow Nano Banana 3 transparent layers and fret alignment">
-          Flow Layers
+        <!-- Subtle Studio Visual Layers & Fret Calibrator Icon -->
+        <button type="button" id="btn-flow-assets" class="tool-btn layers-gear-btn" title="Studio Visual Layers &amp; Fret Calibrator" aria-label="Studio Visual Layers and Fret Calibrator">
+          ⚙
         </button>
       </div>
     </header>
 
-    <!-- Circle of Fifths 12-Key Selector Rail -->
-    <nav class="key-rail-wrap" aria-label="12 Musical Keys (Circle of Fifths)">
-      <div id="key-rail" class="key-rail"></div>
+    <!-- Interactive 12-Key Selector (Piano Keyboard <-> Circle of Fifths toggle) -->
+    <nav class="key-rail-wrap" aria-label="12 Musical Keys Selector">
+      <div class="key-rail-toolbar">
+        <span class="key-rail-caption">Key Selector</span>
+        <div class="segmented key-style-group" role="group" aria-label="Key Selector Style">
+          <button type="button" class="seg-btn is-active" data-key-style-btn="piano" title="1-Octave Piano Keyboard (White &amp; Black keys)">🎹 Piano</button>
+          <button type="button" class="seg-btn" data-key-style-btn="fifths" title="12-Key Circle of Fifths order">◯ Fifths</button>
+        </div>
+      </div>
+      <div id="key-rail" class="piano-keyboard"></div>
     </nav>
 
     <!-- Active Key Banner + Focus & Label Controls -->
@@ -88,6 +108,7 @@
         <h2 id="active-key-title" class="active-key-title">C Major / A minor</h2>
         <div class="key-meta-row">
           <span id="active-key-sig" class="key-sig-pill">No ♯'s or ♭'s</span>
+          <span id="capo-sounding-pill" class="key-sig-pill capo-pill" hidden></span>
           <span id="active-key-enharmonic" class="key-enharmonic" hidden></span>
         </div>
       </div>
@@ -110,9 +131,21 @@
           <option value="harmonicMinor">Mode: Harmonic Minor</option>
         </select>
 
+        <select id="select-capo" class="studio-select capo-select" aria-label="Guitar Capo Fret">
+          <option value="0" selected>Capo: Off</option>
+          <option value="1">Capo 1</option>
+          <option value="2">Capo 2</option>
+          <option value="3">Capo 3</option>
+          <option value="4">Capo 4</option>
+          <option value="5">Capo 5</option>
+          <option value="6">Capo 6</option>
+          <option value="7">Capo 7</option>
+        </select>
+
         <div class="segmented" role="group" aria-label="Note Labels">
           <button type="button" class="seg-btn is-active" data-label-btn="notes">Notes</button>
           <button type="button" class="seg-btn" data-label-btn="degrees">Degrees</button>
+          <button type="button" class="seg-btn" data-label-btn="solfege">Solfège</button>
           <button type="button" class="seg-btn" data-label-btn="functions">Functions</button>
         </div>
       </div>
@@ -137,6 +170,7 @@
           <div class="segmented" role="group" aria-label="Chord Voicing Style">
             <button type="button" class="seg-btn is-active" data-voicing-btn="triads">Triads</button>
             <button type="button" class="seg-btn" data-voicing-btn="jazz7">Jazz 7ths</button>
+            <button type="button" class="seg-btn" data-voicing-btn="power5" title="Rock &amp; metal movable Power Chords (R-5-R)">Power 5ths</button>
           </div>
           <select id="select-progression" class="studio-select" aria-label="Jam Progression Preset"></select>
           <button type="button" id="btn-jam-loop" class="jam-btn">▶ Jam Loop</button>
@@ -150,6 +184,7 @@
             <span class="beat-dot" data-beat="2">3</span>
             <span class="beat-dot" data-beat="3">4</span>
           </div>
+          <button type="button" id="btn-export-midi" class="btn-mini" title="Export active Jam Loop progression as a Standard MIDI (.mid) file">Export .mid</button>
           <button type="button" id="btn-reset-loop" class="btn-mini" title="Reset progression to preset">Reset</button>
           <button type="button" id="btn-clear-target" class="btn-mini" hidden title="Show full scale without chord target highlight">Clear Target</button>
         </div>
@@ -162,6 +197,13 @@
     <section class="studio-card fretboard-card" aria-label="12-Fret Interactive Guitar Fretboard">
       <div class="improv-filter-bar">
         <div class="improv-filters-left">
+          <div class="segmented difficulty-group" role="group" aria-label="Skill Difficulty Tier">
+            <button type="button" class="seg-btn" data-difficulty-btn="beginner" title="Open chords, easy 3-string triads, and Pentatonic focus">Beginner</button>
+            <button type="button" class="seg-btn is-active" data-difficulty-btn="intermediate" title="Key-anchored 5 CAGED positions and movable barres/7ths">Interm.</button>
+            <button type="button" class="seg-btn" data-difficulty-btn="advanced" title="3-Notes-Per-String (3NPS), Jazz Shell &amp; Drop-2 voicings">Advanced</button>
+            <button type="button" class="seg-btn" data-difficulty-btn="fusion" title="Extended 9th/11th/13th &amp; Neo-Soul color voicings">Fusion</button>
+            <button type="button" class="seg-btn" data-difficulty-btn="poly_pro" title="Polyphonic Drop-2/Extensions with auto minimal voice-leading">Poly Pro</button>
+          </div>
           <div class="segmented" role="group" aria-label="Scale Density Filter">
             <button type="button" class="seg-btn is-active" data-scale-filter="full">Full Scale</button>
             <button type="button" class="seg-btn" data-scale-filter="pentatonic">Pentatonic</button>
@@ -213,6 +255,10 @@
         </div>
         <div class="yt-topbar-right">
           <span id="yt-playhead-time" class="yt-playhead-time">0:00 / 0:00</span>
+          <label class="btn-mini btn-file-label" title="Analyze chords from a local MP3, WAV, or M4A file (works offline / on Vercel)">
+            Local Audio
+            <input type="file" id="input-local-audio" accept="audio/*" hidden />
+          </label>
           <button type="button" id="btn-yt-tab-capture" class="btn-mini" title="Capture live audio from this browser tab">Live Tab Audio</button>
         </div>
       </div>
@@ -245,6 +291,17 @@
                 <button type="button" id="btn-deck-mute" class="deck-icon-btn" aria-pressed="false" title="Mute / Unmute player" aria-label="Mute or unmute player">🔊</button>
                 <input type="range" id="input-deck-volume" class="deck-vol-slider" min="0" max="100" step="1" value="85" aria-label="Player volume" />
                 <span id="deck-vol-val" class="deck-vol-val">85%</span>
+              </div>
+              <div class="yt-deck-practice-row" aria-label="Playback Speed and A-B Section Loop">
+                <select id="select-deck-speed" class="studio-select deck-speed-select" aria-label="Track playback speed">
+                  <option value="0.5">0.5× Slow</option>
+                  <option value="0.75">0.75× Practice</option>
+                  <option value="0.9">0.9×</option>
+                  <option value="1" selected>1.0× Normal</option>
+                </select>
+                <button type="button" id="btn-deck-loop-a" class="btn-mini" title="Set A-B loop start point">Set A</button>
+                <button type="button" id="btn-deck-loop-b" class="btn-mini" title="Set A-B loop end point and loop">Set B</button>
+                <button type="button" id="btn-deck-loop-clear" class="btn-mini" hidden title="Clear A-B loop">Clear A–B</button>
               </div>
             </div>
           </div>
@@ -295,18 +352,53 @@
         </label>
       </div>
 
+      <div class="transport-center drum-strip" role="group" aria-label="Drum Groove &amp; Percussion Controls">
+        <button type="button" id="btn-drums-play" class="tool-btn drum-play-btn" aria-pressed="false" title="Start or stop standalone drum groove (Shortcut: D)">
+          🥁 Drums
+        </button>
+
+        <select id="select-drum-groove" class="studio-select drum-groove-select" aria-label="Drum Groove Pattern">
+          <option value="rock" selected>Rock / Pop</option>
+          <option value="jazz">Jazz Swing</option>
+          <option value="shuffle">Blues Shuffle</option>
+          <option value="funk">Funk 16th</option>
+          <option value="bossa">Bossa Nova</option>
+          <option value="neosoul">Neo-Soul</option>
+          <option value="velvet_fusion">Velvet Fusion (AI)</option>
+          <option value="halftime">Half-Time</option>
+          <option value="metronome">Metronome</option>
+          <option value="off">Drums: Off</option>
+        </select>
+
+        <div class="segmented drum-kit-group" role="group" aria-label="Drum Kit Sound">
+          <button type="button" class="seg-btn is-active" data-drum-kit-btn="acoustic" title="Punchy acoustic drum kit">Acoustic</button>
+          <button type="button" class="seg-btn" data-drum-kit-btn="lofi" title="Warm muted lo-fi drum kit">Lo-Fi</button>
+        </div>
+
+        <label class="inline-control drum-vol-control" title="Drum volume">
+          <span>Vol</span>
+          <input type="range" id="input-drum-vol" min="0" max="100" step="2" value="72" aria-label="Drum volume" />
+        </label>
+      </div>
+
       <div class="transport-right">
         <div class="inline-control">
           <span>Tone</span>
           <div id="tone-switcher" class="segmented" role="group" aria-label="Guitar Tone" data-active-tone="electric">
             <button type="button" class="seg-btn" data-tone-btn="acoustic">Warm Acoustic</button>
             <button type="button" class="seg-btn is-active" data-tone-btn="electric">Clean Electric</button>
+            <button type="button" class="seg-btn" data-tone-btn="overdrive" title="Warm tube overdrive crunch">Overdrive</button>
             <button type="button" class="seg-btn" data-tone-btn="neon">Neon Synth</button>
           </div>
         </div>
 
+        <label class="inline-control guitar-vol-control" title="Guitar synth volume">
+          <span>Gtr Vol</span>
+          <input type="range" id="input-guitar-vol" min="0" max="100" step="2" value="85" aria-label="Guitar synth volume" />
+        </label>
+
         <span class="shortcut-hint" title="Keyboard shortcuts">
-          <kbd>Space</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Keys · <kbd>M</kbd> Maj/Min · <kbd>P</kbd> Theme
+          <kbd>Space</kbd> Play · <kbd>D</kbd> Drums · <kbd>←</kbd><kbd>→</kbd> Keys · <kbd>M</kbd> Mode · <kbd>P</kbd> Theme
         </span>
       </div>
     </footer>
@@ -316,8 +408,8 @@
   <dialog id="flow-dialog" class="flow-dialog">
     <div class="dialog-header">
       <div>
-        <h2>Google Flow · Nano Banana 3 Layers</h2>
-        <p class="dialog-sub">Drop transparent PNGs into <code>assets/flow/</code> or preview local files live, then fine-tune fret alignment.</p>
+        <h2>Visual Layers &amp; Fret Calibrator</h2>
+        <p class="dialog-sub">Drop transparent PNG/WebP artwork into <code>assets/flow/</code> or preview local files live, then fine-tune fret alignment.</p>
       </div>
       <div class="dialog-head-actions">
         <button type="button" id="btn-rescan-flow" class="tool-btn">Rescan Folder</button>
@@ -377,7 +469,7 @@
       }
     })();
   </script>
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=10"></script>
   <!--
   ========================================================================
   STRIPE 12 KEYS MEMBERSHIP — $4.99 / month (OFF)

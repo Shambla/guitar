@@ -7,6 +7,42 @@ import { SHARP_SIG_STEPS, FLAT_SIG_STEPS } from './music-theory.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+// Mode-accurate movable-Do solfege & scale degrees shared by Treble Staff & Fretboard
+export const MODE_SOLFEGE_DEGREES = {
+  major: {
+    solfege: ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Ti', 'Do'],
+    degrees: ['1', '2', '3', '4', '5', '6', '7', '8'],
+  },
+  minor: {
+    solfege: ['Do', 'Re', 'Mey', 'Fa', 'Sol', 'Ley', 'Tey', 'Do'],
+    degrees: ['1', '2', '♭3', '4', '5', '♭6', '♭7', '8'],
+  },
+  harmonicMinor: {
+    solfege: ['Do', 'Re', 'Mey', 'Fa', 'Sol', 'Ley', 'Ti', 'Do'],
+    degrees: ['1', '2', '♭3', '4', '5', '♭6', '7', '8'],
+  },
+  dorian: {
+    solfege: ['Do', 'Re', 'Mey', 'Fa', 'Sol', 'La', 'Tey', 'Do'],
+    degrees: ['1', '2', '♭3', '4', '5', '6', '♭7', '8'],
+  },
+  phrygian: {
+    solfege: ['Do', 'Ra', 'Mey', 'Fa', 'Sol', 'Ley', 'Tey', 'Do'],
+    degrees: ['1', '♭2', '♭3', '4', '5', '♭6', '♭7', '8'],
+  },
+  lydian: {
+    solfege: ['Do', 'Re', 'Mi', 'Fi', 'Sol', 'La', 'Ti', 'Do'],
+    degrees: ['1', '2', '3', '♯4', '5', '6', '7', '8'],
+  },
+  mixolydian: {
+    solfege: ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Tey', 'Do'],
+    degrees: ['1', '2', '3', '4', '5', '6', '♭7', '8'],
+  },
+  locrian: {
+    solfege: ['Do', 'Ra', 'Mey', 'Fa', 'Se', 'Ley', 'Tey', 'Do'],
+    degrees: ['1', '♭2', '♭3', '4', '♭5', '♭6', '♭7', '8'],
+  },
+};
+
 function el(tag, attrs = {}, text = null) {
   const node = document.createElementNS(SVG_NS, tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -24,17 +60,21 @@ export function renderNotationSVG(ctx, options = {}) {
   } = options;
 
   const width = 1120;
-  const height = 240;
-  const staffTop = 36;
+  const height = 286;
+  const solfegeY = 21;
+  const degreeY = 43;
+  const staffTop = 80;
   const lineGap = 14;
   const stepY = lineGap / 2; // 7px per diatonic step
-  const e4Y = staffTop + lineGap * 4; // 92 (bottom staff line)
+  const e4Y = staffTop + lineGap * 4; // 136 (bottom staff line)
 
   const staffY = (step) => e4Y - step * stepY;
 
-  const tabTop = 152;
+  const tabTop = 198;
   const tabGap = 13;
   const tabY = (stringNumber) => tabTop + (stringNumber - 1) * tabGap;
+
+  const modeLabels = MODE_SOLFEGE_DEGREES[ctx.focusMode] || MODE_SOLFEGE_DEGREES.major;
 
   const svg = el('svg', {
     class: 'notation-svg',
@@ -113,10 +153,26 @@ export function renderNotationSVG(ctx, options = {}) {
 
   const notesLayer = el('g', { class: 'notation-notes-layer' });
 
+  // Left-margin row labels for Solfege & Scale Degrees above the treble staff
+  const headerLabelsGroup = el('g', { class: 'staff-theory-headers' });
+  headerLabelsGroup.appendChild(el('text', {
+    x: 28,
+    y: solfegeY,
+    class: 'staff-row-caption',
+  }, 'SOLFÈGE'));
+  headerLabelsGroup.appendChild(el('text', {
+    x: 28,
+    y: degreeY,
+    class: 'staff-row-caption',
+  }, 'DEGREE'));
+  svg.appendChild(headerLabelsGroup);
+
   ctx.scaleSequence.forEach((n, idx) => {
     const x = startX + idx * dx;
     const ny = staffY(n.staffStep);
     const ty = tabY(n.stringNumber);
+    const solfegeText = modeLabels.solfege[idx] ?? '';
+    const degreeText = modeLabels.degrees[idx] ?? n.degreeLabel;
 
     const g = el('g', {
       class: `notation-item func-${n.func}${n.isActiveRoot ? ' is-root' : ''}${n.isRelativeRoot ? ' is-rel-root' : ''}`,
@@ -128,8 +184,26 @@ export function renderNotationSVG(ctx, options = {}) {
       'data-func': n.func,
       tabindex: interactive ? '0' : null,
       role: interactive ? 'button' : null,
-      'aria-label': interactive ? `${n.display}, degree ${n.degreeLabel}, string ${n.stringNumber} fret ${n.fret}` : null,
+      'aria-label': interactive ? `${n.display}, ${solfegeText}, degree ${degreeText}, string ${n.stringNumber} fret ${n.fret}` : null,
     });
+
+    // Solfege & Scale Degree labels aligned cleanly above the treble staff
+    if (solfegeText) {
+      g.appendChild(el('text', {
+        x,
+        y: solfegeY,
+        class: `staff-solfege-text func-${n.func}`,
+        'text-anchor': 'middle',
+      }, solfegeText));
+    }
+    if (degreeText) {
+      g.appendChild(el('text', {
+        x,
+        y: degreeY,
+        class: `staff-degree-text func-${n.func}`,
+        'text-anchor': 'middle',
+      }, degreeText));
+    }
 
     // Subtle vertical guide connecting staff note to TAB fret
     g.appendChild(el('line', {
