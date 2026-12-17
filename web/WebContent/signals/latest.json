@@ -1,11 +1,16 @@
 {
-  "action": "sell",
-  "symbol": "ZEC/USD",
-  "quantity": 0.15727144,
-  "price": 648.79,
-  "source": "MASTER_BOT_162",
-  "note": "emergency_spot_drop_hma",
-  "timestamp": "2026-12-17T00:20:00.774665Z",
-  "received_at": "2026-12-17T00:20:00.774775Z",
-  "id": "2026-12-17T00:20:00.774775Z-ZEC/USD-sell"
+  "action": "buy",
+  "symbol": "ETH/USD",
+  "quantity": 1.0,
+  "price": 1350.0,
+  "source": "megabot_port",
+  "note": "python port → signals.json wire check | branch=wire_smoke | brain=website_wire_smoke | asset=crypto",
+  "timestamp": "2026-12-17T00:31:44.835771Z",
+  "received_at": "2026-12-17T00:31:44.836979Z",
+  "id": "2026-12-17T00:31:44.836979Z-ETH/USD-buy",
+  "branch": "wire_smoke",
+  "brain": "website_wire_smoke",
+  "asset_class": "crypto",
+  "event_id": "f9b5cca0-1cb6-4c44-84ce-017752c399d5",
+  "bus_ts": "2026-12-17T00:31:44.835771Z"
 }
