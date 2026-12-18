@@ -1,17 +1,6 @@
 [
   {
     "action": "sell",
-    "symbol": "HYPE/USD",
-    "quantity": 4.524,
-    "price": 63.4,
-    "source": "MASTER_BOT_162",
-    "note": "emergency_spot_drop_hma",
-    "timestamp": "2026-12-18T13:38:37.680792Z",
-    "received_at": "2026-12-18T13:38:37.680905Z",
-    "id": "2026-12-18T13:38:37.680905Z-HYPE/USD-sell"
-  },
-  {
-    "action": "sell",
     "symbol": "SPY",
     "price": 696.1500244140625,
     "quantity": null,
@@ -508,9 +497,9 @@
     "source": "MAIN_stock_strat12",
     "note": "Below thresholds | buy 7/16 | sell 10/13",
     "mixed_signal": false,
-    "timestamp": "2026-12-17T10:58:09.006606Z",
-    "received_at": "2026-12-17T10:58:09.006606Z",
-    "id": "2026-12-17T10:58:09.006606Z-SOXX-info",
+    "timestamp": "2026-12-18T13:40:35.109349Z",
+    "received_at": "2026-12-18T13:40:35.109349Z",
+    "id": "2026-12-18T13:40:35.109349Z-SOXX-info",
     "threshold_met": false,
     "buy_score": 7,
     "sell_score": 10,
@@ -2131,6 +2120,17 @@
     "reasons": "trend down, price not extremely extended, Bollinger squeeze, bounce, or break down, Keltner squeeze, bounce, or break down, ATR channel squeeze, bounce, or break down, OBV falling or bearish divergence, SuperTrend bearish, Parabolic SAR bearish, rate of change negative, volume profile resistance or breakdown, below VWAP or volume falling, OBV bearish divergence, Kalman moving average resistance",
     "pnl_pct": 6.2715,
     "entry_price": 173.9600067138672
+  },
+  {
+    "action": "sell",
+    "symbol": "HYPE/USD",
+    "quantity": 4.524,
+    "price": 63.4,
+    "source": "MASTER_BOT_162",
+    "note": "emergency_spot_drop_hma",
+    "timestamp": "2026-12-18T13:38:37.680792Z",
+    "received_at": "2026-12-18T13:38:37.680905Z",
+    "id": "2026-12-18T13:38:37.680905Z-HYPE/USD-sell"
   },
   {
     "action": "buy",
