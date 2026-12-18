@@ -1,6 +1,17 @@
 [
   {
     "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.0,
+    "price": 1427.58,
+    "source": "MASTER_BOT_162",
+    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+    "timestamp": "2026-12-18T13:47:28.304646Z",
+    "received_at": "2026-12-18T13:47:28.304667Z",
+    "id": "2026-12-18T13:47:28.304667Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "SPY",
     "price": 696.1500244140625,
     "quantity": null,

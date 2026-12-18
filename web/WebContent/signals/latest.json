@@ -1,11 +1,11 @@
 {
   "action": "sell",
-  "symbol": "HYPE/USD",
-  "quantity": 4.524,
-  "price": 63.4,
+  "symbol": "ETH/USD",
+  "quantity": 0.0,
+  "price": 1427.58,
   "source": "MASTER_BOT_162",
-  "note": "emergency_spot_drop_hma",
-  "timestamp": "2026-12-18T13:38:37.680792Z",
-  "received_at": "2026-12-18T13:38:37.680905Z",
-  "id": "2026-12-18T13:38:37.680905Z-HYPE/USD-sell"
+  "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+  "timestamp": "2026-12-18T13:47:28.304646Z",
+  "received_at": "2026-12-18T13:47:28.304667Z",
+  "id": "2026-12-18T13:47:28.304667Z-ETH/USD-sell"
 }
