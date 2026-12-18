@@ -1,17 +1,11 @@
 {
   "action": "buy",
-  "symbol": "SHIB/USD",
-  "quantity": 1.0,
-  "price": 3.18e-06,
-  "source": "python_crypto_version_one:SHIB/USD",
-  "note": "crypto v1 invert: entry_long → FRM cover | long 1 bullHalving | long1 mega / bullHalving (signalBar1) | branch=crypto_short_cover | brain=python_crypto_version_one | asset=crypto",
-  "timestamp": "2026-12-18T08:00:00",
-  "received_at": "2026-12-18T09:19:02.222316Z",
-  "id": "2026-12-18T09:19:02.222316Z-SHIB/USD-buy",
-  "branch": "crypto_short_cover",
-  "brain": "python_crypto_version_one",
-  "asset_class": "crypto",
-  "exchange": "futures",
-  "event_id": "47f94955-b51f-485c-aff7-98abbecb739c",
-  "bus_ts": "2026-12-18T09:19:02.208421Z"
+  "symbol": "ETH/USD",
+  "quantity": 0.06953184210709294,
+  "price": 1436.75,
+  "source": "MASTER_BOT_162",
+  "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+  "timestamp": "2026-12-18T12:02:50.965113Z",
+  "received_at": "2026-12-18T12:02:50.965140Z",
+  "id": "2026-12-18T12:02:50.965140Z-ETH/USD-buy"
 }
