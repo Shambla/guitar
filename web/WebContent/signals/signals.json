@@ -1,6 +1,23 @@
 [
   {
     "action": "sell",
+    "symbol": "SHIB/USD",
+    "quantity": 1.0,
+    "price": 3.18e-06,
+    "source": "python_crypto_version_one:SHIB/USD",
+    "note": "crypto v1 invert: exit_long → FRM short | TP exit 2 — ADX mega (signalBar4) | trend exit — ADX short + mega-short path / soft PnL (signalBar4); not divergences | branch=crypto_short_open | brain=python_crypto_version_one | asset=crypto",
+    "timestamp": "2026-12-18T03:00:00",
+    "received_at": "2026-12-18T04:18:08.897541Z",
+    "id": "2026-12-18T04:18:08.897541Z-SHIB/USD-sell",
+    "branch": "crypto_short_open",
+    "brain": "python_crypto_version_one",
+    "asset_class": "crypto",
+    "exchange": "futures",
+    "event_id": "5624f7b9-887e-4656-b58f-8b0030372138",
+    "bus_ts": "2026-12-18T04:18:08.840705Z"
+  },
+  {
+    "action": "sell",
     "symbol": "SPY",
     "price": 696.1500244140625,
     "quantity": null,
@@ -2895,159 +2912,5 @@
     "timestamp": "2026-12-11T07:01:01.452052Z",
     "received_at": "2026-12-11T07:01:01.452149Z",
     "id": "2026-12-11T07:01:01.452149Z-ETH/USD-sell"
-  },
-  {
-    "action": "buy",
-    "symbol": "ETH/USD",
-    "quantity": 0.06862287612198402,
-    "price": 1455.78,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-11T02:01:37.119086Z",
-    "received_at": "2026-12-11T02:01:37.119098Z",
-    "id": "2026-12-11T02:01:37.119098Z-ETH/USD-buy"
-  },
-  {
-    "action": "buy",
-    "symbol": "ETH/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-12-11T02:01:07.910286Z",
-    "received_at": "2026-12-11T02:01:07.910455Z",
-    "id": "2026-12-11T02:01:07.910455Z-ETH/USD-buy"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1467.85,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-    "timestamp": "2026-12-10T20:48:34.432165Z",
-    "received_at": "2026-12-10T20:48:34.432224Z",
-    "id": "2026-12-10T20:48:34.432224Z-ETH/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1472.18,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-    "timestamp": "2026-12-10T20:20:53.497213Z",
-    "received_at": "2026-12-10T20:20:53.497230Z",
-    "id": "2026-12-10T20:20:53.497230Z-ETH/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1470.53,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-10T20:16:30.302698Z",
-    "received_at": "2026-12-10T20:16:30.302720Z",
-    "id": "2026-12-10T20:16:30.302720Z-ETH/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 100.0,
-    "price": 1470.95,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-12-10T20:16:21.948755Z",
-    "received_at": "2026-12-10T20:16:21.948783Z",
-    "id": "2026-12-10T20:16:21.948783Z-ETH/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1472.13,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-    "timestamp": "2026-12-10T19:46:07.578750Z",
-    "received_at": "2026-12-10T19:46:07.578779Z",
-    "id": "2026-12-10T19:46:07.578779Z-ETH/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1467.59,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-    "timestamp": "2026-12-10T19:18:21.494831Z",
-    "received_at": "2026-12-10T19:18:21.494849Z",
-    "id": "2026-12-10T19:18:21.494849Z-ETH/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "HYPE/USD",
-    "quantity": 0.001,
-    "price": 61.34,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-10T19:07:31.230535Z",
-    "received_at": "2026-12-10T19:07:31.230557Z",
-    "id": "2026-12-10T19:07:31.230557Z-HYPE/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "HYPE/USD",
-    "quantity": 100.0,
-    "price": 61.29,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-12-10T19:07:20.893365Z",
-    "received_at": "2026-12-10T19:07:20.893473Z",
-    "id": "2026-12-10T19:07:20.893473Z-HYPE/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "PLSX/DAI",
-    "quantity": 100.0,
-    "price": null,
-    "source": "PulseChain DeFi",
-    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-    "timestamp": "2026-12-10T08:02:00.676693Z",
-    "received_at": "2026-12-10T08:02:00.676890Z",
-    "id": "2026-12-10T08:02:00.676890Z-PLSX/DAI-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "HEX/DAI",
-    "quantity": 100.0,
-    "price": null,
-    "source": "PulseChain DeFi",
-    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-    "timestamp": "2026-12-10T03:01:18.121257Z",
-    "received_at": "2026-12-10T03:01:18.121654Z",
-    "id": "2026-12-10T03:01:18.121654Z-HEX/DAI-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1477.62,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-10T02:01:25.655393Z",
-    "received_at": "2026-12-10T02:01:25.655411Z",
-    "id": "2026-12-10T02:01:25.655411Z-ETH/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-12-10T02:01:19.732356Z",
-    "received_at": "2026-12-10T02:01:19.732461Z",
-    "id": "2026-12-10T02:01:19.732461Z-ETH/USD-sell"
   }
 ]
