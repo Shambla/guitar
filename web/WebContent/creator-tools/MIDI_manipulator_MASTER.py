@@ -1,6 +1,8 @@
 import argparse
+import math
 import os
-from typing import List, Tuple, Set, Optional
+import random
+from typing import Dict, List, Tuple, Set, Optional
 
 from mido import MidiFile, MidiTrack, Message, MetaMessage, merge_tracks
 
@@ -81,60 +83,421 @@ def _four_bar_rubato_map_tick_float(
     return prefix[i] + (old_tick - start) * s
 
 
-def four_bar_rubato_track(
-    track: MidiTrack,
-    ticks_per_beat: int,
-    slow_bpm_delta: float = 3.0,
-    reference_bpm: float = 120.0,
-) -> MidiTrack:
-    """
-    Apply a repeating 4-bar rubato by locally stretching time (not inserting tempo events):
-    bar 1 and 4 of each group slower, bars 2–3 at nominal speed.
+def _bpm_to_tempo(bpm: float) -> int:
+    """Microseconds per quarter note, which is what a MIDI set_tempo event stores."""
+    return int(round(60_000_000 / float(bpm)))
 
-    The *knobs* are in BPM (not score symbols / note shapes): slow bars are interpreted as
-    ``reference_bpm - slow_bpm_delta`` BPM vs ``reference_bpm``, i.e. stretch factor
-    ``reference_bpm / (reference_bpm - slow_bpm_delta)``. Playback uses tick spacing only;
-    the file is not given new tempo meta events spelling out BPM.
 
-    All events (notes + meta) move on the same timeline so playback stays coherent.
+def _tempo_to_bpm(tempo: int) -> float:
+    if not tempo:
+        return 120.0
+    return 60_000_000 / float(tempo)
+
+
+def _first_file_bpm(mid: MidiFile) -> Optional[float]:
+    for track in mid.tracks:
+        for msg in track:
+            if msg.type == "set_tempo":
+                return _tempo_to_bpm(int(msg.tempo))
+    return None
+
+
+def _abs_events(track: MidiTrack) -> List[Tuple[int, Message]]:
+    events: List[Tuple[int, Message]] = []
+    current = 0
+    for msg in track:
+        current += msg.time
+        events.append((current, msg))
+    return events
+
+
+def _events_to_track(events: List[Tuple[int, Message]]) -> MidiTrack:
+    """Tempo events at a shared tick go before notes, so the new BPM is already in force."""
+    def _rank(msg: Message) -> int:
+        if msg.type == "set_tempo":
+            return 0
+        if msg.type == "control_change":
+            return 1
+        return 2
+
+    ordered = sorted(events, key=lambda item: (item[0], _rank(item[1]), id(item[1])))
+    track = MidiTrack()
+    prev = 0
+    for tick, msg in ordered:
+        when = int(tick)
+        if when < prev:
+            when = prev
+        track.append(msg.copy(time=when - prev))
+        prev = when
+    return track
+
+
+def four_bar_rubato_midi(
+    mid: MidiFile,
+    slow_bpm_delta: float = 8.0,
+    reference_bpm: Optional[float] = None,
+) -> MidiFile:
+    """Write a repeating tempo map. Bars 1 and 4 of each group are slower.
+
+    2026-11-01: the first version only stretched ticks and left the tempo lane
+    alone, so a 100 BPM file stayed a flat 100 in the DAW. This writes real
+    set_tempo events. Note positions stay on the bar grid. One tempo map for
+    the whole file. ``reference_bpm`` overrides the song; otherwise the first
+    tempo already in the file is the nominal BPM.
     """
     if slow_bpm_delta <= 0:
         raise ValueError("slow_bpm_delta must be > 0")
-    if slow_bpm_delta >= reference_bpm - 1:
-        raise ValueError("slow_bpm_delta must be less than reference_bpm - 1")
+    nominal = float(reference_bpm) if reference_bpm else (_first_file_bpm(mid) or 120.0)
+    if slow_bpm_delta >= nominal - 1:
+        raise ValueError("slow_bpm_delta must be less than the song tempo minus 1")
+    slow = nominal - float(slow_bpm_delta)
 
-    slow_factor = float(reference_bpm) / (float(reference_bpm) - float(slow_bpm_delta))
+    all_events: List[Tuple[int, Message]] = []
+    for track in mid.tracks:
+        all_events.extend(_abs_events(track))
+    if not all_events:
+        return mid
+    max_tick = max(tick for tick, _ in all_events)
+    sigs = _collect_time_signatures(all_events)
+    measures = _build_measure_ranges(mid.ticks_per_beat, max_tick + 1, sigs)
+    if not measures:
+        return mid
 
-    abs_events: List[Tuple[int, Message]] = []
-    current_time = 0
-    for msg in track:
-        current_time += msg.time
-        abs_events.append((current_time, msg))
+    tempo_events = []
+    for index, (start, _end) in enumerate(measures):
+        bpm = slow if (index % 4) in (0, 3) else nominal
+        tempo_events.append((start, MetaMessage("set_tempo", tempo=_bpm_to_tempo(bpm), time=0)))
 
-    if not abs_events:
-        return MidiTrack()
+    # The map belongs on one track. Every old set_tempo is removed so a second
+    # track cannot hold the file at the original flat BPM.
+    home = 0
+    for index, track in enumerate(mid.tracks):
+        if any(msg.type == "set_tempo" for msg in track):
+            home = index
+            break
+    for index, track in enumerate(mid.tracks):
+        kept = [(tick, msg) for tick, msg in _abs_events(track) if msg.type != "set_tempo"]
+        if index == home:
+            kept.extend(tempo_events)
+        mid.tracks[index] = _events_to_track(kept)
+    print(
+        f"[rubato] Tempo lane written from the song tempo {nominal:.1f} BPM. "
+        f"Bars 1 and 4 of each group are {slow:.1f} BPM. "
+        f"Bars 2 and 3 stay {nominal:.1f}. {len(measures)} bars."
+    )
+    return mid
 
-    max_tick = max(t for t, _ in abs_events)
-    sigs = _collect_time_signatures(abs_events)
-    measure_ranges = _build_measure_ranges(ticks_per_beat, max_tick + 1, sigs)
 
-    warped_f: List[Tuple[float, Message]] = []
-    for abs_t, msg in abs_events:
-        new_t = _four_bar_rubato_map_tick_float(float(abs_t), measure_ranges, slow_factor)
-        warped_f.append((new_t, msg))
+def four_bar_rubato_track(
+    track: MidiTrack,
+    ticks_per_beat: int,
+    slow_bpm_delta: float = 8.0,
+    reference_bpm: Optional[float] = None,
+) -> MidiTrack:
+    """Same tempo-lane rubato for a caller that still passes one track."""
+    holder = MidiFile(ticks_per_beat=ticks_per_beat)
+    holder.tracks.append(track)
+    four_bar_rubato_midi(holder, slow_bpm_delta=slow_bpm_delta, reference_bpm=reference_bpm)
+    return holder.tracks[0]
 
-    warped_f.sort(key=lambda x: (x[0], id(x[1])))
 
-    new_track = MidiTrack()
-    prev_rounded = 0
-    for abs_f, msg in warped_f:
-        r = int(round(abs_f))
-        if r < prev_rounded:
-            r = prev_rounded
-        delta = r - prev_rounded
-        prev_rounded = r
-        new_track.append(msg.copy(time=delta))
-    return new_track
+def set_constant_bpm_midi(mid: MidiFile, bpm: float) -> MidiFile:
+    """Replace the tempo lane with one flat BPM for the whole file."""
+    target = float(bpm)
+    if target < 20.0 or target > 400.0:
+        raise ValueError("BPM must be between 20 and 400")
+    home = 0
+    for index, track in enumerate(mid.tracks):
+        if any(msg.type == "set_tempo" for msg in track):
+            home = index
+            break
+    tempo_msg = MetaMessage("set_tempo", tempo=_bpm_to_tempo(target), time=0)
+    for index, track in enumerate(mid.tracks):
+        kept = [(tick, msg) for tick, msg in _abs_events(track) if msg.type != "set_tempo"]
+        if index == home:
+            kept.append((0, tempo_msg))
+        mid.tracks[index] = _events_to_track(kept)
+    print(f"[tempo] Constant tempo lane set to {target:.1f} BPM.")
+    return mid
+
+
+# Max BPM swing around the current tempo lane (audible but still gentle).
+HUMANIZE_TEMPO_BPM = {
+    "tighter": 1.25,
+    "hundredtwentyeighth": 2.0,
+    "sixtyfourth": 3.0,
+    "thirtysecond": 4.5,
+}
+
+
+def _tempo_points(mid: MidiFile) -> List[Tuple[int, float]]:
+    points: List[Tuple[int, float]] = []
+    for track in mid.tracks:
+        for tick, msg in _abs_events(track):
+            if msg.type == "set_tempo":
+                points.append((tick, _tempo_to_bpm(int(msg.tempo))))
+    points.sort(key=lambda item: item[0])
+    if not points:
+        return [(0, _first_file_bpm(mid) or 120.0)]
+    if points[0][0] > 0:
+        points.insert(0, (0, points[0][1]))
+    return points
+
+
+def _bpm_at_tick(points: List[Tuple[int, float]], tick: int) -> float:
+    cur = points[0][1]
+    for when, bpm in points:
+        if when <= tick:
+            cur = bpm
+        else:
+            break
+    return cur
+
+
+def humanize_tempo_midi(
+    mid: MidiFile,
+    amount: str = "tighter",
+    chaos: float = 0.55,
+    seed: int = 1,
+) -> MidiFile:
+    """Write a subtle wandering BPM lane with real set_tempo events.
+
+    Notes stay on the grid; playback speed breathes. Works on top of an existing
+    tempo map (including 4-bar rubato). MIDI players and DAWs remember these
+    tempo changes for the whole file.
+    """
+    key = (amount or "tighter").strip().lower()
+    if key not in HUMANIZE_TEMPO_BPM:
+        raise ValueError(f"Invalid humanize tempo amount: {amount}. Use: {list(HUMANIZE_TEMPO_BPM)}")
+    strength = max(0.0, float(chaos))
+    if strength <= 0:
+        return mid
+    amp = float(HUMANIZE_TEMPO_BPM[key]) * strength
+    if amp <= 0:
+        return mid
+
+    all_events: List[Tuple[int, Message]] = []
+    for track in mid.tracks:
+        all_events.extend(_abs_events(track))
+    if not all_events:
+        return mid
+    max_tick = max(tick for tick, _ in all_events)
+    sigs = _collect_time_signatures(all_events)
+    measures = _build_measure_ranges(mid.ticks_per_beat, max_tick + 1, sigs)
+    if not measures:
+        return mid
+
+    base_points = _tempo_points(mid)
+    rng = random.Random(seed)
+    step = max(1, mid.ticks_per_beat // 2)  # every eighth note of time
+    sample_ticks = list(range(measures[0][0], measures[-1][1], step))
+    if not sample_ticks or sample_ticks[-1] < measures[-1][1] - 1:
+        sample_ticks.append(measures[-1][1] - 1)
+
+    tempo_events: List[Tuple[int, Message]] = []
+    previous = None
+    seen_low = 1e9
+    seen_high = 0.0
+    for tick in sample_ticks:
+        base = _bpm_at_tick(base_points, tick)
+        wave = math.sin(2 * math.pi * _four_bar_position(tick, measures))
+        jitter = rng.triangular(-1.0, 1.0, 0.0)
+        bpm = base + amp * (0.65 * wave + 0.35 * jitter)
+        bpm = max(20.0, min(400.0, bpm))
+        rounded = round(bpm, 2)
+        if previous is not None and abs(rounded - previous) < 0.05:
+            continue
+        previous = rounded
+        seen_low = min(seen_low, rounded)
+        seen_high = max(seen_high, rounded)
+        tempo_events.append((tick, MetaMessage("set_tempo", tempo=_bpm_to_tempo(rounded), time=0)))
+
+    if not tempo_events:
+        return mid
+
+    home = 0
+    for index, track in enumerate(mid.tracks):
+        if any(msg.type == "set_tempo" for msg in track):
+            home = index
+            break
+    for index, track in enumerate(mid.tracks):
+        kept = [(tick, msg) for tick, msg in _abs_events(track) if msg.type != "set_tempo"]
+        if index == home:
+            kept.extend(tempo_events)
+        mid.tracks[index] = _events_to_track(kept)
+    print(
+        f"[tempo-humanize] BPM lane {seen_low:.2f}–{seen_high:.2f} "
+        f"(±{amp:.2f} around the song tempo, chaos {strength:.2f}). "
+        f"{len(tempo_events)} set_tempo events."
+    )
+    return mid
+
+
+# Performance controllers only. Volume is CC 7 and is left to Sibelius.
+# Note velocity is not a controller and is not touched.
+CC_MODULATION = 1
+CC_EXPRESSION = 11
+CC_CENTER = 64
+CC_CLAMP_LOW = 48
+CC_CLAMP_HIGH = 80
+
+
+def _clamp_cc(value: float) -> int:
+    return max(CC_CLAMP_LOW, min(CC_CLAMP_HIGH, int(round(value))))
+
+
+def _four_bar_position(tick: int, measures: List[Tuple[int, int]]) -> float:
+    """0 at the start of a 4-bar group, 1 at the start of the next group."""
+    index = 0
+    for i, (start, end) in enumerate(measures):
+        if tick < end:
+            index = i
+            break
+    else:
+        index = len(measures) - 1
+    group = index // 4
+    origin = measures[group * 4][0]
+    period = 0
+    for k in range(4):
+        idx = group * 4 + k
+        if idx < len(measures):
+            period += measures[idx][1] - measures[idx][0]
+        else:
+            last_start, last_end = measures[-1]
+            period += last_end - last_start
+    if period <= 0:
+        return 0.0
+    return (tick - origin) / float(period)
+
+
+def _cc_jobs(controls: Optional[List[int]], amplitude: float) -> List[Tuple[int, float]]:
+    """Default is expression plus a slightly smaller modulation. Any other list uses one amplitude."""
+    if controls is None:
+        chosen = [CC_EXPRESSION, CC_MODULATION]
+    else:
+        chosen = []
+        for control in controls:
+            number = int(control)
+            if number < 0 or number > 127:
+                raise ValueError(f"MIDI CC must be from 0 to 127, got {number}.")
+            if number not in chosen:
+                chosen.append(number)
+    jobs = []
+    for number in chosen:
+        amp = amplitude * 0.8 if number == CC_MODULATION and CC_EXPRESSION in chosen else amplitude
+        jobs.append((number, amp))
+    return jobs
+
+
+def _cc_name(control: int) -> str:
+    names = {CC_MODULATION: "modulation", CC_EXPRESSION: "expression", 7: "volume"}
+    if control in names:
+        return f"{names[control]} (CC {control})"
+    return f"CC {control}"
+
+
+def humanize_performance_cc(
+    mid: MidiFile,
+    amplitude: float = 10.0,
+    chaos: float = 0.35,
+    seed: int = 1,
+    controls: Optional[List[int]] = None,
+) -> MidiFile:
+    """Write a mild 4-bar wave around the middle of the chosen controllers.
+
+    2026-11-01: one rise and one fall every four bars, centered on 64. Chaos
+    multiplies that rise and fall by a random amount near 1, so the shape
+    stays and the exact number wobbles. Values are held inside 48–80.
+    With no list, this writes expression (CC 11) and modulation (CC 1).
+    Note velocity is never changed. Drum channel 10 is skipped.
+    The same file and seed produce the same lane.
+    """
+    if amplitude <= 0:
+        raise ValueError("amplitude must be > 0")
+    if chaos < 0:
+        raise ValueError("chaos must be >= 0")
+    jobs = _cc_jobs(controls, amplitude)
+    if not jobs:
+        return mid
+
+    all_events: List[Tuple[int, Message]] = []
+    for track in mid.tracks:
+        all_events.extend(_abs_events(track))
+    if not all_events:
+        return mid
+    max_tick = max(tick for tick, _ in all_events)
+    sigs = _collect_time_signatures(all_events)
+    measures = _build_measure_ranges(mid.ticks_per_beat, max_tick + 1, sigs)
+    if not measures:
+        return mid
+
+    channels: List[int] = []
+    home_track = {}
+    for index, track in enumerate(mid.tracks):
+        for msg in track:
+            if msg.type == "note_on" and msg.velocity > 0:
+                channel = int(getattr(msg, "channel", 0))
+                if channel == 9 or channel in home_track:
+                    continue
+                home_track[channel] = index
+                channels.append(channel)
+    if not channels:
+        print("[cc] No melodic notes, so the chosen controllers were left alone.")
+        return mid
+
+    step = max(1, mid.ticks_per_beat // 2)
+    end_tick = measures[-1][1]
+    sample_ticks = list(range(measures[0][0], end_tick, step))
+    rng = random.Random(seed)
+    written = []
+    seen_low = 127
+    seen_high = 0
+    for channel in channels:
+        for control, amp in jobs:
+            previous = None
+            for tick in sample_ticks:
+                wave = math.sin(2 * math.pi * _four_bar_position(tick, measures))
+                multiplier = 1.0 + chaos * (rng.random() * 2.0 - 1.0)
+                value = _clamp_cc(CC_CENTER + amp * wave * multiplier)
+                if value == previous:
+                    continue
+                previous = value
+                seen_low = min(seen_low, value)
+                seen_high = max(seen_high, value)
+                written.append((
+                    channel,
+                    tick,
+                    Message("control_change", channel=channel, control=control, value=value, time=0),
+                ))
+
+    targets = set(channels)
+    managed = {control for control, _amp in jobs}
+    for index, track in enumerate(mid.tracks):
+        kept = []
+        for tick, msg in _abs_events(track):
+            if (
+                msg.type == "control_change"
+                and msg.control in managed
+                and int(getattr(msg, "channel", 0)) in targets
+            ):
+                continue
+            kept.append((tick, msg))
+        for channel, tick, msg in written:
+            if home_track[channel] == index:
+                kept.append((tick, msg))
+        mid.tracks[index] = _events_to_track(kept)
+
+    names = ", ".join(_cc_name(control) for control, _amp in jobs)
+    untouched = "Note velocity was not changed."
+    if 7 not in managed:
+        untouched = "Volume and note velocity were not changed."
+    print(
+        f"[cc] {names} on {len(channels)} channel(s). "
+        f"4-bar wave around {CC_CENTER}, chaos {chaos:.2f}, values {seen_low}–{seen_high}. "
+        f"{untouched}"
+    )
+    return mid
+
 
 # Standard six-string guitar tuning (string number, open-string MIDI pitch)
 GUITAR_STRINGS: List[Tuple[int, int]] = [
@@ -174,6 +537,30 @@ def lift_notes_below_pitch(track: MidiTrack, min_pitch: int) -> MidiTrack:
                     break
             new_msg = msg.copy(note=note)
             new_track.append(new_msg)
+        else:
+            new_track.append(msg.copy())
+    return new_track
+
+
+# G5 = MIDI 79. Above that is past ~fret 15 on high E for acoustic writing.
+G5_MIDI = 79
+
+
+def drop_notes_above_pitch(track: MidiTrack, max_pitch: int = G5_MIDI) -> MidiTrack:
+    """
+    Lower any note_on/note_off note numbers above max_pitch by octaves until
+    they are <= max_pitch. Default max_pitch is G5 (79).
+    """
+    new_track = MidiTrack()
+    for msg in track:
+        if msg.type in ("note_on", "note_off"):
+            note = msg.note
+            while note > max_pitch:
+                note -= 12
+                if note < 0:
+                    note = 0
+                    break
+            new_track.append(msg.copy(note=note))
         else:
             new_track.append(msg.copy())
     return new_track
@@ -310,12 +697,15 @@ def compute_guitar_string_and_finger(midi_pitch: int) -> Optional[Tuple[int, int
     Map a MIDI pitch to (string_number, finger_number) for first-position guitar fingering.
     Finger numbers: 0=open, 1=index, 2=middle, 3=ring, 4=pinky.
     Only handles notes within four semitones of each open string.
+    When more than one string fits, prefer the lowest fret (open string first).
     """
+    best: Optional[Tuple[int, int]] = None
     for string_num, open_pitch in GUITAR_STRINGS:
         delta = midi_pitch - open_pitch
         if 0 <= delta <= 4:
-            return string_num, delta
-    return None
+            if best is None or delta < best[1] or (delta == best[1] and string_num < best[0]):
+                best = (string_num, delta)
+    return best
 
 
 def annotate_finger_numbers(track: MidiTrack) -> MidiTrack:
@@ -333,6 +723,278 @@ def annotate_finger_numbers(track: MidiTrack) -> MidiTrack:
                 new_track.append(msg.copy(time=0))
                 continue
         new_track.append(msg.copy())
+    return new_track
+
+
+# Max onset slip as a fraction of a quarter note. "tighter" is a bit faster than a 128th.
+HUMANIZE_TIMING_DIVISORS = {
+    "tighter": 128,                # ~1/128 beat — micro slip
+    "hundredtwentyeighth": 96,     # between a 128th and a bit looser
+    "sixtyfourth": 64,             # ~half a 64th in practice
+    "thirtysecond": 32,            # up toward a 128th–64th feel, not a full 32nd
+}
+
+
+def humanize_timing_track(
+    track: MidiTrack,
+    ticks_per_beat: int,
+    amount: str = "tighter",
+    chaos: float = 0.4,
+    seed: int = 1,
+) -> MidiTrack:
+    """Opposite of quantize: slip each attack early/late by a small random amount.
+
+    Note lengths stay the same (start and end move together). Notes that share an
+    onset on the same channel (chords) get the same slip so they stay together.
+    `amount` sets the max window; `chaos` scales how much of that window is used
+    (0 = off, 1 = full window, up to ~1.5 for a wilder feel). Slips use a
+    triangular distribution centered on 0 so most notes barely move.
+    """
+    key = (amount or "tighter").strip().lower()
+    if key not in HUMANIZE_TIMING_DIVISORS:
+        raise ValueError(
+            f"Invalid humanize timing amount: {amount}. Use: {list(HUMANIZE_TIMING_DIVISORS)}"
+        )
+    strength = max(0.0, float(chaos))
+    if strength <= 0:
+        return track
+    base = max(1, int(ticks_per_beat) // HUMANIZE_TIMING_DIVISORS[key])
+    max_offset = max(1, int(round(base * strength)))
+    rng = random.Random(seed)
+
+    abs_events: List[Tuple[int, Message]] = []
+    t = 0
+    for msg in track:
+        t += msg.time
+        abs_events.append((t, msg))
+
+    pending: Dict[Tuple[int, int], List[Tuple[int, int]]] = {}
+    notes: List[Tuple[int, int, int, int, int]] = []  # start, end, note, vel, ch
+    for abs_time, msg in abs_events:
+        if msg.type == "note_on" and msg.velocity > 0:
+            ch = int(getattr(msg, "channel", 0))
+            pending.setdefault((ch, msg.note), []).append((abs_time, int(msg.velocity)))
+        elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
+            ch = int(getattr(msg, "channel", 0))
+            stack = pending.get((ch, msg.note))
+            if stack:
+                start, vel = stack.pop(0)
+                notes.append((start, abs_time, int(msg.note), vel, ch))
+
+    if not notes:
+        return track
+
+    notes.sort(key=lambda n: (n[0], n[4], n[2]))
+    # One random slip per (channel, original onset).
+    onset_shift: Dict[Tuple[int, int], int] = {}
+    shifted: List[Tuple[int, int, int, int, int]] = []
+    for start, end, pitch, vel, ch in notes:
+        key_onset = (ch, start)
+        if key_onset not in onset_shift:
+            onset_shift[key_onset] = int(round(rng.triangular(-max_offset, max_offset, 0)))
+        slip = onset_shift[key_onset]
+        dur = max(1, end - start)
+        new_start = max(0, start + slip)
+        new_end = new_start + dur
+        shifted.append((new_start, new_end, pitch, vel, ch))
+
+    other_events = [
+        (abs_time, msg)
+        for abs_time, msg in abs_events
+        if msg.type not in ("note_on", "note_off")
+    ]
+    rebuilt: List[Tuple[int, Message]] = list(other_events)
+    for start, end, pitch, vel, ch in shifted:
+        rebuilt.append((start, Message("note_on", channel=ch, note=pitch, velocity=vel, time=0)))
+        rebuilt.append((end, Message("note_off", channel=ch, note=pitch, velocity=0, time=0)))
+    rebuilt.sort(key=lambda item: (item[0], 0 if item[1].type == "note_off" else 1, id(item[1])))
+
+    new_track = MidiTrack()
+    prev = 0
+    for abs_time, msg in rebuilt:
+        delta = max(0, int(abs_time) - prev)
+        prev = int(abs_time)
+        new_track.append(msg.copy(time=delta))
+    return new_track
+
+
+# Spacing between notes in a rolled chord, as a fraction of a quarter note.
+ROLL_CHORD_DIVISORS = {
+    "sixtyfourth": 16,       # fairly quick roll
+    "thirtysecond": 8,       # default — classic piano roll feel
+    "sixteenth": 4,          # slower / more dramatic
+}
+
+
+def roll_chords_track(
+    track: MidiTrack,
+    ticks_per_beat: int,
+    spacing: str = "thirtysecond",
+    direction: str = "up",
+    min_notes: int = 2,
+    chaos: float = 0.55,
+    probability: float = 0.55,
+    seed: int = 1,
+) -> MidiTrack:
+    """Spread simultaneous chord attacks into a roll that finishes on the beat.
+
+    The last note of the roll keeps the original onset (the target beat). Earlier
+    notes start sooner so the roll anticipates that beat. Note-offs stay put, so
+    early notes ring through the arrival. Drum channel 10 is skipped.
+
+    ``probability`` scales overall how often rolls happen (0–1). Larger stacks
+    get a higher dice chance than dyads. ``chaos`` varies roll speed and adds
+    tiny per-note timing wobble.
+    """
+    key = (spacing or "thirtysecond").strip().lower()
+    if key not in ROLL_CHORD_DIVISORS:
+        raise ValueError(f"Invalid roll spacing: {spacing}. Use: {list(ROLL_CHORD_DIVISORS)}")
+    base_step = max(1, int(ticks_per_beat) // ROLL_CHORD_DIVISORS[key])
+    go_up = (direction or "up").strip().lower() != "down"
+    rng = random.Random(seed)
+    strength = max(0.0, min(1.5, float(chaos)))
+    base_chance = max(0.0, min(1.0, float(probability)))
+
+    def _chance_for_size(n_notes: int) -> float:
+        # Small harmonies rarely roll; big ones usually do.
+        if n_notes <= 1:
+            return 0.0
+        if n_notes == 2:
+            weight = 0.4
+        elif n_notes == 3:
+            weight = 0.75
+        elif n_notes == 4:
+            weight = 1.1
+        else:
+            weight = min(1.7, 1.25 + 0.1 * (n_notes - 5))
+        return max(0.0, min(0.98, base_chance * weight))
+
+    abs_events: List[Tuple[int, Message]] = []
+    t = 0
+    for msg in track:
+        t += msg.time
+        abs_events.append((t, msg))
+
+    pending: Dict[Tuple[int, int], List[Tuple[int, int]]] = {}
+    notes: List[Tuple[int, int, int, int, int]] = []  # start, end, pitch, vel, ch
+    for abs_time, msg in abs_events:
+        if msg.type == "note_on" and msg.velocity > 0:
+            ch = int(getattr(msg, "channel", 0))
+            pending.setdefault((ch, msg.note), []).append((abs_time, int(msg.velocity)))
+        elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
+            ch = int(getattr(msg, "channel", 0))
+            stack = pending.get((ch, msg.note))
+            if stack:
+                start, vel = stack.pop(0)
+                notes.append((start, abs_time, int(msg.note), vel, ch))
+
+    if not notes:
+        return track
+
+    # Group by (channel, onset). Skip drums / singles.
+    groups: Dict[Tuple[int, int], List[Tuple[int, int, int, int, int]]] = {}
+    for note in notes:
+        start, _end, _pitch, _vel, ch = note
+        if ch == 9:
+            continue
+        groups.setdefault((ch, start), []).append(note)
+
+    rolled: List[Tuple[int, int, int, int, int]] = []
+    rolled_keys = set()
+    candidates = 0
+    rolled_count = 0
+    skipped = 0
+    for (ch, onset), group in groups.items():
+        if len(group) < min_notes:
+            continue
+        candidates += 1
+        n = len(group)
+        chord_chance = _chance_for_size(n)
+        # Dice roll: dyads often stay solid; big stacks usually roll.
+        if rng.random() > chord_chance:
+            skipped += 1
+            continue
+
+        ordered = sorted(group, key=lambda n: n[2], reverse=not go_up)
+        # Per-chord speed: chaos stretches/squashes the gap between notes.
+        speed_mul = 1.0
+        if strength > 0:
+            # ~0.7x–1.4x around the chosen spacing; more chaos → wider range.
+            lo = max(0.55, 1.0 - 0.45 * strength)
+            hi = 1.0 + 0.55 * strength
+            speed_mul = rng.triangular(lo, hi, 1.0)
+        step = max(1, int(round(base_step * speed_mul)))
+        needed = (n - 1) * step
+        use_step = step
+        # Prefer anticipating the beat (last note on the original onset).
+        # Shrink the step if runway is short; only fall forward when onset is 0.
+        if onset >= needed:
+            anticipate = True
+        elif onset > 0 and n > 1:
+            use_step = max(1, onset // (n - 1))
+            anticipate = True
+        else:
+            anticipate = False
+        for i, (start, end, pitch, vel, channel) in enumerate(ordered):
+            jitter = 0
+            if strength > 0 and n > 1:
+                # Last note stays closer to the beat; earlier notes wobble more.
+                slots_before_end = n - 1 - i if anticipate else i
+                wobble = use_step * (0.15 + 0.35 * strength) * (0.35 + 0.65 * (slots_before_end / max(1, n - 1)))
+                jitter = int(round(rng.triangular(-wobble, wobble, 0)))
+            if anticipate:
+                # Last note lands on the beat; earlier notes lead into it.
+                slots_before_end = n - 1 - i
+                new_start = max(0, onset - slots_before_end * use_step + jitter)
+                if i == n - 1:
+                    new_start = onset  # keep the target beat honest
+            else:
+                # Forward roll: first note on the beat, the rest trail after.
+                new_start = max(0, onset + i * use_step + jitter)
+                if i == 0:
+                    new_start = onset
+            # Keep the original release so early notes ring into / through the beat.
+            new_end = max(new_start + 1, end)
+            rolled.append((new_start, new_end, pitch, vel, channel))
+            rolled_keys.add((channel, start, pitch, end))
+        rolled_count += 1
+
+    if not rolled:
+        print(
+            f"[roll] No chords rolled "
+            f"(candidates={candidates}, base={base_chance:.2f}, chaos={strength:.2f}; "
+            f"size-weighted dice)."
+        )
+        return track
+
+    kept = [
+        note for note in notes
+        if (note[4], note[0], note[2], note[1]) not in rolled_keys
+    ]
+    shifted = kept + rolled
+
+    other_events = [
+        (abs_time, msg)
+        for abs_time, msg in abs_events
+        if msg.type not in ("note_on", "note_off")
+    ]
+    rebuilt: List[Tuple[int, Message]] = list(other_events)
+    for start, end, pitch, vel, ch in shifted:
+        rebuilt.append((start, Message("note_on", channel=ch, note=pitch, velocity=vel, time=0)))
+        rebuilt.append((end, Message("note_off", channel=ch, note=pitch, velocity=0, time=0)))
+    rebuilt.sort(key=lambda item: (item[0], 0 if item[1].type == "note_off" else 1, id(item[1])))
+
+    new_track = MidiTrack()
+    prev = 0
+    for abs_time, msg in rebuilt:
+        delta = max(0, int(abs_time) - prev)
+        prev = int(abs_time)
+        new_track.append(msg.copy(time=delta))
+    print(
+        f"[roll] Rolled {rolled_count}/{candidates} chord(s) "
+        f"(skipped {skipped}; base {base_chance:.2f} size-weighted, chaos {strength:.2f}, "
+        f"{key} spacing, {'low→high' if go_up else 'high→low'})."
+    )
     return new_track
 
 
@@ -408,6 +1070,7 @@ def compute_basic_guitar_string(midi_pitch: int) -> int:
 def add_auto_number_annotations(
     track: MidiTrack,
     mode: str = "string",
+    fingering_octave_lower: bool = False,
 ) -> MidiTrack:
     """
     Insert MetaMessage text events alongside note_on messages to represent guitar string or finger numbers.
@@ -420,11 +1083,12 @@ def add_auto_number_annotations(
 
     for msg in track:
         if msg.type == "note_on" and msg.velocity > 0:
+            pitch = msg.note - 12 if fingering_octave_lower else msg.note
             annotation_text: Optional[str] = None
             if mode == "string":
-                annotation_text = str(compute_basic_guitar_string(msg.note))
+                annotation_text = str(compute_basic_guitar_string(pitch))
             elif mode == "finger":
-                result = compute_guitar_string_and_finger(msg.note)
+                result = compute_guitar_string_and_finger(pitch)
                 if result is not None:
                     _, finger = result
                     annotation_text = str(finger)
@@ -451,8 +1115,19 @@ def manipulate_midi(
     auto_number: bool = False,
     auto_number_mode: str = "string",
     rubato_four_bar: bool = False,
-    rubato_slow_bpm_delta: float = 3.0,
-    rubato_reference_bpm: float = 120.0,
+    rubato_slow_bpm_delta: float = 8.0,
+    rubato_reference_bpm: Optional[float] = None,
+    humanize_cc: bool = False,
+    humanize_cc_number: Optional[int] = None,
+    humanize_cc_numbers: Optional[List[int]] = None,
+    humanize_timing: bool = False,
+    humanize_timing_amount: str = "tighter",
+    humanize_timing_chaos: float = 0.4,
+    roll_chords: bool = False,
+    roll_chords_spacing: str = "thirtysecond",
+    roll_chords_direction: str = "up",
+    roll_chords_chaos: float = 0.55,
+    roll_chords_probability: float = 0.55,
 ) -> None:
     """
     General MIDI manipulation function that can apply multiple operations:
@@ -462,7 +1137,11 @@ def manipulate_midi(
     - Remove redundant pitch classes (same note name in different octaves in chords)
     - Quantize note timing
     - Add guitar string/fingering annotations as MetaMessage text events
-    - Optional --rubato-four-bar: repeating 4-bar mild stretch (bars 1 & 4 slower)
+    - Optional --rubato-four-bar: bars 1 and 4 of each group get a slower set_tempo
+    - Optional --humanize-cc: modulation and expression ebb and flow around the middle
+    - Optional --humanize-cc-number: the same wave on one or more controllers (repeatable)
+    - Optional --humanize-timing: subtle BPM-lane wobble via set_tempo events
+    - Optional --roll-chords: spread chord attacks so the roll ends on the beat
 
     quantize: 'whole', 'half', 'quarter', 'eighth', 'sixteenth', 'thirtysecond'
               or None to skip quantization
@@ -503,6 +1182,16 @@ def manipulate_midi(
         quantize_ticks = quantize_map[quantize.lower()]
         track = quantize_track(track, mid.ticks_per_beat, quantize_ticks)
 
+    if roll_chords:
+        track = roll_chords_track(
+            track,
+            mid.ticks_per_beat,
+            spacing=roll_chords_spacing,
+            direction=roll_chords_direction,
+            chaos=roll_chords_chaos,
+            probability=roll_chords_probability,
+        )
+
     if auto_number:
         track = add_auto_number_annotations(track, mode=auto_number_mode)
 
@@ -517,6 +1206,27 @@ def manipulate_midi(
     # Save result
     new_mid = MidiFile(ticks_per_beat=mid.ticks_per_beat)
     new_mid.tracks.append(track)
+    if humanize_timing:
+        # BPM-lane humanize (notes stay on the grid; DAWs remember set_tempo).
+        humanize_tempo_midi(
+            new_mid,
+            amount=humanize_timing_amount,
+            chaos=humanize_timing_chaos,
+        )
+    chosen_cc = []
+    if humanize_cc:
+        chosen_cc.extend([CC_EXPRESSION, CC_MODULATION])
+    extras: List[int] = list(humanize_cc_numbers or [])
+    if humanize_cc_number is not None:
+        extras.append(humanize_cc_number)
+    for n in extras:
+        if n is None:
+            continue
+        n = int(n)
+        if 0 <= n <= 127 and n not in chosen_cc:
+            chosen_cc.append(n)
+    if chosen_cc:
+        humanize_performance_cc(new_mid, controls=chosen_cc)
     new_mid.save(output_path)
 
 
@@ -640,27 +1350,104 @@ Examples:
         "--rubato-four-bar",
         action="store_true",
         help=(
-            "Risky / optional: humanize timing with a repeating 4-bar rubato (bar 1 & 4 slower, "
-            "bars 2–3 nominal; pattern repeats 5–8, 9–12, …). Strength is set in BPM via "
-            "--rubato-slow-bpm-delta / --rubato-reference-bpm (tick stretch, not score symbols)."
+            "Write a tempo map: bars 1 and 4 of each group are slower, bars 2 and 3 stay "
+            "at the song tempo. The change is real set_tempo events, so the BPM lane moves."
         ),
     )
     parser.add_argument(
         "--rubato-slow-bpm-delta",
         type=float,
-        default=3.0,
+        default=8.0,
         help=(
-            "With --rubato-four-bar: slow bars feel ~this many BPM under --rubato-reference-bpm "
-            "(default 3). Smaller = subtler."
+            "With --rubato-four-bar: slow bars are this many BPM under the song tempo "
+            "(default 8, so 100 BPM becomes 92 on bars 1 and 4)."
         ),
     )
     parser.add_argument(
         "--rubato-reference-bpm",
         type=float,
-        default=120.0,
+        default=None,
         help=(
-            "With --rubato-four-bar: nominal BPM for the math only (default 120). "
-            "Match your piece’s approximate tempo so --rubato-slow-bpm-delta reads like real BPM."
+            "With --rubato-four-bar: nominal BPM. Leave this off to use the tempo already "
+            "in the file (a 100 BPM song stays centered on 100)."
+        ),
+    )
+    parser.add_argument(
+        "--humanize-cc",
+        action="store_true",
+        help=(
+            "Rewrite modulation (CC 1) and expression (CC 11) as a 4-bar wave around "
+            "64, with a small random multiplier. Volume and note velocity stay as they are."
+        ),
+    )
+    parser.add_argument(
+        "--humanize-cc-number",
+        type=int,
+        action="append",
+        default=None,
+        metavar="N",
+        help=(
+            "Also run that 4-bar wave on this controller number (0–127). "
+            "Repeat the flag to humanize several at once, e.g. "
+            "--humanize-cc-number 1 --humanize-cc-number 7 --humanize-cc-number 22."
+        ),
+    )
+    parser.add_argument(
+        "--humanize-timing",
+        action="store_true",
+        help=(
+            "Write a subtle wandering BPM lane with real set_tempo events. "
+            "Notes stay on the grid; playback speed breathes."
+        ),
+    )
+    parser.add_argument(
+        "--humanize-timing-amount",
+        type=str,
+        choices=list(HUMANIZE_TEMPO_BPM.keys()),
+        default="tighter",
+        help="How far the BPM may wander: tighter, hundredtwentyeighth, sixtyfourth, thirtysecond.",
+    )
+    parser.add_argument(
+        "--humanize-timing-chaos",
+        type=float,
+        default=0.55,
+        help="How hard to use the BPM swing (0 = off, 1 = full, default 0.55).",
+    )
+    parser.add_argument(
+        "--roll-chords",
+        action="store_true",
+        help=(
+            "Spread simultaneous chord notes into a roll that finishes on the beat "
+            "(earlier notes start sooner and ring through)."
+        ),
+    )
+    parser.add_argument(
+        "--roll-chords-spacing",
+        type=str,
+        choices=list(ROLL_CHORD_DIVISORS.keys()),
+        default="thirtysecond",
+        help="Gap between rolled notes: sixtyfourth, thirtysecond (default), sixteenth.",
+    )
+    parser.add_argument(
+        "--roll-chords-direction",
+        type=str,
+        choices=["up", "down"],
+        default="up",
+        help="Roll direction: up = low→high (default), down = high→low.",
+    )
+    parser.add_argument(
+        "--roll-chords-chaos",
+        type=float,
+        default=0.55,
+        help="Vary roll speed and per-note timing (0–1.5, default 0.55).",
+    )
+    parser.add_argument(
+        "--roll-chords-probability",
+        type=float,
+        default=0.55,
+        help=(
+            "Base chance scale for rolling (0–1, default 0.55). "
+            "Larger chords are more likely; dyads are less likely."
         ),
     )
     args = parser.parse_args()
@@ -682,6 +1469,16 @@ Examples:
         rubato_four_bar=args.rubato_four_bar,
         rubato_slow_bpm_delta=args.rubato_slow_bpm_delta,
         rubato_reference_bpm=args.rubato_reference_bpm,
+        humanize_cc=args.humanize_cc,
+        humanize_cc_numbers=args.humanize_cc_number,
+        humanize_timing=args.humanize_timing,
+        humanize_timing_amount=args.humanize_timing_amount,
+        humanize_timing_chaos=args.humanize_timing_chaos,
+        roll_chords=args.roll_chords,
+        roll_chords_spacing=args.roll_chords_spacing,
+        roll_chords_direction=args.roll_chords_direction,
+        roll_chords_chaos=args.roll_chords_chaos,
+        roll_chords_probability=args.roll_chords_probability,
     )
     
     print(f"[+] Processed MIDI saved to: {output_path}")

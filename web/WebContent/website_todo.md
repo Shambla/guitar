@@ -2,13 +2,14 @@
 
 1. Watch 3 YouTube videos all the way through, get a free PDF.
 
-## MIDI Manipulator live on the site — ask brother (2026-11-29)
-**TODO:** Get help from brother (pro programmer) to put the MIDI / MusicXML Manipulator **live** on the public site, not only the downloadable Client zip / LAN Flask on the laptop.
+## NoteSmith live on the site — ask brother (2026-11-29; rebranded 2026-12-18)
+**TODO:** Get help from brother (pro programmer) to put **NoteSmith** (formerly XML MIDI Manipulator) **live** on the public site, not only the downloadable Client zip / LAN Flask on the laptop.
 
-- Site is **static S3 + CloudFront**; the manipulator is a **Flask + music21 (+ ffmpeg for short video)** app. Those do not run inside S3 — need a real backend or a tunnel to a always-on host.
+- Site is **static S3 + CloudFront**; NoteSmith is a **Flask + music21 (+ ffmpeg for short video)** app. Those do not run inside S3 — need a real backend or a tunnel to a always-on host.
 - Friend originally set up AWS; ownership / how the account, bucket, and CloudFront distribution are wired is unclear — walk through with brother (and friend if needed) before changing infra.
 - Options to discuss: Cloudflare Tunnel / small VPS / container on the same AWS account; keep Client zip as offline fallback; optional simple auth so random uploads cannot burn CPU.
 - LAN reference today: `creator-tools/midi_manipulator_lan_server.py` (local Wi‑Fi); do not treat that as production.
+- Public download (2026-12-18): `creator-tools/NoteSmith.zip` — current NoteSmith UI + engines. Homepage / creator-downloads / signals now say NoteSmith.
 
 ## Domain / site URL — maybe rename (open question)
 **TODO (decide later, no rush):** Revisit whether the public URL should stay a personal name (`brianstreckfus.com`) or become a product/brand domain.

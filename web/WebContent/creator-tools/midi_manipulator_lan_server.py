@@ -4,19 +4,11 @@ Private LAN page for the MIDI / MusicXML manipulators.
 
 Does not edit the manipulator scripts. It loads them and calls their functions.
 
-MIDI files use the newest script:
-  /Volumes/DAW/Desktop_Music_2026-12-09/MIDI_manipulator_MASTER.py
-  (April 2026 — includes 4-bar rubato. MASTER3 is an older shorter copy.)
-  (Moved from Desktop/Music 2026-12-09 — keep DAW mounted.)
+Defaults load sibling files in this repo:
+  MIDI_manipulator_MASTER.py
+  MIDI_manipulator_XML_MASTER3_lan.py
 
-MusicXML uses the LAN-only copy (not the desktop client package):
-  /Volumes/DAW/Desktop_Music_2026-12-09/MIDI_manipulator_XML_MASTER3_lan.py
-  ← this is what http://127.0.0.1:5012 actually runs.
-Client package (port 5013) is a separate copy under MIDI_Manipulator_Client/.
-Desktop script, unchanged by the fretboard workaround:
-  /Volumes/DAW/Desktop_Music_2026-12-09/MIDI_manipulator_XML_MASTER3.py
-Backup from before that workaround:
-  /Volumes/DAW/Desktop_Music_2026-12-09/MIDI_manipulator_XML_MASTER3_v3_backup.py
+Override with MIDI_MANIPULATOR_PATH / MIDI_XML_MANIPULATOR_PATH if needed.
 
 Why the first LAN test sounded sparse: MASTER3.manipulate_midi() saves only
 track 0. On a multi-track .mid that drops the other staves, so you hear a few
@@ -24,8 +16,7 @@ notes with long gaps. This server applies the same operations to every track
 unless you check Merge.
 
 Run:
-  /Users/olivia2/Desktop/venv/bin/python \\
-    /Users/olivia2/Documents/GitHub/guitar/web/WebContent/creator-tools/midi_manipulator_lan_server.py
+  python midi_manipulator_lan_server.py
 
 Open http://127.0.0.1:5012 or http://<this-laptop-LAN-IP>:5012
 Port 5012. Same Wi-Fi only. Not public.
@@ -50,18 +41,20 @@ from datetime import datetime
 
 from flask import Flask, request, send_file
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
 MIDI_PATH = os.environ.get(
     "MIDI_MANIPULATOR_PATH",
-    "/Volumes/DAW/Desktop_Music_2026-12-09/MIDI_manipulator_MASTER.py",
+    os.path.join(_HERE, "MIDI_manipulator_MASTER.py"),
 )
 XML_PATH = os.environ.get(
     "MIDI_XML_MANIPULATOR_PATH",
-    "/Volumes/DAW/Desktop_Music_2026-12-09/MIDI_manipulator_XML_MASTER3_lan.py",
+    os.path.join(_HERE, "MIDI_manipulator_XML_MASTER3_lan.py"),
 )
 HOST = os.environ.get("MIDI_LAN_HOST", "0.0.0.0")
 PORT = int(os.environ.get("MIDI_LAN_PORT", "5012"))
-_HERE = os.path.dirname(os.path.abspath(__file__))
 BG_PATH = os.path.join(_HERE, "midi_manipulator_bg.jpg")
+IMG_DIR = os.path.join(_HERE, "img")
+BRAND_BANNER = os.path.join(IMG_DIR, "notesmith-banner.jpg")
 SAMPLES_DIR = os.path.join(_HERE, "samples")
 SAMPLE_FILES = {
     "Chopin_Nocturne_B49_Csharp_minor.mid": "audio/midi",
@@ -103,15 +96,18 @@ PAGE = """<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MIDI Manipulator (LAN)</title>
+  <title>NoteSmith — Turn Any Sheet Music into a Guitar Score</title>
   <style>
     html { min-height: 100%; }
     body {
-      font-family: Georgia, serif;
+      font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
       color: #f2f2f2;
       margin: 0;
       min-height: 100vh;
       background: #120c09;
+      font-size: 17px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
     }
     body::before {
       content: "";
@@ -133,6 +129,124 @@ PAGE = """<!DOCTYPE html>
       align-items: start;
     }
     .page-intro { grid-column: 1 / -1; }
+    .brand-banner-wrap {
+      position: relative;
+      margin: 0 0 0.35rem;
+      /* Long graduated side fade → fully transparent at the extremes (no hard box) */
+      -webkit-mask-image:
+        linear-gradient(
+          to right,
+          transparent 0%,
+          rgba(0, 0, 0, 0.06) 6%,
+          rgba(0, 0, 0, 0.18) 12%,
+          rgba(0, 0, 0, 0.38) 18%,
+          rgba(0, 0, 0, 0.62) 24%,
+          rgba(0, 0, 0, 0.85) 30%,
+          #000 36%,
+          #000 64%,
+          rgba(0, 0, 0, 0.85) 70%,
+          rgba(0, 0, 0, 0.62) 76%,
+          rgba(0, 0, 0, 0.38) 82%,
+          rgba(0, 0, 0, 0.18) 88%,
+          rgba(0, 0, 0, 0.06) 94%,
+          transparent 100%
+        ),
+        linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgba(0, 0, 0, 0.25) 6%,
+          rgba(0, 0, 0, 0.7) 14%,
+          #000 22%,
+          #000 78%,
+          rgba(0, 0, 0, 0.65) 88%,
+          rgba(0, 0, 0, 0.2) 95%,
+          transparent 100%
+        );
+      mask-image:
+        linear-gradient(
+          to right,
+          transparent 0%,
+          rgba(0, 0, 0, 0.06) 6%,
+          rgba(0, 0, 0, 0.18) 12%,
+          rgba(0, 0, 0, 0.38) 18%,
+          rgba(0, 0, 0, 0.62) 24%,
+          rgba(0, 0, 0, 0.85) 30%,
+          #000 36%,
+          #000 64%,
+          rgba(0, 0, 0, 0.85) 70%,
+          rgba(0, 0, 0, 0.62) 76%,
+          rgba(0, 0, 0, 0.38) 82%,
+          rgba(0, 0, 0, 0.18) 88%,
+          rgba(0, 0, 0, 0.06) 94%,
+          transparent 100%
+        ),
+        linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgba(0, 0, 0, 0.25) 6%,
+          rgba(0, 0, 0, 0.7) 14%,
+          #000 22%,
+          #000 78%,
+          rgba(0, 0, 0, 0.65) 88%,
+          rgba(0, 0, 0, 0.2) 95%,
+          transparent 100%
+        );
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+    }
+    .brand-banner {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      /* Second, even softer horizontal dissolve on the image itself */
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(0, 0, 0, 0.12) 10%,
+        rgba(0, 0, 0, 0.4) 20%,
+        rgba(0, 0, 0, 0.75) 28%,
+        #000 38%,
+        #000 62%,
+        rgba(0, 0, 0, 0.75) 72%,
+        rgba(0, 0, 0, 0.4) 80%,
+        rgba(0, 0, 0, 0.12) 90%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(0, 0, 0, 0.12) 10%,
+        rgba(0, 0, 0, 0.4) 20%,
+        rgba(0, 0, 0, 0.75) 28%,
+        #000 38%,
+        #000 62%,
+        rgba(0, 0, 0, 0.75) 72%,
+        rgba(0, 0, 0, 0.4) 80%,
+        rgba(0, 0, 0, 0.12) 90%,
+        transparent 100%
+      );
+    }
+    .brand-tagline {
+      /* Banner art already carries the wordmark + tagline */
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .brand-desc { margin-top: 0.35rem; }
     #process-form { grid-column: 1; min-width: 0; }
     .process-rail {
       grid-column: 2;
@@ -162,9 +276,23 @@ PAGE = """<!DOCTYPE html>
     }
     form.short-form { grid-column: 1 / -1; }
     h1 { font-size: 1.6rem; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65); }
-    p.note { color: #c8c8c8; }
-    label { display: block; margin: 0.7rem 0; }
-    .sub { margin-left: 1.5rem; }
+    p.note { color: #c8c8c8; font-size: 0.95rem; }
+    label { display: block; margin: 0.55rem 0; font-size: 1.08rem; font-weight: 550; letter-spacing: 0.01em; }
+    label.sub, .sub { margin-left: 1.5rem; font-size: 1rem; font-weight: 500; }
+    #process-form label { cursor: pointer; }
+    #process-form input[type="checkbox"] {
+      width: 1.15rem;
+      height: 1.15rem;
+      vertical-align: -0.15rem;
+      accent-color: #5fbf88;
+    }
+    #process-form select,
+    #process-form input[type="text"],
+    #process-form input[type="number"] {
+      font-size: 1.02rem;
+      padding: 0.4rem 0.5rem;
+      border-radius: 8px;
+    }
     .cc-list-wrap { margin: 0.35rem 0 0.6rem 1.5rem; }
     .cc-row {
       display: flex;
@@ -190,7 +318,7 @@ PAGE = """<!DOCTYPE html>
     }
     button.cc-add { background: #3a5f7a; }
     button.cc-remove { background: #5a3a3a; }
-    fieldset { border: 1px solid #555; margin: 1rem 0; padding: 0.6rem 1rem 1rem; }
+    fieldset { border: 1px solid #555; margin: 0.7rem 0; padding: 0.6rem 1rem 1rem; }
     button {
       background: #2f6f4e;
       color: white;
@@ -236,26 +364,215 @@ PAGE = """<!DOCTYPE html>
     .emo.rose { background: rgba(232, 160, 191, 0.32); }
     .emo.green { background: rgba(126, 196, 122, 0.28); }
     fieldset.sec {
-      border-radius: 12px;
-      background: rgba(14, 11, 9, 0.78);
-      backdrop-filter: blur(3px);
-      padding: 0.4rem 1rem 0.8rem;
+      border-radius: 14px;
+      background: rgba(14, 11, 9, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 0.35rem 1rem 0.85rem;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     fieldset.sec legend {
-      padding: 0 0.4rem;
-      font-size: 1.08rem;
-      background: rgba(14, 11, 9, 0.88);
+      padding: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      background: transparent;
       border-radius: 8px;
+      width: calc(100% - 0.5rem);
+      max-width: 100%;
+    }
+    .panel-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      width: 100%;
+      margin: 0;
+      padding: 0.45rem 0.55rem;
+      border: 0;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      color: inherit;
+      font: inherit;
+      font-size: 1.18rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: none;
+    }
+    .panel-toggle:hover { background: rgba(255, 255, 255, 0.08); filter: none; }
+    .panel-chevron {
+      display: inline-block;
+      width: 1rem;
+      flex: 0 0 auto;
+      transition: transform 0.18s ease;
+      opacity: 0.85;
+    }
+    fieldset.sec:not(.is-open) .panel-chevron { transform: rotate(-90deg); }
+    .panel-count {
+      margin-left: auto;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #9ec9b8;
+      background: rgba(126, 196, 122, 0.18);
+      border: 1px solid rgba(126, 196, 122, 0.35);
+      border-radius: 999px;
+      padding: 0.15rem 0.55rem;
+    }
+    .panel-count[hidden] { display: none !important; }
+    fieldset.sec:not(.is-open) {
+      padding-bottom: 0.45rem;
+    }
+    fieldset.sec:not(.is-open) > :not(legend) {
+      display: none !important;
     }
     fieldset.clean { border-color: #666; }
     fieldset.guitar { border-color: rgba(126, 196, 122, 0.7); }
     fieldset.midi { border-color: rgba(231, 195, 106, 0.85); background: rgba(26, 20, 12, 0.8); }
     fieldset.rhythm { border-color: rgba(255, 143, 122, 0.75); }
+    fieldset.beat { border-color: rgba(255, 120, 90, 0.8); }
+    fieldset.manipulate { border-color: rgba(168, 150, 255, 0.75); }
     fieldset.ensemble { border-color: rgba(232, 160, 191, 0.7); }
     fieldset.score { border-color: rgba(142, 197, 255, 0.65); }
     fieldset.short { border-color: rgba(240, 163, 94, 0.8); }
     .group-title { margin: 0.9rem 0 0.15rem; font-size: 0.98rem; }
     .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 1rem; align-items: start; }
+    .tip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.05rem;
+      height: 1.05rem;
+      margin-left: 0.35rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #d7ecff;
+      background: rgba(142, 197, 255, 0.22);
+      border: 1px solid rgba(142, 197, 255, 0.45);
+      cursor: help;
+      vertical-align: 0.05rem;
+    }
+    .tip-bubble {
+      display: none;
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 0.45rem);
+      transform: translateX(-50%);
+      z-index: 50;
+      width: min(19rem, 72vw);
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      background: #1a2430;
+      border: 1px solid rgba(142, 197, 255, 0.45);
+      color: #e8f2ff;
+      font-size: 0.82rem;
+      font-weight: 400;
+      line-height: 1.4;
+      text-align: left;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      white-space: normal;
+      pointer-events: none;
+    }
+    .tip:hover .tip-bubble,
+    .tip:focus .tip-bubble,
+    .tip:focus-within .tip-bubble { display: block; }
+    .opt-block {
+      margin: 0.55rem 0 0.35rem;
+      padding: 0.55rem 0.7rem 0.45rem;
+      border-radius: 10px;
+      border: 1px solid rgba(142, 197, 255, 0.18);
+      background: rgba(20, 28, 40, 0.45);
+    }
+    .opt-block.guitar-merge { border-color: rgba(126, 196, 122, 0.35); background: rgba(18, 32, 22, 0.45); }
+    .opt-block.condense { border-color: rgba(142, 197, 255, 0.35); }
+    .opt-block label.main-opt { margin-top: 0; }
+    .opt-block .voice-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 0.7rem;
+      margin: 0.45rem 0 0.15rem 1.55rem;
+    }
+    .opt-block .voice-row select { width: auto; min-width: 4.5rem; }
+    .opt-block .voice-row.is-disabled { opacity: 0.45; }
+    .opt-block .voice-row.is-disabled select { pointer-events: none; }
+    .rest-sym {
+      display: inline-block;
+      margin: 0 0.2rem 0 0.05rem;
+      padding: 0 0.12rem;
+      font-family: "Apple Symbols", "Segoe UI Symbol", "Noto Music", "Bravura Text", "FreeSerif", serif;
+      font-size: 1.2em;
+      line-height: 1;
+      vertical-align: -0.05em;
+      color: #b8d4f0;
+    }
+    .rest-sym::after {
+      /* If the music glyph is missing, readers still see the word from aria / nearby text. */
+      content: none;
+    }
+    .preset-save-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      margin: 0.65rem 0 0.25rem;
+    }
+    .preset-save-row input[type="text"] {
+      flex: 1 1 10rem;
+      min-width: 8rem;
+      background: #111;
+      color: #fff;
+      border: 1px solid #666;
+      padding: 0.4rem 0.55rem;
+      border-radius: 8px;
+    }
+    .preset-save-row button[type="button"] {
+      width: auto;
+      margin: 0;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.92rem;
+    }
+    .preset-custom-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 0.35rem 0 0.15rem;
+      min-height: 0.25rem;
+    }
+    .preset-custom-row:empty { display: none; }
+    .preset-custom-row .custom-preset {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: rgba(142, 197, 255, 0.14);
+      border: 1px solid rgba(142, 197, 255, 0.4);
+      border-radius: 10px;
+      padding: 0.15rem 0.25rem 0.15rem 0.55rem;
+    }
+    .preset-custom-row .custom-preset button.apply {
+      width: auto;
+      margin: 0;
+      padding: 0.4rem 0.55rem;
+      background: transparent;
+      color: #d7ecff;
+      font-size: 0.92rem;
+      box-shadow: none;
+    }
+    .preset-custom-row .custom-preset button.apply.active {
+      color: #fff;
+      text-decoration: underline;
+    }
+    .preset-custom-row .custom-preset button.del {
+      width: auto;
+      margin: 0;
+      padding: 0.25rem 0.45rem;
+      background: #5a3a3a;
+      font-size: 0.8rem;
+    }
     .pair label { margin: 0.35rem 0; }
     .arrow { margin: 0 0.2rem; color: #e7c36a; }
     button { width: 100%; border-radius: 10px; margin-top: 0.4rem; }
@@ -304,8 +621,14 @@ PAGE = """<!DOCTYPE html>
 <body>
 <main>
   <div class="page-intro">
-    <h1>MIDI Manipulator</h1>
-    <p class="note">Private test on this laptop. Same Wi-Fi only. A .mid file keeps every track unless you check Merge. A .musicxml / .xml / .mxl file uses the MusicXML script. The gold box is only for .mid files.</p>
+    <div class="brand-banner-wrap">
+      <img class="brand-banner" src="/img/notesmith-banner.jpg" width="1024" height="576" alt="NoteSmith — Turn Any Sheet Music into a Guitar Score">
+    </div>
+    <h1 class="brand-tagline">NoteSmith: Turn Any Sheet Music into a Guitar Score</h1>
+    <p class="note brand-desc">Works with piano, SATB, chord charts, MIDI and MusicXML — any music in, guitar score out.</p>
+    <!-- Dev note (hidden from end users): Private LAN test / Same Wi-Fi only.
+         .mid keeps every track unless Merge is checked; .musicxml/.xml/.mxl use the MusicXML script;
+         the gold MIDI Humanize box is .mid only. File + Merge tooltips cover the useful bits. -->
     <p class="note">XML and MIDI files can be found at <a class="ext" href="https://musescore.com" target="_blank" rel="noopener noreferrer">musescore.com</a> and <a class="ext" href="https://imslp.org" target="_blank" rel="noopener noreferrer">imslp.org</a>.</p>
     <div class="samples">
       <p class="note">New here? Try this free Chopin sample (CC0):</p>
@@ -315,44 +638,103 @@ PAGE = """<!DOCTYPE html>
   </div>
   <form action="/process" method="post" enctype="multipart/form-data" id="process-form">
     <label>File (.mid, .musicxml, .xml, .mxl)
+      <span class="tip" tabindex="0">?<span class="tip-bubble">Upload a MIDI (.mid) or MusicXML (.musicxml / .xml / .mxl). A .mid keeps every track unless you check <em>Merge All Tracks for Guitar</em>. MusicXML scores use the full notation cleanup path. The gold <em>MIDI Humanize</em> section applies to .mid only.</span></span>
       <input type="file" name="midi" accept=".mid,.midi,.xml,.musicxml,.mxl" required>
     </label>
-    <fieldset class="sec presets">
-      <legend><span class="emo green">🎸</span> Presets</legend>
+    <fieldset class="sec presets is-open" data-panel>
+      <legend><button type="button" class="panel-toggle" aria-expanded="true"><span class="panel-chevron" aria-hidden="true">▾</span><span class="emo green">🎸</span> Presets <span class="tip" title="One click turns a useful group of options on. You can still tweak boxes afterward.">?</span><span class="panel-count" hidden></span></button></legend>
       <p class="note">One click sets a group of options. You can still change individual boxes after.</p>
       <div class="preset-row">
-        <button type="button" data-preset="piano_to_guitar">Piano → Guitar</button>
-        <button type="button" data-preset="madrigal_to_guitar">5 voice madrigal into guitar</button>
-        <button type="button" data-preset="humanize_hard">Humanize hard</button>
-        <button type="button" class="muted" data-preset="clear">Clear options</button>
+        <button type="button" data-preset="piano_to_guitar" title="Grand-staff piano into one guitar staff: Merge All Tracks for Guitar + cleaning + tab + finger numbers.">Piano → Guitar</button>
+        <button type="button" data-preset="piano_to_band" title="Piano reduction → Singer (melody), Guitar (chord shapes), Bass (lowest bass), Drums (beat for the meter). Also analyzes and writes chord names.">Piano → Band</button>
+        <button type="button" data-preset="madrigal_to_guitar" title="Niche but handy: 5-voice madrigal / multi-stave vocal score → one guitar staff via Condense (keeps pitch), then guitar cleanup. Change Source voices if your score is not 5.">5 Voice Madrigal for Guitar</button>
+        <button type="button" data-preset="humanize_hard" title="MIDI-only feel: BPM breath, rubato, and CC waves. Notes stay on the grid.">Humanize Hard</button>
+        <button type="button" class="muted" data-preset="clear" title="Turn process options off (keeps short-video defaults).">Clear Options</button>
       </div>
-      <p class="note sub" id="preset-blurb">Piano → Guitar turns on merge, unison / pitch-class cleaning, guitar range, remove redundant rests (+ voices 2–4), tab, auto-number, Sibelius fingering, 4 measures / system, 5 systems / page, and strips phrase + pedal markings.</p>
+      <div class="preset-custom-row" id="custom-preset-row" aria-label="Your saved presets"></div>
+      <div class="preset-save-row">
+        <input type="text" id="custom-preset-name" maxlength="48" placeholder="Name for your preset" title="Save whatever boxes you have checked right now. Stored in this browser only.">
+        <button type="button" id="custom-preset-save" title="Save the current Cleaning / Guitar / MIDI / Rhythm / Score options as a reusable preset on this device.">Save Current as Preset</button>
+      </div>
+      <p class="note sub">Built-in presets above. Your own presets stay in this browser (localStorage) — handy for repeat jobs.</p>
+      <p class="note sub" id="preset-blurb">Piano → Guitar turns on Merge All Tracks for Guitar, <strong>unison only</strong> / pitch-class cleaning, guitar range, remove redundant <span class="rest-sym" aria-label="rest">𝄽</span> rests (+ voices 2–4), tab, auto-number, 4 measures / system, 5 systems / page, and strips phrase + pedal markings.</p>
     </fieldset>
-    <fieldset class="sec clean">
-      <legend>Cleaning</legend>
-      <label><input type="checkbox" name="merge_tracks"> <span class="emo sky">🔗</span> Merge all tracks / parts into one (guitar-style, octave rewrite)</label>
-      <label><input type="checkbox" name="condense_staves"> <span class="emo sky">📚</span> Condense all staves into one staff (madrigal / choir — keeps pitch)</label>
-      <label><input type="checkbox" name="highest_voice_one"> <span class="emo violet">↕️</span> Highest note = voice 1 (stem up); other notes = voice 2 (stem down)</label>
-      <label><input type="checkbox" name="collapse_voices_to_two"> <span class="emo violet">2️⃣</span> Collapse to 2 voices (4→1 up, 3→2 down)</label>
-      <p class="note sub">After a piano merge Sibelius often shows voices 1–4. This remaps <strong>voice 4 → 1</strong> (stem up) and <strong>voice 3 → 2</strong> (stem down) so stems and clutter match a guitar staff.</p>
-      <label><input type="checkbox" name="remove_lyrics" checked> <span class="emo coral">📝</span> Remove lyrics (all verses / syllable lines)</label>
-      <label><input type="checkbox" name="remove_redundant_rests" checked> <span class="emo sky">🧹</span> Remove redundant rests (rest sitting on top of a note)</label>
-      <p class="note sub">Best after Condense. Drops a half rest that shares time with a half note from another voice; keeps rests only in true silence.</p>
-      <p class="note" style="margin: 0.85rem 0 0.35rem;">Also <em>remove</em> rests in voice(s) — deletes them from the MusicXML (Sibelius often ignores <code>print-object="no"</code>). Unlabeled rests count as voice 1.</p>
+    <fieldset class="sec clean is-open" data-panel>
+      <legend><button type="button" class="panel-toggle" aria-expanded="true"><span class="panel-chevron" aria-hidden="true">▾</span> Cleaning <span class="tip" title="Most of these shine on MusicXML. Merge also works on MIDI tracks. Prefer either Merge or Condense — not both.">?</span><span class="panel-count" hidden></span></button></legend>
+
+      <div class="opt-block guitar-merge">
+        <label class="main-opt">
+          <input type="checkbox" name="merge_tracks" id="merge_tracks">
+          <span class="emo green">🔗</span> Merge All Tracks for Guitar
+          <span class="tip" tabindex="0">?<span class="tip-bubble">Best for piano → guitar. A .mid keeps every track unless this is checked (then tracks merge into one). MusicXML: one guitar treble staff + octave rewrite. Prefer Merge <em>or</em> Condense — not both (Condense wins if both are on).</span></span>
+        </label>
+      </div>
+
+      <div class="opt-block condense">
+        <label class="main-opt">
+          <input type="checkbox" name="condense_staves" id="condense_staves">
+          <span class="emo sky">📚</span> Condense onto one staff
+          <span class="tip" tabindex="0">?<span class="tip-bubble">Stacks every staff onto one without changing written pitch (no guitar octave rewrite). MusicXML only. Ideal for choir, madrigal, or multi-voice scores.</span></span>
+        </label>
+        <div class="voice-row is-disabled" id="condense-voice-row">
+          <label class="sub" for="condense_source_voices">
+            Source voices
+            <span class="tip" tabindex="0">?<span class="tip-bubble">How many voices/staves are in the uploaded file? Labels the job only — Condense still collapses everything to one staff. Trio = 3, SATB = 4, typical madrigal = 5.</span></span>
+          </label>
+          <select name="condense_source_voices" id="condense_source_voices">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4" selected>4 (e.g. SATB)</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+          </select>
+          <span class="note sub" id="condense-voice-blurb">from a 4-voice score (e.g. SATB) · pitch stays put</span>
+        </div>
+      </div>
+
+      <label>
+        <input type="checkbox" name="highest_voice_one"> <span class="emo violet">↕️</span> Highest note = voice 1
+        <span class="tip" tabindex="0">?<span class="tip-bubble">At each attack, the highest pitch becomes voice 1 (stem up); lower notes become voice 2 (stem down). Run after Merge or Condense. MusicXML.</span></span>
+      </label>
+      <label>
+        <input type="checkbox" name="collapse_voices_to_two"> <span class="emo violet">2️⃣</span> Collapse to 2 voices
+        <span class="tip" tabindex="0">?<span class="tip-bubble">After a piano merge Sibelius often shows voices 1–4. Remaps voice 4→1 (stem up) and voice 3→2 (stem down) for a cleaner guitar staff.</span></span>
+      </label>
+      <label>
+        <input type="checkbox" name="remove_lyrics" checked> <span class="emo coral">📝</span> Remove lyrics
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Deletes all lyric syllables and verse lines from the MusicXML. Useful for madrigals and vocal scores you want as instrumental guitar charts.</span></span>
+      </label>
+      <label>
+        <input type="checkbox" name="remove_redundant_rests" checked> <span class="rest-sym" aria-hidden="true">𝄽</span> Remove redundant rests
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Often a conversion will have rests on unused voices. This option helps declutter <em>usually</em> unwanted rests. If you want to make counterpoint voices obvious, you may want to leave this option off.</span></span>
+      </label>
+      <p class="note" style="margin: 0.85rem 0 0.35rem;">Remove rests by voice
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Deletes rests tagged for that voice from the MusicXML (Sibelius often ignores <code>print-object=&quot;no&quot;</code>). Unlabeled rests count as voice 1. After Piano → Guitar, LH rests are often still voice 1 — try Remove redundant rests first.</span></span>
+      </p>
       <div class="pair">
-        <label><input type="checkbox" name="remove_rests_v1"> <span class="emo sky">⏸</span> Remove voice 1 rests</label>
-        <label><input type="checkbox" name="remove_rests_v2"> <span class="emo sky">⏸</span> Remove voice 2 rests</label>
+        <label><input type="checkbox" name="remove_rests_v1"> <span class="rest-sym" aria-hidden="true">𝄽</span> Voice 1 rests</label>
+        <label><input type="checkbox" name="remove_rests_v2"> <span class="rest-sym" aria-hidden="true">𝄽</span> Voice 2 rests</label>
       </div>
       <div class="pair">
-        <label><input type="checkbox" name="remove_rests_v3"> <span class="emo sky">⏸</span> Remove voice 3 rests</label>
-        <label><input type="checkbox" name="remove_rests_v4"> <span class="emo sky">⏸</span> Remove voice 4 rests</label>
+        <label><input type="checkbox" name="remove_rests_v3"> <span class="rest-sym" aria-hidden="true">𝄽</span> Voice 3 rests</label>
+        <label><input type="checkbox" name="remove_rests_v4"> <span class="rest-sym" aria-hidden="true">𝄽</span> Voice 4 rests</label>
       </div>
-      <p class="note sub">Use Condense for 4–5+ stave madrigals. After Piano → Guitar merge, LH rests are usually still voice 1 — check <strong>Remove redundant rests</strong> for rests sitting on notes; voice 2–4 alone often matches nothing. MusicXML only. Do not check both Merge and Condense — Condense wins if both are on.</p>
-      <label><input type="checkbox" name="remove_unisons"> <span class="emo amber">🟰</span> Remove unison duplicates</label>
-      <label><input type="checkbox" name="remove_redundant_pitch_classes"> <span class="emo amber">🎼</span> Remove redundant pitch classes</label>
-      <label><input type="checkbox" name="manual_time_signature"> <span class="emo sky">⏱️</span> Set manual time signature</label>
+      <label>
+        <input type="checkbox" name="remove_unisons"> <span class="emo amber">🟰</span> Remove <strong>unison only</strong>
+        <span class="tip" tabindex="0">?<span class="tip-bubble">When two notes share the exact same pitch and time, keep one. Common after stacking staves. Does not remove octave doubles — that is pitch-class cleaning.</span></span>
+      </label>
+      <label>
+        <input type="checkbox" name="remove_redundant_pitch_classes"> <span class="emo amber">🎼</span> Remove redundant pitch classes
+        <span class="tip" tabindex="0">?<span class="tip-bubble">When the same pitch class appears in different octaves at once, keep a cleaner subset so a guitar texture is playable.</span></span>
+      </label>
+      <label>
+        <input type="checkbox" name="manual_time_signature"> <span class="emo sky">⏱️</span> Set manual time signature
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Use when the score has no written meter (looks like 12/8 but MusicXML has no time signature), or to override after merge. MusicXML writes a real time signature; MIDI gets a matching meta event.</span></span>
+      </label>
       <label class="sub">Time signature
-        <input type="text" name="manual_time_signature_value" value="4/4" placeholder="12/8" style="width:5.5rem" list="common-time-signatures">
+        <input type="text" name="manual_time_signature_value" value="4/4" placeholder="12/8" style="width:5.5rem" list="common-time-signatures" title="Examples: 4/4, 3/4, 6/8, 12/8, 5/4, 7/8. Use when the score has no written meter, or to override after merge. MusicXML writes a real time signature; MIDI gets a matching meta event.">
         <datalist id="common-time-signatures">
           <option value="4/4"></option>
           <option value="3/4"></option>
@@ -363,12 +745,13 @@ PAGE = """<!DOCTYPE html>
           <option value="7/8"></option>
         </datalist>
       </label>
-      <p class="note sub">Not in any preset. Use when the score has no written meter (looks like 12/8 but MusicXML has no <code>&lt;time&gt;</code>), or to override after merge. MusicXML writes a real time signature; MIDI gets a matching meta event.</p>
     </fieldset>
-    <fieldset class="sec guitar">
-      <legend><span class="emo green">🎸</span> Guitar</legend>
-      <label><span class="emo green">↕️</span> Transpose (half steps)
-        <select name="transpose_semitones">
+    <fieldset class="sec guitar is-open" data-panel>
+      <legend><button type="button" class="panel-toggle" aria-expanded="true"><span class="panel-chevron" aria-hidden="true">▾</span><span class="emo green">🎸</span> Guitar <span class="tip" title="Range, tab, and finger/string numbers for playable guitar MusicXML.">?</span><span class="panel-count" hidden></span></button></legend>
+      <label title="Moves every pitch by N half steps. MusicXML: notes and the opening key signature (and later key changes) move together. MIDI: note pitches and key_signature meta events both update. Example: G minor → E minor is −3.">
+        <span class="emo green">↕️</span> Transpose (half steps)
+        <span class="tip" title="Moves every pitch by N half steps. MusicXML: notes and the opening key signature (and later key changes) move together via music21. MIDI: note pitches and key_signature meta events both update. Example: G minor → E minor is −3.">?</span>
+        <select name="transpose_semitones" title="Chromatic transpose. Key signature at the start of the score moves with the notes (MusicXML and MIDI).">
           <option value="0" selected>0 (off)</option>
           <option value="-12">−12</option>
           <option value="-11">−11</option>
@@ -396,52 +779,50 @@ PAGE = """<!DOCTYPE html>
           <option value="12">+12</option>
         </select>
       </label>
-      <p class="note sub">Moves the whole score chromatically. Key signatures move with it. Not in presets — pick per file (your G minor → E minor case is −3).</p>
-      <label><input type="checkbox" name="guitar_range"> <span class="emo green">🎹</span><span class="arrow">→</span><span class="emo green">🎸</span> Force into Guitar Range</label>
-      <label><input type="checkbox" name="add_guitar_tab"> <span class="emo green">🎸</span> Add GTR TAB</label>
+      <label title="Raise notes that sit below low E / typical guitar floor into playable range.">
+        <input type="checkbox" name="guitar_range"> <span class="emo green">🎹</span><span class="arrow">→</span><span class="emo green">🎸</span> Force into Guitar Range
+        <span class="tip" title="Octave-lifts pitches that are too low for standard guitar writing.">?</span>
+      </label>
+      <label title="Add a linked guitar tablature staff under the notation.">
+        <input type="checkbox" name="add_guitar_tab"> <span class="emo green">🎸</span> Add GTR TAB
+        <span class="tip" title="MusicXML guitar tab staff paired with the notation.">?</span>
+      </label>
       <div class="pair">
-        <label><input type="checkbox" name="tab_octave_lower"> <span class="emo green">⏬</span> Envision the tabs an octave lower.</label>
-        <label><input type="checkbox" name="fingering_octave_lower"> <span class="emo violet">⏬</span> Envision the fingering being an octave lower.</label>
+        <label>
+          <input type="checkbox" name="tab_octave_lower"> <span class="emo green">⏬</span> Tabs an octave lower
+          <span class="tip" tabindex="0">?<span class="tip-bubble">For vocal scores written an octave high without an octave-transposing clef. Interpret tab pitches an octave lower. Use with Add GTR TAB.</span></span>
+        </label>
+        <label>
+          <input type="checkbox" name="fingering_octave_lower"> <span class="emo violet">⏬</span> Fingering an octave lower
+          <span class="tip" tabindex="0">?<span class="tip-bubble">For vocal scores written an octave high without an octave-transposing clef. Interpret auto-number fingerings an octave lower. Use with Auto-number.</span></span>
+        </label>
       </div>
-      <p class="note">For vocal scores written an octave high without an octave-transposing clef. Tabs go with Add GTR TAB. Fingering goes with Auto-number.</p>
-      <label><input type="checkbox" name="auto_number"> <span class="emo violet">🔢</span> Auto-number</label>
-      <label>Auto-number mode
+      <label title="Write left-hand finger numbers or string numbers on notes.">
+        <input type="checkbox" name="auto_number"> <span class="emo violet">🔢</span> Auto-number
+        <span class="tip" title="Choose finger vs string mode in the dropdown below.">?</span>
+      </label>
+      <label title="finger = left-hand fingers 1–4; string = string numbers.">Auto-number mode
         <select name="auto_number_mode">
           <option value="finger">finger</option>
           <option value="string">string</option>
         </select>
       </label>
+      <!-- 2026-12-14: Sibelius fingering text off — kept causing clutter / wrong technique text.
       <label><input type="checkbox" name="sibelius_fingering"> <span class="emo violet">✋</span> Try to use fingerings as Sibelius's fingering text</label>
+      -->
     </fieldset>
-    <fieldset class="sec midi">
-      <legend><span class="emo gold">🎵</span> MIDI</legend>
-      <p class="note">Tempo and controllers. These change a .mid file. A MusicXML file skips this box.</p>
-      <label><input type="checkbox" name="rubato_four_bar"> <span class="emo gold">🎵</span><span class="ico gold" title="Tempo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 14h6M8 14V3M8 3l4 9"/></svg></span> 4-bar rubato. Bars 1 and 4 drop 8 BPM on the tempo lane; bars 2 and 3 stay at the song tempo.</label>
-      <label><input type="checkbox" name="humanize_cc"> <span class="emo teal">〰️</span><span class="ico teal" title="Modulation and expression"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8c1.6-3.2 2.6-3.2 4.2 0s2.6 3.2 4.2 0 2.6-3.2 4.2 0"/></svg></span> Humanize modulation and expression. A 4-bar ebb and flow around the middle of the range, with a little chaos. Volume and velocity stay as they are.</label>
-      <label><input type="checkbox" name="humanize_cc_custom" id="humanize_cc_custom"> <span class="emo amber">🎛️</span><span class="ico amber" title="Chosen controllers"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="M8 8l3-2"/></svg></span> Humanize more controllers with that same 4-bar wave.</label>
-      <div class="cc-list-wrap" id="cc-list-wrap">
-        <p class="note">Keep adding rows — for example CC 1, then 7, then 22. Hover the hint for the usual meaning.</p>
-        <p class="note"><strong>Disclaimer:</strong> Labels are common GM / DAW conventions. Your digital instrument may map these differently — check its manual.</p>
-        <div id="cc-list"></div>
-        <button type="button" class="cc-add" id="cc-add-btn">+ Add another CC</button>
-      </div>
-    </fieldset>
-    <fieldset class="sec rhythm">
-      <legend><span class="emo coral">🥁</span> Rhythm</legend>
-      <p class="note">How the notes sit in time. Leave Quantize on Off unless you want them snapped to a grid.</p>
-      <label><span class="emo sky">📏</span> Quantize
-        <select name="quantize">
-          <option value="">Off</option>
-          <option>whole</option>
-          <option>half</option>
-          <option>quarter</option>
-          <option>eighth</option>
-          <option>sixteenth</option>
-          <option>thirtysecond</option>
-        </select>
+    <fieldset class="sec midi" data-panel>
+      <legend><button type="button" class="panel-toggle" aria-expanded="false"><span class="panel-chevron" aria-hidden="true">▾</span><span class="emo gold">🎵</span> MIDI Humanize
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Does your MIDI track sound too robotically perfect and soulless? Add some chaos-factor mathematics to your score to see if imperfection actually makes your music sound better. More ideal for music production than sheet-music arranging, since it may clutter a score with many nuances. Changes a .mid file; MusicXML skips this box.</span></span>
+        <span class="panel-count" hidden></span></button></legend>
+      <label>
+        <input type="checkbox" name="rubato_four_bar"> <span class="emo gold">🎵</span><span class="ico gold" title="Tempo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 14h6M8 14V3M8 3l4 9"/></svg></span> Humanize 4-bar rubato
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Bars 1 and 4 drop 8 BPM on the tempo lane; bars 2 and 3 stay at the song tempo. .mid only.</span></span>
       </label>
-      <label><input type="checkbox" name="humanize_timing"> <span class="emo amber">🫨</span><span class="ico amber" title="BPM humanize"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8c1.2-2 2.2-2 3.4 0s2.2 2 3.4 0 2.2-2 3.4 0"/><path d="M1 12h14"/></svg></span> Humanize tempo (BPM lane breathes)</label>
-      <p class="note sub">Writes real MIDI <em>set_tempo</em> events. Notes stay on the grid; playback speed wanders a little. DAWs remember the BPM changes over time. .mid only.</p>
+      <label>
+        <input type="checkbox" name="humanize_timing"> <span class="emo amber">🫨</span><span class="ico amber" title="BPM humanize"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8c1.2-2 2.2-2 3.4 0s2.2 2 3.4 0 2.2-2 3.4 0"/><path d="M1 12h14"/></svg></span> Humanize tempo
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Writes real MIDI set_tempo events. Notes stay on the grid; playback speed wanders a little. Works on top of 4-bar rubato if that is also on. .mid only.</span></span>
+      </label>
       <label class="sub">How far the BPM may wander?
         <select name="humanize_timing_amount">
           <option value="tighter" selected>Gentle (~±1 BPM)</option>
@@ -453,9 +834,23 @@ PAGE = """<!DOCTYPE html>
       <label class="sub">Chaos (0–1.5)
         <input type="number" name="humanize_timing_chaos" min="0" max="1.5" step="0.05" value="0.55">
       </label>
-      <p class="note sub">Mostly a slow breath plus a little random wobble. Works on top of 4-bar rubato if that is also on.</p>
-      <label><input type="checkbox" name="roll_chords"> <span class="emo violet">🎹</span><span class="ico violet" title="Rolled chords"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12V7M7 12V5M11 12V3M14 12V6"/></svg></span> Roll chords (separate test)</label>
-      <p class="note sub">Simultaneous notes fan into a roll. The last note lands on the original beat; earlier notes start sooner and ring through. Bigger stacks are more likely to roll than dyads. .mid only for now.</p>
+      <label>
+        <input type="checkbox" name="humanize_cc"> <span class="emo teal">〰️</span><span class="ico teal" title="Modulation and expression"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8c1.6-3.2 2.6-3.2 4.2 0s2.6 3.2 4.2 0 2.6-3.2 4.2 0"/></svg></span> Humanize mod &amp; expression
+        <span class="tip" tabindex="0">?<span class="tip-bubble">A 4-bar ebb and flow around the middle of the range, with a little chaos. Volume and velocity stay as they are. .mid only.</span></span>
+      </label>
+      <label>
+        <input type="checkbox" name="humanize_cc_custom" id="humanize_cc_custom"> <span class="emo amber">🎛️</span><span class="ico amber" title="Chosen controllers"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="M8 8l3-2"/></svg></span> Humanize more controllers
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Same 4-bar wave on the CC numbers you list below. Labels are common GM / DAW conventions — your instrument may map them differently.</span></span>
+      </label>
+      <div class="cc-list-wrap" id="cc-list-wrap">
+        <p class="note sub">Add CC rows (e.g. 1, 7, 22). Hover the hint for the usual meaning.</p>
+        <div id="cc-list"></div>
+        <button type="button" class="cc-add" id="cc-add-btn">+ Add another CC</button>
+      </div>
+      <label>
+        <input type="checkbox" name="roll_chords"> <span class="emo violet">🎹</span><span class="ico violet" title="Rolled chords"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12V7M7 12V5M11 12V3M14 12V6"/></svg></span> Roll chords
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Simultaneous notes fan into a roll. The last note lands on the original beat; earlier notes start sooner and ring through. Bigger stacks are more likely to roll than dyads. .mid only.</span></span>
+      </label>
       <label class="sub">Roll speed
         <select name="roll_chords_spacing">
           <option value="sixtyfourth">Fast (64th)</option>
@@ -475,34 +870,120 @@ PAGE = """<!DOCTYPE html>
       <label class="sub">Chaos (speed + timing wobble)
         <input type="number" name="roll_chords_chaos" min="0" max="1.5" step="0.05" value="0.55">
       </label>
-      <label><input type="checkbox" name="simple_beat"> <span class="emo coral">🥁</span><span class="ico coral dots" title="Beat"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="11" r="1.5"/><circle cx="7" cy="6" r="1.5"/><circle cx="11" cy="11" r="1.5"/><circle cx="14" cy="6" r="1.3"/></svg></span> Add a simple 4/4 beat?</label>
-      <p class="note">Kick on 1 and 3, snare on 2 and 4, eighth-note hi-hats. Only runs in 4/4. Written as F4, B4, and F5, so the notes can be dragged onto a drum sound.</p>
+    </fieldset>
+    <fieldset class="sec rhythm" data-panel>
+      <legend><button type="button" class="panel-toggle" aria-expanded="false"><span class="panel-chevron" aria-hidden="true">▾</span><span class="emo coral">🤖</span> MIDI Quantize Rhythm
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Is your MIDI not matching to a beat well? Here you can try snapping it to a steady grid.</span></span>
+        <span class="panel-count" hidden></span></button></legend>
+      <label><span class="emo coral">🤖</span> Quantize
+        <select name="quantize">
+          <option value="">Off</option>
+          <option>whole</option>
+          <option>half</option>
+          <option>quarter</option>
+          <option>eighth</option>
+          <option>sixteenth</option>
+          <option>thirtysecond</option>
+        </select>
+      </label>
+      <label>
+        <input type="checkbox" name="set_bpm" id="set_bpm"> <span class="emo gold">⏱️</span> Set BPM
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Optional. Replaces the MIDI tempo lane with one flat BPM for the whole file. Turn this on before rubato / humanize tempo if you want those to breathe around a new speed. .mid only.</span></span>
+      </label>
+      <label class="sub" for="set_bpm_value">BPM
+        <input type="number" name="set_bpm_value" id="set_bpm_value" min="20" max="400" step="0.1" value="120" title="Target tempo in beats per minute">
+      </label>
+    </fieldset>
+    <fieldset class="sec beat" data-panel>
+      <legend><button type="button" class="panel-toggle" aria-expanded="false"><span class="panel-chevron" aria-hidden="true">▾</span><span class="emo coral">🥁</span> Simple Beat
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Adds a stereotypical drum part for the score’s meter (4/4, 3/4, 2/4, 6/8, 12/8, and a simple fallback). Kick F4, snare B4, hats F5 — drag onto a drum sound. MusicXML or MIDI.</span></span>
+        <span class="panel-count" hidden></span></button></legend>
+      <label>
+        <input type="checkbox" name="simple_beat"> <span class="emo coral">🥁</span><span class="ico coral dots" title="Beat"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="11" r="1.5"/><circle cx="7" cy="6" r="1.5"/><circle cx="11" cy="11" r="1.5"/><circle cx="14" cy="6" r="1.3"/></svg></span> Add a simple beat
+      </label>
+    </fieldset>
+    <fieldset class="sec manipulate" data-panel>
+      <legend><button type="button" class="panel-toggle" aria-expanded="false"><span class="panel-chevron" aria-hidden="true">▾</span><span class="emo violet">🔀</span> Manipulation
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Creative transforms: play pitches and/or rhythms backward, or randomize note lengths. Placeholder name until a better one sticks.</span></span>
+        <span class="panel-count" hidden></span></button></legend>
       <label><input type="checkbox" name="retrograde_pitches"> <span class="emo sky">🔄</span><span class="ico sky" title="Pitches backward"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 5H4M7 2L4 5l3 3M4 11h8"/></svg></span> Retrograde pitches</label>
       <label><input type="checkbox" name="retrograde_rhythms"> <span class="emo sky">🔁</span><span class="ico sky" title="Rhythm backward"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M6 5L3 8l3 3"/></svg></span> Retrograde rhythms</label>
       <label><input type="checkbox" name="retrograde_both"> <span class="emo sky">↩️</span><span class="ico sky" title="Both backward"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 4H4M6 2L4 4l2 2M13 12H4M6 10l-2 2 2 2"/></svg></span> Retrograde both</label>
-      <label><input type="checkbox" name="randomize_rhythms"> <span class="emo violet">🎲</span><span class="ico violet" title="Rhythm lengths"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M7 13V4M11 13V9M14 13V6"/></svg></span> Randomize rhythm lengths (16th note through 4 beats, one tie, one dot)</label>
+      <label>
+        <input type="checkbox" name="randomize_rhythms"> <span class="emo violet">🎲</span><span class="ico violet" title="Rhythm lengths"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M7 13V4M11 13V9M14 13V6"/></svg></span> Randomize rhythm lengths
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Picks lengths from a 16th note through 4 beats, with occasional ties and dots.</span></span>
+      </label>
     </fieldset>
-    <fieldset class="sec ensemble">
-      <legend>Ensembles</legend>
-      <p class="group-title"><span class="emo rose">🎻</span> String quartet</p>
-      <label><input type="checkbox" name="string_quartet"> <span class="emo rose">🎻</span> Turn piano into string quartet?</label>
-      <label class="sub"><input type="checkbox" name="string_quartet_rules"> <span class="emo rose">🎻</span> apply string quartet rules:</label>
-      <p class="note sub">Rule 1: Cello only gets two notes, from beat 1 and beat 3 (simplified cello).</p>
-      <p class="note sub">Rule 2: Violin II spells out the chord name with 8th-note arpeggios when the score has chord names.</p>
-      <p class="group-title"><span class="emo teal">🎷</span> Woodwind quartet</p>
-      <label><input type="checkbox" name="woodwind_quartet"> <span class="emo teal">🎷</span> Turn piano into woodwind quartet?</label>
-      <label class="sub"><input type="checkbox" name="woodwind_quartet_rules"> <span class="emo teal">🎷</span> apply woodwind quartet rules:</label>
-      <p class="note sub">Rule 1: Bassoon only gets two notes, from beat 1 and beat 3 (simplified bassoon).</p>
-      <p class="note sub">Rule 2: Oboe spells out the chord name with 8th-note arpeggios when the score has chord names.</p>
+    <fieldset class="sec ensemble" data-panel>
+      <legend><button type="button" class="panel-toggle" aria-expanded="false"><span class="panel-chevron" aria-hidden="true">▾</span><span class="emo amber">🎹</span> Ensemble Conversion from piano reduction <span class="panel-count" hidden></span></button></legend>
+      <p class="group-title"><span class="emo amber">🎹</span><span class="arrow">→</span><span class="emo amber">🎸</span> Band</p>
+      <label>
+        <input type="checkbox" name="piano_to_band"> <span class="emo amber">🎹</span><span class="arrow">→</span><span class="emo amber">🎸</span> Turn piano into a band
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Singer gets the main melody, Bass gets the lowest bass-clef notes, Guitar gets chord shapes from analyzed names (or inner voices), Drums get a stereotypical beat for the score’s meter. MusicXML.</span></span>
+      </label>
+      <label>
+        <input type="checkbox" name="add_chord_names"> <span class="emo amber">🔠</span> Add chord names to score
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Analyzes harmony (music21 chordify) and writes chord symbols onto the score. Works alone or with Band / Guitar from chords.</span></span>
+      </label>
+      <label>
+        <input type="checkbox" name="guitar_from_chords"> <span class="emo green">🎸</span> Guitar from chord shapes
+        <span class="tip" tabindex="0">?<span class="tip-bubble">When Band is on, builds the Guitar part from open-position / common shapes matched to chord names. Expand the shape library anytime. Falls back to inner piano voices if analysis finds nothing.</span></span>
+      </label>
+      <p class="group-title"><span class="emo rose">🎹</span><span class="arrow">→</span><span class="emo rose">🎻</span> String quartet</p>
+      <label>
+        <input type="checkbox" name="string_quartet"> <span class="emo rose">🎹</span><span class="arrow">→</span><span class="emo rose">🎻</span> Turn piano into string quartet
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Violin I / Violin II / Viola / Cello from a piano reduction. Both violins get treble; viola + cello get bass (viola written up an octave). MusicXML.</span></span>
+      </label>
+      <label class="sub">
+        <input type="checkbox" name="string_quartet_rules"> <span class="emo rose">🎻</span> Apply string quartet rules
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Rule 1: Cello only gets two notes, from beat 1 and beat 3 (simplified cello). Rule 2: Violin II spells out the chord name with 8th-note arpeggios when the score has chord names.</span></span>
+      </label>
+      <p class="group-title"><span class="emo teal">🎹</span><span class="arrow">→</span><span class="emo teal">🎷</span> Woodwind quartet</p>
+      <label>
+        <input type="checkbox" name="woodwind_quartet"> <span class="emo teal">🎹</span><span class="arrow">→</span><span class="emo teal">🎷</span> Turn piano into woodwind quartet
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Flute / Oboe / Clarinet / Bassoon from a piano reduction (concert pitch). Flute + oboe get treble; clarinet + bassoon get bass (clarinet written up an octave). MusicXML.</span></span>
+      </label>
+      <label class="sub">
+        <input type="checkbox" name="woodwind_quartet_rules"> <span class="emo teal">🎷</span> Apply woodwind quartet rules
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Rule 1: Bassoon only gets two notes, from beat 1 and beat 3 (simplified bassoon). Rule 2: Oboe spells out the chord name with 8th-note arpeggios when the score has chord names.</span></span>
+      </label>
+      <p class="group-title"><span class="emo gold">🎹</span><span class="arrow">→</span><span class="emo gold">🎺</span> Brass quartet</p>
+      <label>
+        <input type="checkbox" name="brass_quartet"> <span class="emo gold">🎹</span><span class="arrow">→</span><span class="emo gold">🎺</span> Turn piano into brass quartet
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Trumpet I, Trumpet II, Horn, Trombone (concert pitch). Same piano-hand split as the other quartets.</span></span>
+      </label>
+      <label class="sub">
+        <input type="checkbox" name="brass_quartet_rules"> <span class="emo gold">🎺</span> Apply brass quartet rules
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Rule 1: Trombone simplified to beats 1 and 3. Rule 2: Trumpet II arpeggiates chord names when present.</span></span>
+      </label>
+      <p class="group-title"><span class="emo violet">🎹</span><span class="arrow">→</span><span class="emo violet">🎼</span> Orchestra</p>
+      <label>
+        <input type="checkbox" name="piano_to_orchestra"> <span class="emo violet">🎹</span><span class="arrow">→</span><span class="emo violet">🎼</span> Turn piano into orchestra
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Ambitious sketch: extracts SATB from the piano reduction and doubles those voices across a Czerny-inspired classical roster (strings, winds, horns, trumpet, trombone) — many staves. Concert pitch. Refine with deeper Czerny / orchestration research later.</span></span>
+      </label>
     </fieldset>
-    <fieldset class="sec score">
-      <legend><span class="emo sky">📄</span> Score</legend>
+    <fieldset class="sec score" data-panel>
+      <legend><button type="button" class="panel-toggle" aria-expanded="false"><span class="panel-chevron" aria-hidden="true">▾</span><span class="emo sky">📄</span> Score <span class="panel-count" hidden></span></button></legend>
+      <!--
+        TODO — Sibelius house styles:
+        Can Sibelius export/import House Style files (.lib / house style) so we could
+        upload fonts, text styles, and engraving defaults that MusicXML cannot carry?
+        Research: Sibelius → File → House Style → Export / Import House Style.
+        That would fill gaps we cannot fix from MusicXML alone (better fonts, staff
+        spacing, text styles, etc.). Keep this commented until we confirm the workflow
+        and whether a LAN upload of a house-style file is practical.
+      -->
       <p class="note">Layout and words. These apply to MusicXML. A .mid file ignores this box.</p>
-      <label><input type="checkbox" name="lan_four_measures_per_system"> <span class="emo sky">📄</span> Four measures per system</label>
-      <label><input type="checkbox" name="lan_five_systems_per_page"> <span class="emo sky">📚</span> Five systems per page</label>
-      <label><input type="checkbox" name="remove_long_phrase_slurs"> <span class="emo sky">〰️</span> Remove phrase markings (slurs longer than 4 notes)</label>
-      <label><input type="checkbox" name="remove_pedal"> <span class="emo sky">🎹</span> Remove pedal markings</label>
-      <p class="note">Hints for Sibelius. Best with both checked. Sibelius may still reflow on import.</p>
+      <label><input type="checkbox" name="lan_four_measures_per_system"> <span class="emo sky">🎼</span> Four measures per system</label>
+      <label><input type="checkbox" name="lan_five_systems_per_page"> <span class="emo sky">📄</span> Five systems per page</label>
+      <label>
+        <input type="checkbox" name="remove_long_phrase_slurs"> <span class="emo sky">〰️</span> Remove phrase markings
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Removes slurs longer than 4 notes. MusicXML layout cleanup.</span></span>
+      </label>
+      <label>
+        <input type="checkbox" name="remove_pedal"> <span class="emo sky">🎹</span> Remove pedal markings
+        <span class="tip" tabindex="0">?<span class="tip-bubble">Strips piano pedal marks from the MusicXML so a guitar score stays clean.</span></span>
+      </label>
       <label><span class="emo gold">✏️</span> Add text
         <input type="text" name="add_text" placeholder="optional">
       </label>
@@ -524,12 +1005,12 @@ PAGE = """<!DOCTYPE html>
   </form>
   <aside class="process-rail" aria-label="Process MIDI or MusicXML">
     <button type="submit" form="process-form" class="process-go">Process MIDI / XML</button>
-    <p class="hint">Always visible — scrolls with you on the right.</p>
+    <p class="hint">Stays on screen. Expand only the sections you need.</p>
   </aside>
   <form action="/short-video" method="post" enctype="multipart/form-data" class="short-form">
-    <fieldset class="sec short">
-      <legend><span class="emo amber">📱</span> Short video</legend>
-      <p class="note">Experimental. A wide video becomes a vertical 9:16 clip. Anything past 60 seconds is left off. The picture sweeps from left to right so the sides are not simply cut off.</p>
+    <fieldset class="sec short" data-panel>
+      <legend><button type="button" class="panel-toggle" aria-expanded="false"><span class="panel-chevron" aria-hidden="true">▾</span><span class="emo amber">📱</span> Long Form to Short Form Video Creator <span class="panel-count" hidden></span></button></legend>
+      <p class="note">Experimental. A wide video becomes a vertical 9:16 clip. Anything past 60 seconds is left off.</p>
       <label>Video (.mp4, .mov, .mkv, .webm)
         <input type="file" name="video" accept="video/*,.mp4,.mov,.m4v,.mkv,.webm" required>
       </label>
@@ -537,7 +1018,18 @@ PAGE = """<!DOCTYPE html>
         <input type="text" name="timestamps" placeholder="0:12-0:28, 1:05-1:20">
       </label>
       <p class="note sub">Optional. Watch the video first, then type the parts to keep. Leave this blank to start at the beginning. Skip silence is used only when this box is blank.</p>
-      <label><input type="checkbox" name="ken_burns" checked> <span class="emo amber">↔️</span> Sweep left to right</label>
+      <label title="How a 16:9 (or other) source fills the 9:16 Shorts frame.">
+        <span class="emo amber">📱</span> Fill 9:16 frame
+        <span class="tip" title="Crop/sweep keeps the video upright and pans across it. Rotate 90° / 270° turns the whole 16:9 picture on its side so it already matches 9:16 and can fill the screen — content looks sideways on purpose.">?</span>
+        <select name="short_fill_mode" id="short_fill_mode">
+          <option value="crop" selected>Crop upright (default)</option>
+          <option value="rotate_90">Rotate 90° clockwise (sideways, fill screen)</option>
+          <option value="rotate_270">Rotate 270° / 90° CCW (sideways, fill screen)</option>
+        </select>
+      </label>
+      <label id="ken-burns-label"><input type="checkbox" name="ken_burns" checked> <span class="emo amber">↔️</span> Sweep left to right
+        <span class="tip" title="Only used with Crop upright. Slowly pans the crop across a wide frame so the sides are not simply cut off.">?</span>
+      </label>
       <label><input type="checkbox" name="skip_silence" checked> <span class="emo sky">🔇</span> Skip silence</label>
       <label><input type="checkbox" name="speed_up"> <span class="emo coral">⏩</span> Speed up to fit under 60 seconds</label>
       <label><input type="checkbox" name="add_title"> <span class="emo gold">✏️</span> Add a title</label>
@@ -576,6 +1068,16 @@ PAGE = """<!DOCTYPE html>
 </main>
 <script>
 (function () {
+  var fill = document.getElementById("short_fill_mode");
+  var ken = document.getElementById("ken-burns-label");
+  if (!fill || !ken) return;
+  function syncShortFill() {
+    ken.style.display = fill.value === "crop" ? "" : "none";
+  }
+  fill.addEventListener("change", syncShortFill);
+  syncShortFill();
+})();
+(function () {
   const form = document.getElementById("process-form");
   if (!form) return;
 
@@ -595,13 +1097,13 @@ PAGE = """<!DOCTYPE html>
         "remove_rests_v4",
         "add_guitar_tab",
         "auto_number",
-        "sibelius_fingering",
         "lan_four_measures_per_system",
         "lan_five_systems_per_page",
         "remove_long_phrase_slurs",
         "remove_pedal",
       ],
       off: [
+        "sibelius_fingering",
         "tab_octave_lower",
         "fingering_octave_lower",
         "rubato_four_bar",
@@ -618,6 +1120,12 @@ PAGE = """<!DOCTYPE html>
         "string_quartet_rules",
         "woodwind_quartet",
         "woodwind_quartet_rules",
+        "brass_quartet",
+        "brass_quartet_rules",
+        "piano_to_orchestra",
+        "piano_to_band",
+        "add_chord_names",
+        "guitar_from_chords",
         "condense_staves",
         "remove_lyrics",
         "remove_rests_v1",
@@ -626,7 +1134,61 @@ PAGE = """<!DOCTYPE html>
       selects: { auto_number_mode: "finger", quantize: "", transpose_semitones: "0" },
       values: { manual_time_signature_value: "4/4" },
       blurb:
-        "Piano → Guitar: merge, highest→voice1, collapse voices 4→1 / 3→2, clean, guitar range, rest cleanup, tab, auto-number. Quantize stays Off. Transpose stays 0 — set −3 yourself for G minor → E minor.",
+        "Piano → Guitar: Merge All Tracks for Guitar, highest→voice1, collapse voices 4→1 / 3→2, clean, guitar range, rest cleanup, tab, auto-number. Quantize stays Off. Transpose stays 0 — set −3 yourself for G minor → E minor.",
+    },
+    piano_to_band: {
+      on: [
+        "piano_to_band",
+        "add_chord_names",
+        "guitar_from_chords",
+        "lan_four_measures_per_system",
+        "lan_five_systems_per_page",
+        "remove_long_phrase_slurs",
+        "remove_pedal",
+      ],
+      off: [
+        "merge_tracks",
+        "condense_staves",
+        "highest_voice_one",
+        "collapse_voices_to_two",
+        "remove_lyrics",
+        "remove_redundant_rests",
+        "remove_rests_v1",
+        "remove_rests_v2",
+        "remove_rests_v3",
+        "remove_rests_v4",
+        "remove_unisons",
+        "remove_redundant_pitch_classes",
+        "manual_time_signature",
+        "guitar_range",
+        "add_guitar_tab",
+        "tab_octave_lower",
+        "fingering_octave_lower",
+        "auto_number",
+        "sibelius_fingering",
+        "rubato_four_bar",
+        "humanize_cc",
+        "humanize_cc_custom",
+        "humanize_timing",
+        "roll_chords",
+        "simple_beat",
+        "set_bpm",
+        "retrograde_pitches",
+        "retrograde_rhythms",
+        "retrograde_both",
+        "randomize_rhythms",
+        "string_quartet",
+        "string_quartet_rules",
+        "woodwind_quartet",
+        "woodwind_quartet_rules",
+        "brass_quartet",
+        "brass_quartet_rules",
+        "piano_to_orchestra",
+      ],
+      selects: { auto_number_mode: "finger", quantize: "", transpose_semitones: "0" },
+      values: { manual_time_signature_value: "4/4" },
+      blurb:
+        "Piano → Band: Singer (melody), Guitar (chord shapes from analysis), Bass (lowest bass notes), Drums (beat for the meter). Writes chord names on the score. MusicXML.",
     },
     madrigal_to_guitar: {
       on: [
@@ -643,13 +1205,13 @@ PAGE = """<!DOCTYPE html>
         "remove_rests_v4",
         "add_guitar_tab",
         "auto_number",
-        "sibelius_fingering",
         "lan_four_measures_per_system",
         "lan_five_systems_per_page",
         "remove_long_phrase_slurs",
         "remove_pedal",
       ],
       off: [
+        "sibelius_fingering",
         "merge_tracks",
         "remove_rests_v1",
         "manual_time_signature",
@@ -669,11 +1231,22 @@ PAGE = """<!DOCTYPE html>
         "string_quartet_rules",
         "woodwind_quartet",
         "woodwind_quartet_rules",
+        "brass_quartet",
+        "brass_quartet_rules",
+        "piano_to_orchestra",
+        "piano_to_band",
+        "add_chord_names",
+        "guitar_from_chords",
       ],
-      selects: { auto_number_mode: "finger", quantize: "", transpose_semitones: "0" },
+      selects: {
+        auto_number_mode: "finger",
+        quantize: "",
+        transpose_semitones: "0",
+        condense_source_voices: "5",
+      },
       values: { manual_time_signature_value: "4/4" },
       blurb:
-        "5 voice madrigal into guitar: condense, highest→voice1, collapse 4→1 / 3→2, remove lyrics, clean, guitar range, rest cleanup, tab, finger numbers, layout cleanup.",
+        "5 Voice Madrigal for Guitar: Condense onto one staff (keeps pitch; source voices default to 5 — change if needed), highest→voice1, collapse 4→1 / 3→2, remove lyrics, clean, guitar range, rest cleanup, tab, finger numbers, layout cleanup.",
     },
     humanize_hard: {
       on: [
@@ -725,6 +1298,7 @@ PAGE = """<!DOCTYPE html>
         "fingering_octave_lower",
         "auto_number",
         "sibelius_fingering",
+        "set_bpm",
         "rubato_four_bar",
         "humanize_cc",
         "humanize_cc_custom",
@@ -739,6 +1313,12 @@ PAGE = """<!DOCTYPE html>
         "string_quartet_rules",
         "woodwind_quartet",
         "woodwind_quartet_rules",
+        "brass_quartet",
+        "brass_quartet_rules",
+        "piano_to_orchestra",
+        "piano_to_band",
+        "add_chord_names",
+        "guitar_from_chords",
         "lan_four_measures_per_system",
         "lan_five_systems_per_page",
         "remove_long_phrase_slurs",
@@ -782,8 +1362,46 @@ PAGE = """<!DOCTYPE html>
     if (el) el.value = value;
   }
 
-  function applyPreset(id) {
-    const preset = PRESETS[id];
+  const CUSTOM_KEY = "midi_manipulator_custom_presets_v1";
+
+  function loadCustomPresets() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveCustomPresets(list) {
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify(list.slice(0, 24)));
+  }
+
+  function snapshotForm() {
+    const on = [];
+    const off = [];
+    const selects = {};
+    const values = {};
+    form.querySelectorAll('input[type="checkbox"][name]').forEach((el) => {
+      if (el.checked) on.push(el.name);
+      else off.push(el.name);
+    });
+    form.querySelectorAll("select[name]").forEach((el) => {
+      selects[el.name] = el.value;
+    });
+    form.querySelectorAll('input[name]:not([type="checkbox"]):not([type="file"]):not([type="hidden"])').forEach((el) => {
+      values[el.name] = el.value;
+    });
+    let cc_numbers = [];
+    form.querySelectorAll('input[name="humanize_cc_numbers"]').forEach((el) => {
+      const n = parseInt(el.value, 10);
+      if (!isNaN(n)) cc_numbers.push(n);
+    });
+    return { on, off, selects, values, cc_numbers };
+  }
+
+  function applyPresetObject(preset, id, label) {
     if (!preset) return;
     (preset.off || []).forEach((name) => setCheckbox(name, false));
     (preset.on || []).forEach((name) => setCheckbox(name, true));
@@ -793,9 +1411,70 @@ PAGE = """<!DOCTYPE html>
       window.__midiSetHumanizeCcNumbers(preset.cc_numbers);
     }
     const blurb = document.getElementById("preset-blurb");
-    if (blurb && preset.blurb) blurb.textContent = preset.blurb;
+    if (blurb) {
+      if (preset.blurb) blurb.textContent = preset.blurb;
+      else if (label) blurb.textContent = "Custom preset: " + label + " — options restored from what you saved in this browser.";
+    }
     form.querySelectorAll(".preset-row button[data-preset]").forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-preset") === id && id !== "clear");
+    });
+    form.querySelectorAll(".preset-custom-row button.apply").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-custom-id") === id);
+    });
+    if (typeof window.__midiSyncCondenseUi === "function") window.__midiSyncCondenseUi();
+    document.querySelectorAll("fieldset.sec[data-panel]").forEach((panel) => {
+      const n = panel.querySelectorAll('input[type="checkbox"]:checked').length;
+      const countEl = panel.querySelector(".panel-count");
+      if (countEl) {
+        if (n > 0) {
+          countEl.hidden = false;
+          countEl.textContent = n + " on";
+          if (!panel.classList.contains("presets")) {
+            panel.classList.add("is-open");
+            const btn = panel.querySelector(".panel-toggle");
+            if (btn) btn.setAttribute("aria-expanded", "true");
+          }
+        } else {
+          countEl.hidden = true;
+          countEl.textContent = "";
+        }
+      }
+    });
+  }
+
+  function applyPreset(id) {
+    applyPresetObject(PRESETS[id], id);
+  }
+
+  function renderCustomPresets() {
+    const row = document.getElementById("custom-preset-row");
+    if (!row) return;
+    row.innerHTML = "";
+    loadCustomPresets().forEach((item) => {
+      const wrap = document.createElement("div");
+      wrap.className = "custom-preset";
+      const applyBtn = document.createElement("button");
+      applyBtn.type = "button";
+      applyBtn.className = "apply";
+      applyBtn.textContent = item.name;
+      applyBtn.setAttribute("data-custom-id", item.id);
+      applyBtn.title = "Apply your saved preset: " + item.name;
+      applyBtn.addEventListener("click", function () {
+        applyPresetObject(item.preset, item.id, item.name);
+      });
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "del";
+      delBtn.textContent = "×";
+      delBtn.title = "Delete this saved preset from this browser";
+      delBtn.addEventListener("click", function () {
+        const next = loadCustomPresets().filter((p) => p.id !== item.id);
+        saveCustomPresets(next);
+        renderCustomPresets();
+      });
+      wrap.appendChild(applyBtn);
+      wrap.appendChild(delBtn);
+      row.appendChild(wrap);
     });
   }
 
@@ -804,6 +1483,113 @@ PAGE = """<!DOCTYPE html>
       applyPreset(btn.getAttribute("data-preset"));
     });
   });
+
+  const saveBtn = document.getElementById("custom-preset-save");
+  const nameInput = document.getElementById("custom-preset-name");
+  if (saveBtn && nameInput) {
+    saveBtn.addEventListener("click", function () {
+      const name = (nameInput.value || "").trim().slice(0, 48);
+      if (!name) {
+        nameInput.focus();
+        nameInput.placeholder = "Give it a name first";
+        return;
+      }
+      const list = loadCustomPresets();
+      const id = "custom_" + Date.now().toString(36);
+      list.unshift({ id, name, preset: snapshotForm() });
+      saveCustomPresets(list);
+      nameInput.value = "";
+      nameInput.placeholder = "Saved — name another?";
+      renderCustomPresets();
+      const blurb = document.getElementById("preset-blurb");
+      if (blurb) blurb.textContent = "Saved custom preset “" + name + "” in this browser. Click it anytime to restore these options.";
+    });
+  }
+  renderCustomPresets();
+})();
+
+(function () {
+  const merge = document.getElementById("merge_tracks");
+  const condense = document.getElementById("condense_staves");
+  const voiceSel = document.getElementById("condense_source_voices");
+  const voiceRow = document.getElementById("condense-voice-row");
+  const voiceBlurb = document.getElementById("condense-voice-blurb");
+  if (!merge || !condense || !voiceSel || !voiceRow || !voiceBlurb) return;
+
+  function voiceLabel(n) {
+    n = String(n || "4");
+    if (n === "4") return "from a 4-voice score (e.g. SATB) · pitch stays put";
+    if (n === "5") return "from a 5-voice score · pitch stays put";
+    return "from a " + n + "-voice score · pitch stays put";
+  }
+
+  function syncCondenseUi() {
+    const on = !!condense.checked;
+    voiceRow.classList.toggle("is-disabled", !on);
+    voiceSel.disabled = !on;
+    voiceBlurb.textContent = voiceLabel(voiceSel.value);
+  }
+
+  merge.addEventListener("change", function () {
+    if (merge.checked && condense.checked) {
+      condense.checked = false;
+    }
+    syncCondenseUi();
+  });
+  condense.addEventListener("change", function () {
+    if (condense.checked && merge.checked) {
+      merge.checked = false;
+    }
+    syncCondenseUi();
+  });
+  voiceSel.addEventListener("change", syncCondenseUi);
+  window.__midiSyncCondenseUi = syncCondenseUi;
+  syncCondenseUi();
+})();
+
+(function () {
+  /* Collapsible option panels — app-like accordion, less endless scroll. */
+  function updatePanelCount(panel) {
+    const countEl = panel.querySelector(".panel-count");
+    if (!countEl) return;
+    const checks = panel.querySelectorAll('input[type="checkbox"]:checked');
+    const n = checks.length;
+    if (n > 0) {
+      countEl.hidden = false;
+      countEl.textContent = n + " on";
+    } else {
+      countEl.hidden = true;
+      countEl.textContent = "";
+    }
+  }
+
+  function setOpen(panel, open) {
+    panel.classList.toggle("is-open", open);
+    const btn = panel.querySelector(".panel-toggle");
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    updatePanelCount(panel);
+  }
+
+  document.querySelectorAll("fieldset.sec[data-panel]").forEach((panel) => {
+    const btn = panel.querySelector(".panel-toggle");
+    if (!btn) return;
+    updatePanelCount(panel);
+    btn.addEventListener("click", (ev) => {
+      if (ev.target.closest(".tip")) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
+      }
+      setOpen(panel, !panel.classList.contains("is-open"));
+    });
+    panel.addEventListener("change", () => updatePanelCount(panel));
+  });
+
+  /* When a preset turns options on in a collapsed panel, open that panel briefly */
+  const applyPreset = window.__midiApplyPreset;
+  if (typeof applyPreset === "function") {
+    /* leave hook; presets already expand via user clicks */
+  }
 })();
 
 (function () {
@@ -1239,20 +2025,59 @@ def _apply_manual_midi_time_signature(mod, mid, label: str) -> bool:
     return True
 
 
+def _transpose_midi_key_name(key_name: str, steps: int) -> str:
+    """Transpose a mido key_signature string (e.g. 'Gm', 'Bb') by half steps."""
+    raw = (key_name or "C").strip()
+    if not raw:
+        return "C"
+    try:
+        from music21 import key as m21key
+    except Exception:
+        return raw
+    minor = raw.endswith("m") and not raw.endswith("maj")
+    tonic = raw[:-1] if minor else raw
+    tonic = (
+        tonic.replace("Bb", "B-")
+        .replace("Eb", "E-")
+        .replace("Ab", "A-")
+        .replace("Db", "D-")
+        .replace("Gb", "G-")
+        .replace("Cb", "C-")
+    )
+    try:
+        k = m21key.Key(tonic.lower() if minor else tonic)
+        kt = k.transpose(int(steps))
+        name = kt.tonic.name.replace("-", "b")
+        return f"{name}m" if kt.mode == "minor" else name
+    except Exception:
+        return raw
+
+
 def _transpose_midi(mod, mid, semitones: int):
-    """Shift note_on/note_off pitches by semitones; clamp to 0–127."""
+    """Shift note pitches and key_signature meta events by semitones."""
     try:
         steps = int(semitones or 0)
     except (TypeError, ValueError):
         return
     if steps == 0:
         return
+    key_updates = []
     for track in mid.tracks:
         for msg in track:
             if msg.type in ("note_on", "note_off") and hasattr(msg, "note"):
                 msg.note = max(0, min(127, int(msg.note) + steps))
+            elif msg.type == "key_signature":
+                before = getattr(msg, "key", "C")
+                after = _transpose_midi_key_name(before, steps)
+                if after != before:
+                    msg.key = after
+                    key_updates.append(f"{before}→{after}")
     direction = "up" if steps > 0 else "down"
     print(f"[transpose] MIDI moved {abs(steps)} half step(s) {direction}.")
+    if key_updates:
+        print(f"[transpose] MIDI key_signature meta: {', '.join(key_updates)}")
+    else:
+        print("[transpose] MIDI had no key_signature meta to update (notes still moved).")
 
 
 def _process_midi(in_path, out_path, **opts):
@@ -1290,6 +2115,8 @@ def _process_midi(in_path, out_path, **opts):
         _apply_manual_midi_time_signature(mod, new_mid, opts["manual_time_signature"])
     if opts.get("simple_beat") and not opts.get("add_guitar_tab"):
         _add_midi_beat(mod, new_mid)
+    if opts.get("set_bpm") is not None:
+        mod.set_constant_bpm_midi(new_mid, opts["set_bpm"])
     if opts["rubato"]:
         mod.four_bar_rubato_midi(new_mid)
     if opts.get("humanize_timing"):
@@ -1319,6 +2146,7 @@ def _process_xml(in_path, out_path, **opts):
         max_pitch=opts.get("max_pitch"),
         merge_parts_flag=opts["merge"],
         condense_staves_flag=opts.get("condense_staves", False),
+        condense_source_voices=opts.get("condense_source_voices"),
         highest_voice_one_flag=opts.get("highest_voice_one", False),
         collapse_voices_to_two_flag=opts.get("collapse_voices_to_two", False),
         remove_lyrics_flag=opts.get("remove_lyrics", False),
@@ -1348,6 +2176,12 @@ def _process_xml(in_path, out_path, **opts):
         string_quartet_rules_flag=opts["string_quartet_rules"],
         woodwind_quartet_flag=opts["woodwind_quartet"],
         woodwind_quartet_rules_flag=opts["woodwind_quartet_rules"],
+        brass_quartet_flag=opts.get("brass_quartet", False),
+        brass_quartet_rules_flag=opts.get("brass_quartet_rules", False),
+        piano_to_orchestra_flag=opts.get("piano_to_orchestra", False),
+        piano_to_band_flag=opts.get("piano_to_band", False),
+        add_chord_names_flag=opts.get("add_chord_names", False),
+        guitar_from_chords_flag=opts.get("guitar_from_chords", False),
         simple_beat_flag=opts["simple_beat"],
         lan_four_measures_per_system_flag=opts["lan_four_measures_per_system"],
         lan_five_systems_per_page_flag=opts["lan_five_systems_per_page"],
@@ -1753,6 +2587,7 @@ def make_short_video(
     exposure="",
     vignette=False,
     film_grain=False,
+    fill_mode="crop",
 ):
     """Wide video to a vertical clip under 60 seconds.
 
@@ -1762,7 +2597,12 @@ def make_short_video(
     Speed-up is optional. A title, when asked for, is drawn on the finished
     vertical frame. Source details print before the encode.
     2026-11-29: optional color look / exposure / vignette / grain.
+    2026-12-17: fill_mode rotate_90 / rotate_270 turns 16:9 into 9:16 by
+    rotating (sideways on purpose) then scaling to fill 1080x1920.
     """
+    fill_mode = (fill_mode or "crop").strip().lower()
+    if fill_mode not in ("crop", "rotate_90", "rotate_270"):
+        fill_mode = "crop"
     duration, width, height, has_audio = _probe_video(in_path)
     chosen = _parse_timestamps(timestamps, duration)
     if chosen:
@@ -1795,14 +2635,31 @@ def make_short_video(
     else:
         parts.append(f"{''.join(vlabels)}concat=n={len(ranges)}:v=1:a=0[vc]")
     parts.append(f"[vc]setpts=PTS/{speed:.5f}[vs]")
-    if ken_burns:
-        x_expr = f"(in_w-out_w)*min(1\\,t/{out_duration:.3f})"
+    # transpose=1 → 90° CW; transpose=2 → 90° CCW (270° CW).
+    if fill_mode == "rotate_90":
+        picture = (
+            "[vs]transpose=1,"
+            "scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,"
+            "crop=1080:1920:(in_w-out_w)/2:(in_h-out_h)/2"
+        )
+        fill_note = "rotate 90° CW then fill"
+    elif fill_mode == "rotate_270":
+        picture = (
+            "[vs]transpose=2,"
+            "scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,"
+            "crop=1080:1920:(in_w-out_w)/2:(in_h-out_h)/2"
+        )
+        fill_note = "rotate 270° / 90° CCW then fill"
     else:
-        x_expr = "(in_w-out_w)/2"
-    picture = (
-        "[vs]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,"
-        f"crop=1080:1920:x='max(0\\,{x_expr})':y='(in_h-out_h)/2'"
-    )
+        if ken_burns:
+            x_expr = f"(in_w-out_w)*min(1\\,t/{out_duration:.3f})"
+        else:
+            x_expr = "(in_w-out_w)/2"
+        picture = (
+            "[vs]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,"
+            f"crop=1080:1920:x='max(0\\,{x_expr})':y='(in_h-out_h)/2'"
+        )
+        fill_note = "left-to-right sweep" if ken_burns else "center crop"
     grade = _color_grade_chain(color_look, exposure, vignette, film_grain)
     if grade:
         picture += "," + grade
@@ -1839,7 +2696,7 @@ def make_short_video(
         f"{out_duration:.1f}s, {pace}. "
         f"parts {', '.join(f'{start:.1f}-{end:.1f}' for start, end in ranges)}. "
         f"silence {'removed' if removed else 'kept'}. "
-        f"{'left-to-right sweep' if ken_burns else 'center crop'}."
+        f"{fill_note}."
         f"{title_note}{grade_note}."
     )
     return out_duration
@@ -1876,6 +2733,14 @@ def index():
 @app.get("/background.jpg")
 def background():
     return send_file(BG_PATH, mimetype="image/jpeg")
+
+
+@app.get("/img/<path:name>")
+def img_file(name: str):
+    safe = os.path.basename(name)
+    if safe != "notesmith-banner.jpg" or not os.path.isfile(BRAND_BANNER):
+        return index_with_error("Image not found.")
+    return send_file(BRAND_BANNER, mimetype="image/jpeg")
 
 
 @app.get("/samples/<path:name>")
@@ -1941,6 +2806,9 @@ def short_video():
             exposure = ""
         if _checked("export_cube") and not color_look:
             return index_with_error("Choose a color look before exporting a .cube LUT.")
+        fill_mode = (request.form.get("short_fill_mode") or "crop").strip().lower()
+        if fill_mode not in ("crop", "rotate_90", "rotate_270"):
+            fill_mode = "crop"
         make_short_video(
             in_path,
             out_path,
@@ -1953,6 +2821,7 @@ def short_video():
             exposure=exposure,
             vignette=_checked("vignette"),
             film_grain=_checked("film_grain"),
+            fill_mode=fill_mode,
         )
         stem = os.path.splitext(name)[0]
         if _checked("export_cube") and color_look:
@@ -2011,10 +2880,18 @@ def process():
         timing_chaos_raw = _optional_float("humanize_timing_chaos")
         roll_chaos_raw = _optional_float("roll_chords_chaos")
         roll_prob_raw = _optional_float("roll_chords_probability")
+        set_bpm_raw = _optional_float("set_bpm_value")
     except ValueError as exc:
         return index_with_error(str(exc))
     if _checked("humanize_cc_custom") and not custom_ccs:
         return index_with_error("Add at least one MIDI CC number from 0 to 127 (or uncheck the extra-controllers box).")
+    set_bpm_value = None
+    if _checked("set_bpm"):
+        if set_bpm_raw is None:
+            return index_with_error("Enter a BPM, or leave Set BPM unchecked.")
+        set_bpm_value = float(set_bpm_raw)
+        if set_bpm_value < 20.0 or set_bpm_value > 400.0:
+            return index_with_error("BPM must be between 20 and 400.")
 
     quantize = (request.form.get("quantize") or "").strip().lower() or None
     timing_amount = (request.form.get("humanize_timing_amount") or "tighter").strip().lower()
@@ -2041,9 +2918,15 @@ def process():
     except ValueError:
         transpose_semitones = 0
     transpose_semitones = max(-12, min(12, transpose_semitones))
+    try:
+        condense_source_voices = int((request.form.get("condense_source_voices") or "4").strip() or "4")
+    except ValueError:
+        condense_source_voices = 4
+    condense_source_voices = max(2, min(8, condense_source_voices))
     opts = {
         "merge": _checked("merge_tracks"),
         "condense_staves": _checked("condense_staves"),
+        "condense_source_voices": condense_source_voices,
         "highest_voice_one": _checked("highest_voice_one"),
         "collapse_voices_to_two": _checked("collapse_voices_to_two"),
         "transpose_semitones": transpose_semitones,
@@ -2065,6 +2948,7 @@ def process():
         # G5 drop-octave UI removed (2026-12-05) — keep high notes; hide-rests still available.
         "max_pitch": None,
         "quantize": quantize,
+        "set_bpm": set_bpm_value,
         "humanize_timing": _checked("humanize_timing"),
         "humanize_timing_amount": timing_amount,
         "humanize_timing_chaos": timing_chaos,
@@ -2075,7 +2959,8 @@ def process():
         "roll_chords_probability": roll_probability,
         "auto_number": _checked("auto_number"),
         "auto_mode": auto_mode,
-        "sibelius_fingering": _checked("sibelius_fingering"),
+        # 2026-12-14: UI commented out — always off (was Sibelius technique/fingering text).
+        "sibelius_fingering": False,
         "fingering_octave_lower": _checked("fingering_octave_lower"),
         "rubato": _checked("rubato_four_bar"),
         "humanize_cc": _checked("humanize_cc"),
@@ -2090,6 +2975,12 @@ def process():
         "string_quartet_rules": _checked("string_quartet_rules"),
         "woodwind_quartet": _checked("woodwind_quartet"),
         "woodwind_quartet_rules": _checked("woodwind_quartet_rules"),
+        "brass_quartet": _checked("brass_quartet"),
+        "brass_quartet_rules": _checked("brass_quartet_rules"),
+        "piano_to_orchestra": _checked("piano_to_orchestra"),
+        "piano_to_band": _checked("piano_to_band"),
+        "add_chord_names": _checked("add_chord_names"),
+        "guitar_from_chords": _checked("guitar_from_chords"),
         "simple_beat": _checked("simple_beat"),
         "lan_four_measures_per_system": _checked("lan_four_measures_per_system"),
         "lan_five_systems_per_page": _checked("lan_five_systems_per_page"),
