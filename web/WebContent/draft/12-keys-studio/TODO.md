@@ -18,6 +18,15 @@ Shared checklist for Brian + teammate. Docs / wiring / ops first — don’t tre
 8. Name change? Tasty Jams? **Play Over It** *(branding note: keep "YouTube" / "YT" out of the product name itself to comply with YouTube branding guidelines — say "compatible with YouTube" in plain description copy instead).*
 9. Could add piano player, too, low priority. 
 
+The above seems done but worth double checking.
+
+10. The guitar neck fretboard could match the song better. 1st Indigo la en song has Bb's but the scaale chart is showing B naturals. Maybe the scanner does really thinks B naturals are in it because the audio bar for B naturals wasa higher, but really the song uses Bbs, i dont know how to fix that. For some reason the B natural bar was louder even though it felt like it wasnt happening in the song, coould be the singing scooping with microtones, but the enter song thought B naturals. Ai can have some input on this but my mind goes to it needs to be on guard for modes, where it needs to not be music illeritate and vet that it know the difference between C Major and F Lydian and F major, and that close by guesses are probably one accidental away on the circle of fifths if my main point. Or the explanation for what happened is the code is too simple and automatically thought 
+11. Chord diagrams could be bigger. Youtube player should maybe just be below it? Larger fonts just seem better, we dont know if tons of people will view this on a cellphone so the diagrams kind of need to be front and center, everything else is just a behind the scenes param. 
+12. Remember to share with audio under live tab audio, that is an easy button to forget to switch, but theres nothing we can do because i think that is an OS permission. Best we can do is give people a warning, you obviously have to share audio for the live tab audio to work but its still an easy button to miss. 
+13. The neck fretboard was a bit off putting at first, and felt overwhelming but right now it's really good for making the guitar player play out of the box creative things which is actually fun. The next difficulty probably still needs a lot of find tuning, beginner should just have one position on the neck by default. If we. have to paywall only parts of the site, showing higher positions should be  behind a paywall, positions 1 and 2 should be free, anything hardeer and its considered advanced.
+14. Since we already have the live mic, we could let it listen to the guitar to tell the player what chord or what scale they are playing, but i dont know if the technology would be good enough for that but i know that can work with MIDI. MIDI functionality is a low priority improvement, but could really boost it in the eyes of producer type people.
+
+
 
 ---
 
