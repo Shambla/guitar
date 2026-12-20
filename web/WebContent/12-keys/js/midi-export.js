@@ -1,7 +1,7 @@
 /**
  * Zero-dependency Standard MIDI File (SMF Type 0) exporter for 12 Keys Guitar Studio Jam Loops.
  * Exports the active chord progression + tempo directly to a .mid file compatible with
- * Ableton, Logic, MuseScore, and the companion NoteSmith toolset.
+ * Ableton, Logic, MuseScore, and the companion midi-manipulator/ toolset.
  */
 
 function encodeVarLen(value) {

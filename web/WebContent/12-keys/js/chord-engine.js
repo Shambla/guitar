@@ -827,3 +827,85 @@ export function renderMiniChordSVG(chord) {
 
   return svg;
 }
+
+/**
+ * Normalize detector / JSON chord objects so fretboard targeting + mini diagrams work.
+ * Live Tab and saved timelines often have names/tones but no frets or a non-Set chordPcs.
+ */
+export function normalizeChordPcs(rawPcs, rootPc = 0, quality = 'maj') {
+  if (rawPcs instanceof Set) return rawPcs;
+  if (Array.isArray(rawPcs)) return new Set(rawPcs.map((n) => Number(n)).filter((n) => Number.isFinite(n)));
+  if (rawPcs && typeof rawPcs === 'object') {
+    const vals = Object.values(rawPcs).map((n) => Number(n)).filter((n) => Number.isFinite(n));
+    if (vals.length) return new Set(vals);
+  }
+  const intervals = CHORD_INTERVALS[quality] || CHORD_INTERVALS.maj;
+  return new Set(intervals.map((iv) => (Number(rootPc) + iv) % 12));
+}
+
+/**
+ * Attach a playable guitar voicing (frets / baseFret / midis / degreeIndex) to a detected chord.
+ */
+export function ensurePlayableChord(raw, ctx, options = {}) {
+  if (!raw) return null;
+  const { difficulty = 'intermediate', voicingStyle = 'triads' } = options;
+  const quality = raw.quality || 'maj';
+  const rootPc = Number.isFinite(raw.rootPc) ? raw.rootPc : 0;
+  const chordPcs = normalizeChordPcs(raw.chordPcs, rootPc, quality);
+
+  if (Array.isArray(raw.frets) && raw.frets.length === 6 && Number.isFinite(raw.baseFret)) {
+    return {
+      ...raw,
+      rootPc,
+      quality,
+      chordPcs,
+      frets: raw.frets,
+      baseFret: raw.baseFret,
+    };
+  }
+
+  if (ctx) {
+    const pool = [
+      ...getDiatonicChords(ctx, voicingStyle, { difficulty }),
+      ...(voicingStyle === 'triads' ? getDiatonicChords(ctx, 'jazz7', { difficulty }) : []),
+    ];
+    const match = pool.find((ch) => ch.rootPc === rootPc && ch.quality === quality)
+      || pool.find((ch) => ch.rootPc === rootPc && (quality === 'maj' ? ch.quality === 'maj' : ch.quality.startsWith(quality[0])));
+    if (match && Array.isArray(match.frets)) {
+      return {
+        ...raw,
+        rootPc,
+        quality: match.quality,
+        chordPcs: match.chordPcs || chordPcs,
+        frets: match.frets,
+        baseFret: match.baseFret,
+        midis: match.midis,
+        degreeIndex: match.degreeIndex,
+        positionLabel: match.positionLabel,
+        roman: raw.roman && raw.roman !== 'chr' ? raw.roman : match.roman,
+        func: raw.func || match.func,
+        symbol: raw.symbol || match.symbol,
+        chordToneNames: (raw.chordToneNames && raw.chordToneNames.length)
+          ? raw.chordToneNames
+          : match.chordToneNames,
+      };
+    }
+  }
+
+  const voicings = buildGuitarVoicings(rootPc, quality, difficulty);
+  const voicing = voicings[0];
+  if (!voicing) {
+    return { ...raw, rootPc, quality, chordPcs };
+  }
+  return {
+    ...raw,
+    rootPc,
+    quality,
+    chordPcs: voicing.chordPcs || chordPcs,
+    frets: voicing.frets,
+    baseFret: voicing.baseFret,
+    midis: voicing.midis,
+    positionLabel: voicing.positionLabel,
+    centerFret: voicing.centerFret,
+  };
+}

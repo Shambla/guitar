@@ -3,15 +3,15 @@
  */
 
 import { KEYS, FUNCTION_META, MODE_META, getKeyContext, getPentatonicPitchClasses } from './music-theory.js';
-import { getDiatonicChords, getProgressionPresets, renderMiniChordSVG, DIFFICULTY_TIERS } from './chord-engine.js?v=9';
+import { getDiatonicChords, getProgressionPresets, renderMiniChordSVG, DIFFICULTY_TIERS } from './chord-engine.js?v=10';
 import { GuitarAudioEngine } from './audio-engine.js?v=9';
 import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=8';
 import { renderNotationSVG } from './notation-renderer.js?v=8';
-import { renderFretboardSVG } from './fretboard-renderer.js?v=8';
-import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js';
+import { renderFretboardSVG } from './fretboard-renderer.js?v=15';
+import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js?v=16';
 import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=8';
 import { MicPitchDetector } from './mic-tuner.js';
-import { YouTubeChordStudio } from './youtube-sync.js?v=9';
+import { YouTubeChordStudio } from './youtube-sync.js?v=15';
 import { downloadJamLoopMidi } from './midi-export.js?v=9';
 
 const state = {
@@ -62,6 +62,7 @@ const state = {
 
   // Live YouTube chord target & Mic pitch state
   ytActiveChord: null,
+  ytNextChord: null,
   micPitch: null,
 };
 
@@ -467,6 +468,7 @@ function selectKeyWithAudio(keyId) {
   stopSequence();
   stopJamLoop();
   state.keyId = keyId;
+  state.ytNextChord = null;
   renderAll();
   const ctx = getCurrentContext();
   if (ctx?.scaleSequence?.[0]) {
@@ -639,7 +641,16 @@ function renderChordStudio(ctx = getCurrentContext(), chords = getCurrentChords(
   if (strip) {
     strip.innerHTML = '';
     chords.forEach((ch, idx) => {
-      const isSelected = Boolean(activeChord && activeChord.degreeIndex === idx);
+      const isSelected = Boolean(
+        activeChord
+        && (
+          activeChord.degreeIndex === idx
+          || (Number.isFinite(activeChord.rootPc)
+            && activeChord.rootPc === ch.rootPc
+            && (!activeChord.quality || activeChord.quality === ch.quality))
+          || (activeChord.symbol && activeChord.symbol === ch.symbol)
+        )
+      );
       const card = document.createElement('div');
       card.className = `chord-card func-${ch.func}${isSelected ? ' is-selected' : ''}`;
       card.setAttribute('role', 'listitem');
@@ -677,6 +688,7 @@ function renderChordStudio(ctx = getCurrentContext(), chords = getCurrentChords(
         state.chordPosOverrides[idx] = nextIdx;
         state.selectedChordIndex = idx;
         state.ytActiveChord = null;
+        state.ytNextChord = null;
         const updatedChords = getCurrentChords(ctx);
         const nextChord = updatedChords[idx];
         if (nextChord) {
@@ -697,6 +709,7 @@ function renderChordStudio(ctx = getCurrentContext(), chords = getCurrentChords(
         stopSequence();
         if (state.isJamming) stopJamLoop();
         state.ytActiveChord = null;
+        state.ytNextChord = null;
         state.selectedChordIndex = idx;
         audio.playChord(ch.midis, { tone: state.tone, strumMs: 24, duration: 2.1 });
         renderChordStudio();
@@ -740,6 +753,7 @@ function renderFretboardOnly(ctx = getCurrentContext(), chords = getCurrentChord
         interactive: true,
         hasFlowNeck: flowManager ? flowManager.hasActiveNeck(state.theme) : false,
         activeChord,
+        nextChord: state.ytNextChord,
         scaleFilter: state.scaleFilter,
         pentatonicPcs,
         boxFilter: state.boxFilter,
@@ -959,6 +973,10 @@ function wireEvents() {
   });
   document.getElementById('btn-toggle-youtube')?.addEventListener('click', () => {
     state.panels.youtube = !state.panels.youtube;
+    if (!state.panels.youtube) {
+      ytStudio?.pauseYouTube();
+      state.ytNextChord = null;
+    }
     saveStudioPrefs();
     syncControlStates();
   });
@@ -1036,6 +1054,7 @@ function wireEvents() {
       state.focusMode = btn.dataset.focusBtn;
       state.selectedChordIndex = null;
       state.ytActiveChord = null;
+      state.ytNextChord = null;
       syncPresetForMode();
       renderAll();
     });
@@ -1048,6 +1067,7 @@ function wireEvents() {
     state.focusMode = ev.target.value;
     state.selectedChordIndex = null;
     state.ytActiveChord = null;
+    state.ytNextChord = null;
     syncPresetForMode();
     renderAll();
   });
@@ -1107,6 +1127,9 @@ function wireEvents() {
       ytStudio?.loadLocalAudioFile(file);
       ev.target.value = '';
     }
+  });
+  document.getElementById('btn-yt-save-timeline')?.addEventListener('click', () => {
+    ytStudio?.saveCurrentTimeline();
   });
 
   // Label mode toggle (Notes / Degrees / Solfege / Functions)
@@ -1172,6 +1195,7 @@ function wireEvents() {
   document.getElementById('btn-clear-target')?.addEventListener('click', () => {
     state.selectedChordIndex = null;
     state.ytActiveChord = null;
+    state.ytNextChord = null;
     renderChordStudio();
     renderFretboardOnly();
   });
@@ -1322,6 +1346,7 @@ function wireEvents() {
       stopJamLoop();
       const idx = KEYS.findIndex((k) => k.id === state.keyId);
       state.keyId = KEYS[(idx + 1) % KEYS.length].id;
+      state.ytNextChord = null;
       renderAll();
     } else if (ev.key === 'ArrowLeft') {
       ev.preventDefault();
@@ -1329,6 +1354,7 @@ function wireEvents() {
       stopJamLoop();
       const idx = KEYS.findIndex((k) => k.id === state.keyId);
       state.keyId = KEYS[(idx - 1 + KEYS.length) % KEYS.length].id;
+      state.ytNextChord = null;
       renderAll();
     } else if (ev.key.toLowerCase() === 'm') {
       stopSequence();
@@ -1336,6 +1362,7 @@ function wireEvents() {
       const order = ['major', 'minor', 'harmonicMinor'];
       state.focusMode = order[(order.indexOf(state.focusMode) + 1) % order.length];
       state.selectedChordIndex = null;
+      state.ytNextChord = null;
       syncPresetForMode();
       renderAll();
     } else if (ev.key.toLowerCase() === 'p') {
@@ -1406,17 +1433,27 @@ function init() {
 
   ytStudio = new YouTubeChordStudio({
     getCurrentKeyContext: () => getCurrentContext(),
+    getChordOptions: () => ({
+      difficulty: state.difficulty,
+      voicingStyle: state.voicingStyle,
+    }),
     onKeyDetected: (keyId, focusMode) => {
       stopSequence();
       stopJamLoop();
       state.keyId = keyId;
       state.focusMode = focusMode;
       state.selectedChordIndex = null;
+      state.ytNextChord = null;
       syncPresetForMode();
       renderAll();
     },
     onChordChange: (chord) => {
       state.ytActiveChord = chord;
+      renderChordStudio();
+      renderFretboardOnly();
+    },
+    onUpcomingChord: (chord) => {
+      state.ytNextChord = chord;
       renderFretboardOnly();
     },
   });

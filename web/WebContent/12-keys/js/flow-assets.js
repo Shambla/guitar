@@ -200,8 +200,10 @@ export class FlowAssetManager {
       if (this.loadedUrls.woodNeck) {
         woodNeckImg.src = this.loadedUrls.woodNeck;
         woodNeckImg.classList.add('is-loaded');
+        document.body.classList.add('has-flow-wood-neck');
       } else {
         woodNeckImg.classList.remove('is-loaded');
+        document.body.classList.remove('has-flow-wood-neck');
       }
     }
 

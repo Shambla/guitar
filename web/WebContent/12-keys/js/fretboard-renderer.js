@@ -5,10 +5,83 @@
  * the built-in high-craft Neon / Wood neck visuals.
  */
 
-import { STRINGS, FRET_COUNT } from './music-theory.js';
+import {
+  STRINGS,
+  FRET_COUNT,
+  formatDisplayNote,
+  noteNameToPitchClass,
+} from './music-theory.js';
 import { MODE_SOLFEGE_DEGREES } from './notation-renderer.js?v=8';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const CHROMATIC_SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const CHROMATIC_FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const CHROMATIC_DEGREES_FLAT = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
+const CHROMATIC_DEGREES_SHARP = ['1', '♯1', '2', '♯2', '3', '4', '♯4', '5', '♯5', '6', '♯6', '7'];
+const CHROMATIC_SOLFEGE_FLAT = ['Do', 'Ra', 'Re', 'Me', 'Mi', 'Fa', 'Se', 'Sol', 'Le', 'La', 'Te', 'Ti'];
+const CHROMATIC_SOLFEGE_SHARP = ['Do', 'Di', 'Re', 'Ri', 'Mi', 'Fa', 'Fi', 'Sol', 'Si', 'La', 'Li', 'Ti'];
+const CHORD_INTERVAL_LABELS = ['R', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♯5', '6', '♭7', '7'];
+
+function toPitchClassSet(chord) {
+  const result = new Set();
+  const pcs = chord?.chordPcs;
+  if (!pcs) return result;
+  const values = typeof pcs.forEach === 'function' ? pcs : (Array.isArray(pcs) ? pcs : []);
+  values.forEach((raw) => {
+    const n = Number(raw);
+    if (Number.isFinite(n)) result.add(((Math.round(n) % 12) + 12) % 12);
+  });
+  return result;
+}
+
+function isDifferentChord(nextChord, activeChord) {
+  if (!nextChord) return false;
+  if (!activeChord) return true;
+  const hasIds = nextChord.id !== undefined && nextChord.id !== null
+    && activeChord.id !== undefined && activeChord.id !== null;
+  if (hasIds && nextChord.id !== activeChord.id) return true;
+  const hasSymbols = Boolean(nextChord.symbol) && Boolean(activeChord.symbol);
+  if (hasSymbols && nextChord.symbol !== activeChord.symbol) return true;
+  if (!hasIds && !hasSymbols) {
+    return nextChord.rootPc !== activeChord.rootPc || nextChord.quality !== activeChord.quality;
+  }
+  return false;
+}
+
+function buildChordToneNameMap(chord) {
+  const map = new Map();
+  const names = chord?.chordToneNames;
+  if (!Array.isArray(names)) return map;
+  names.forEach((raw) => {
+    if (typeof raw !== 'string') return;
+    const trimmed = raw.trim();
+    if (!trimmed || !/^[A-Ga-g]/.test(trimmed)) return;
+    const pc = noteNameToPitchClass(trimmed);
+    if (!map.has(pc)) map.set(pc, trimmed);
+  });
+  return map;
+}
+
+function getBorrowedSpelling(pc, toneNameMap, prefersFlats) {
+  const mapped = toneNameMap.get(pc);
+  if (mapped) return mapped;
+  return (prefersFlats ? CHROMATIC_FLATS : CHROMATIC_SHARPS)[pc];
+}
+
+function getChordIntervalLabel(pc, rootPc) {
+  if (!Number.isFinite(rootPc)) return 'B';
+  const normRoot = ((Math.round(rootPc) % 12) + 12) % 12;
+  const diff = (pc - normRoot + 12) % 12;
+  return CHORD_INTERVAL_LABELS[diff] || 'B';
+}
+
+function isGuideToneInterval(pc, rootPc) {
+  if (!Number.isFinite(rootPc)) return false;
+  const normRoot = ((Math.round(rootPc) % 12) + 12) % 12;
+  const diff = (pc - normRoot + 12) % 12;
+  // Minor/Major 3rd and dim/min/maj 7th
+  return diff === 3 || diff === 4 || diff === 9 || diff === 10 || diff === 11;
+}
 
 function el(tag, attrs = {}, text = null) {
   const node = document.createElementNS(SVG_NS, tag);
@@ -117,11 +190,15 @@ export function renderFretboardSVG(ctx, options = {}) {
     hasFlowNeck = false,
     onNoteClick = null,
     activeChord = null,
+    nextChord = null,
     scaleFilter = 'full',
     pentatonicPcs = null,
     boxFilter = 'all',
     difficulty = 'intermediate',
   } = options;
+
+  const isPrintTheme = typeof document !== 'undefined'
+    && document.documentElement?.getAttribute('data-theme') === 'print';
 
   const yScale = 1.42;
   const width = 1200;
@@ -364,11 +441,11 @@ export function renderFretboardSVG(ctx, options = {}) {
     if (!pcToSolfege.has(sn.pc)) pcToSolfege.set(sn.pc, solfegeList[i] || sn.display);
   });
 
-  ctx.fretboardNotes.forEach((n) => {
-    const sIdx = n.stringNumber - 1;
-    const x = n.fret === 0
+  const getNotePosition = (stringNumber, fret) => {
+    const sIdx = stringNumber - 1;
+    const x = fret === 0
       ? openX
-      : (fretXs[n.fret - 1] + fretXs[n.fret]) / 2;
+      : (fretXs[fret - 1] + fretXs[fret]) / 2;
     const y = getStringYAtX(sIdx, x, hasFlowNeck, stringYs, yScale);
     // Taper badge radius smoothly along the Flow neck so Open strings have crisp breathing room
     // while Frets 3..12 grow even larger and easier to read
@@ -378,12 +455,21 @@ export function renderFretboardSVG(ctx, options = {}) {
     const noteR = hasFlowNeck
       ? 12.8 + 2.6 * neckT
       : r;
+    return { x, y, noteR };
+  };
+
+  const activeChordPcs = toPitchClassSet(activeChord);
+  const diatonicPcs = new Set();
+
+  ctx.fretboardNotes.forEach((n) => {
+    diatonicPcs.add(n.pc);
+    const { x, y, noteR } = getNotePosition(n.stringNumber, n.fret);
 
     const outsideBox = Boolean(boxRange && (n.fret < boxRange[0] || n.fret > boxRange[1]));
     const outsidePent = scaleFilter === 'pentatonic' && pentatonicPcs && !pentatonicPcs.has(n.pc);
     const isDimmed = outsideBox || outsidePent;
 
-    const isChordTarget = Boolean(activeChord && activeChord.chordPcs && activeChord.chordPcs.has(n.pc));
+    const isChordTarget = Boolean(activeChord && activeChordPcs.has(n.pc));
     const isChordRoot = Boolean(activeChord && activeChord.rootPc === n.pc);
     const isScalePassing = Boolean(activeChord && !isChordTarget);
 
@@ -507,6 +593,204 @@ export function renderFretboardSVG(ctx, options = {}) {
     notesGroup.appendChild(g);
   });
 
+  // Borrowed / Non-Diatonic Chord Tone Overlay (TODO #7)
+  if (activeChord && activeChordPcs.size > 0) {
+    const borrowedPcs = new Set();
+    activeChordPcs.forEach((pc) => {
+      if (!diatonicPcs.has(pc)) borrowedPcs.add(pc);
+    });
+
+    if (borrowedPcs.size > 0) {
+      const toneNameMap = buildChordToneNameMap(activeChord);
+      const prefersFlats = ctx?.key?.sigType === 'flat'
+        || Boolean(activeChord.symbol && /[b♭]/.test(activeChord.symbol));
+      const scaleRootPc = Number.isFinite(ctx?.scaleSequence?.[0]?.pc)
+        ? ctx.scaleSequence[0].pc
+        : (ctx?.activeScale?.[0] ? noteNameToPitchClass(ctx.activeScale[0]) : 0);
+      const borrowedFill = isPrintTheme ? '#fef3c7' : '#f59e0b';
+      const borrowedStroke = isPrintTheme ? '#92400e' : '#fef08a';
+      const borrowedHaloStroke = isPrintTheme ? '#92400e' : '#fbbf24';
+      const borrowedTextFill = isPrintTheme ? '#78350f' : '#111827';
+
+      STRINGS.forEach((s) => {
+        for (let fret = 0; fret <= FRET_COUNT; fret += 1) {
+          const midi = s.openMidi + fret;
+          const pc = midi % 12;
+          if (!borrowedPcs.has(pc)) continue;
+
+          const { x, y, noteR } = getNotePosition(s.number, fret);
+          const outsideBox = Boolean(boxRange && (fret < boxRange[0] || fret > boxRange[1]));
+          const isChordRoot = activeChord.rootPc === pc;
+          const spelling = getBorrowedSpelling(pc, toneNameMap, prefersFlats);
+          const display = formatDisplayNote(spelling);
+          const relKey = (pc - scaleRootPc + 12) % 12;
+          const degreeLabel = (prefersFlats ? CHROMATIC_DEGREES_FLAT : CHROMATIC_DEGREES_SHARP)[relKey];
+          const solfegeLabel = (prefersFlats ? CHROMATIC_SOLFEGE_FLAT : CHROMATIC_SOLFEGE_SHARP)[relKey];
+          const intervalLabel = getChordIntervalLabel(pc, activeChord.rootPc);
+
+          const classes = [
+            'fret-note',
+            'is-chord-target',
+            'is-borrowed-target',
+            isChordRoot ? 'is-chord-root' : '',
+            fret === 0 ? 'is-open' : '',
+            outsideBox ? 'is-dimmed' : '',
+          ].filter(Boolean).join(' ');
+
+          const g = el('g', {
+            class: classes,
+            'data-string': s.number,
+            'data-fret': fret,
+            'data-midi': midi,
+            'data-pc': pc,
+            'data-func': 'borrowed',
+            'data-borrowed': 'true',
+            'data-interval': intervalLabel,
+            tabindex: interactive ? '0' : null,
+            role: interactive ? 'button' : null,
+            'aria-label': interactive
+              ? `${display} (borrowed chord tone, ${intervalLabel}, degree ${degreeLabel}) on string ${s.number} fret ${fret}`
+              : null,
+          });
+
+          if (!outsideBox) {
+            g.appendChild(el('circle', {
+              cx: x,
+              cy: y,
+              r: noteR + (isChordRoot ? 5.2 : 3.8),
+              class: `fret-chord-halo is-borrowed-halo${isChordRoot ? ' is-chord-root-halo' : ''}`,
+              fill: 'none',
+              stroke: borrowedHaloStroke,
+              'stroke-width': isChordRoot ? '2.8' : '2.1',
+              'stroke-dasharray': '3 2',
+              opacity: '0.95',
+            }));
+          }
+
+          g.appendChild(el('circle', {
+            cx: x,
+            cy: y,
+            r: noteR + 4.2,
+            class: 'fret-pulse-ring',
+            fill: 'none',
+            stroke: borrowedHaloStroke,
+          }));
+
+          g.appendChild(el('circle', {
+            cx: x,
+            cy: y,
+            r: noteR,
+            class: 'fret-note-badge shape-borrowed',
+            fill: borrowedFill,
+            'fill-opacity': isPrintTheme ? '1' : '0.92',
+            stroke: borrowedStroke,
+            'stroke-width': isChordRoot ? '2.6' : '2.2',
+            'stroke-dasharray': '3 2',
+          }));
+
+          let label = display;
+          if (labelMode === 'degrees') label = degreeLabel;
+          else if (labelMode === 'solfege') label = solfegeLabel;
+          else if (labelMode === 'functions') label = intervalLabel;
+
+          g.appendChild(el('text', {
+            x,
+            y: y + (hasFlowNeck ? 4.4 : 4.8),
+            class: `fret-note-text is-borrowed-text${label.length >= 2 ? ' is-compact' : ''}`,
+            'text-anchor': 'middle',
+            fill: borrowedTextFill,
+            'font-weight': '800',
+          }, label));
+
+          if (interactive && onNoteClick) {
+            const noteObj = {
+              stringNumber: s.number,
+              fret,
+              midi,
+              pc,
+              spelling,
+              display,
+              degreeLabel,
+              func: 'borrowed',
+              funcShort: intervalLabel,
+              funcLabel: 'Borrowed chord tone',
+              isBorrowed: true,
+              isChordRoot,
+              isActiveRoot: false,
+              isRelativeRoot: false,
+            };
+            const trigger = () => onNoteClick(noteObj);
+            g.addEventListener('click', trigger);
+            g.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                trigger();
+              }
+            });
+          }
+
+          notesGroup.appendChild(g);
+        }
+      });
+    }
+  }
+
   svg.appendChild(notesGroup);
+
+  // 1s Lookahead Ghost Preview Rings (TODO #5)
+  if (isDifferentChord(nextChord, activeChord)) {
+    const nextChordPcs = toPitchClassSet(nextChord);
+    if (nextChordPcs.size > 0) {
+      const ghostGroup = el('g', {
+        class: 'next-chord-ghost-layer',
+        'pointer-events': 'none',
+        'aria-hidden': 'true',
+      });
+      const nextRootPc = Number.isFinite(nextChord.rootPc)
+        ? ((Math.round(nextChord.rootPc) % 12) + 12) % 12
+        : null;
+      const ghostStroke = isPrintTheme ? '#1e293b' : '#38bdf8';
+      const ghostGuideStroke = isPrintTheme ? '#0f172a' : '#7dd3fc';
+
+      STRINGS.forEach((s) => {
+        for (let fret = 0; fret <= FRET_COUNT; fret += 1) {
+          if (boxRange && (fret < boxRange[0] || fret > boxRange[1])) continue;
+          const pc = (s.openMidi + fret) % 12;
+          if (!nextChordPcs.has(pc)) continue;
+
+          const { x, y, noteR } = getNotePosition(s.number, fret);
+          const isNextRoot = nextRootPc !== null && pc === nextRootPc;
+          const isGuideTone = nextRootPc !== null && isGuideToneInterval(pc, nextRootPc);
+          const isNonDiatonic = !diatonicPcs.has(pc);
+          const ringClasses = [
+            'next-chord-ghost-ring',
+            isNextRoot ? 'is-next-root' : '',
+            isGuideTone ? 'is-guide-tone' : '',
+            isNonDiatonic ? 'is-borrowed-ghost' : '',
+          ].filter(Boolean).join(' ');
+
+          const ringR = noteR + (isNextRoot || isGuideTone ? 6.6 : 5.6);
+          ghostGroup.appendChild(el('circle', {
+            cx: x,
+            cy: y,
+            r: ringR,
+            class: ringClasses,
+            fill: 'none',
+            stroke: isNextRoot || isGuideTone ? ghostGuideStroke : ghostStroke,
+            'stroke-width': isNextRoot || isGuideTone ? '2.2' : '1.6',
+            'stroke-dasharray': '4 3',
+            opacity: isNextRoot || isGuideTone ? '0.9' : '0.62',
+            'data-string': s.number,
+            'data-fret': fret,
+            'data-pc': pc,
+            'data-next-chord': nextChord.symbol || nextChord.id || '',
+          }));
+        }
+      });
+
+      svg.appendChild(ghostGroup);
+    }
+  }
+
   return svg;
 }

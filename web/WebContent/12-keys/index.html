@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>12 Keys Guitar Studio — Brian Streckfus</title>
-  <link rel="stylesheet" href="./styles.css?v=10" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css?v=16" />
 </head>
 <body>
   <!-- 3-Plane 2.5D Background Stage (z-scene) -->
@@ -64,24 +65,20 @@
         </button>
 
         <!--
-        ========================================================================
-        STRIPE MEMBERSHIP — $4.99 / month (COMMENTED OUT — flip on when ready)
-        ------------------------------------------------------------------------
-        1. Stripe Dashboard → Product e.g. "12 Keys Studio"
-        2. Price: $4.99 · Recurring · Monthly → Create Payment Link
-        3. Success URL (pick one when live):
-           https://brianstreckfus.com/12-keys/?member=true
-           or https://brianstreckfus.com/improv-practice.html?member=true
-        4. Paste buy.stripe.com URL into the <a href> below + JS config at bottom
-        5. Uncomment this button + the script block before </body>
-        ========================================================================
+          Stripe improv membership (TEST mode for now):
+          plink_1UnVkII2HDnGpJLW1LrV83Ah · prod_VpA4neR211d1og · price_1UnVkCI2HDnGpJLW1qflLfEb
+          $4.99/mo · 7-day trial · no card up front · auto-cancels if no card by day 7
+          Live: recreate product/price/link in live mode after Stripe identity check clears.
+          Success URL when live: /12-keys/?member=true (or improv-practice.html?member=true)
+        -->
         <a id="btn-stripe-subscribe"
            class="tool-btn tool-btn-accent"
-           href="https://buy.stripe.com/YOUR_12KEYS_MONTHLY_LINK_HERE"
-           title="Subscribe — $4.99 / month via Stripe">
-          $4.99 / mo
+           href="https://buy.stripe.com/test_00wbJ14b58th5WZ7cP93y00"
+           target="_blank"
+           rel="noopener noreferrer"
+           title="Start a 7-day free trial for 12 Keys Studio — $4.99/mo after. No card needed up front. Auto-cancels if you don’t add a card by day 7. (Stripe test checkout for now.)">
+          7-day free trial
         </a>
-        -->
 
         <!-- Subtle Studio Visual Layers & Fret Calibrator Icon -->
         <button type="button" id="btn-flow-assets" class="tool-btn layers-gear-btn" title="Studio Visual Layers &amp; Fret Calibrator" aria-label="Studio Visual Layers and Fret Calibrator">
@@ -255,23 +252,34 @@
         </div>
         <div class="yt-topbar-right">
           <span id="yt-playhead-time" class="yt-playhead-time">0:00 / 0:00</span>
-          <label class="btn-mini btn-file-label" title="Analyze chords from a local MP3, WAV, or M4A file (works offline / on Vercel)">
+          <label class="btn-mini btn-file-label" title="Analyze a local MP3/WAV/M4A you own or have rights to. Builds the chord JSON without downloading from YouTube.">
             Local Audio
             <input type="file" id="input-local-audio" accept="audio/*" hidden />
           </label>
-          <button type="button" id="btn-yt-tab-capture" class="btn-mini" title="Capture live audio from this browser tab">Live Tab Audio</button>
+          <button type="button" id="btn-yt-tab-capture" class="btn-mini" title="Capture live audio from this browser tab while the official YouTube embed plays">Live Tab Audio</button>
+          <button type="button" id="btn-yt-save-timeline" class="btn-mini" title="Save or download the chord timeline JSON (timestamps + names only)">Save Timeline JSON</button>
         </div>
       </div>
 
       <div class="yt-search-row">
-        <input type="text" id="input-yt-query" class="yt-input" placeholder="Paste YouTube URL or search band / song (e.g., DOMi & JD BECK, indigo la End)..." value="IMU0ctb7E60" />
-        <button type="button" id="btn-yt-load" class="jam-btn">Load &amp; Analyze</button>
+        <input type="text" id="input-yt-query" class="yt-input" placeholder="Paste YouTube URL or video ID…" value="IMU0ctb7E60" />
+        <button type="button" id="btn-yt-load" class="jam-btn" title="Loads the official YouTube embed. If a saved timeline exists, chords appear immediately; otherwise use Live Tab or Local Audio for a first-pass estimate.">Load</button>
+        <span class="yt-help" tabindex="0" aria-label="How first play vs saved chords works">?
+          <span class="yt-help-bubble" role="tooltip">
+            <strong>YouTube ToS-friendly flow.</strong>
+            We never download YouTube audio — only the official embed.
+            <em>First playthrough:</em> Live Tab / Local Audio gives a rough live estimate while you listen.
+            <em>After Save Timeline JSON:</em> that analysis is stored as timestamps + chord names only.
+            <em>Second Load / playthrough:</em> chords load instantly from the saved file (Chordify-style cache).
+          </span>
+        </span>
         <button type="button" class="btn-mini yt-preset-btn" data-yt-preset="IMU0ctb7E60">indigo la End — 夏夜のマジック</button>
         <button type="button" class="btn-mini yt-preset-btn" data-yt-preset="aqoeNOw4_uQ">indigo la End — 名前は片想い</button>
         <button type="button" class="btn-mini yt-preset-btn" data-yt-preset="BKVQGzF6pk8">DOMi &amp; JD BECK — ÉPiPHANiE!</button>
       </div>
 
-      <p id="yt-status" class="yt-status" data-status="idle">Paste any YouTube URL or click a track preset to analyze real audio chords (Triads + Jazz 7ths) and live-highlight target tones on your fretboard.</p>
+      <p class="yt-tos-note">First playthrough is a rough live estimate. After you save the timeline, the next playthrough uses those chords — no YouTube audio is downloaded (ToS-safe).</p>
+      <p id="yt-status" class="yt-status" data-status="idle">Load the official embed. Saved timelines appear immediately; otherwise use Live Tab or Local Audio, then Save Timeline JSON.</p>
 
       <div class="yt-workspace">
         <div class="yt-player-col">
@@ -322,8 +330,11 @@
             <div id="yt-chroma-bars" class="yt-chroma-bars" aria-label="12-bin pitch class spectrum"></div>
           </div>
 
-          <div id="yt-timeline" class="yt-timeline" aria-label="Detected Chord Timeline">
-            <span class="yt-timeline-empty">Detected color-coded chords will appear here after analysis — click any chord to seek &amp; solo over it.</span>
+          <div class="yt-ribbon-shell">
+            <div id="yt-mod-toast" class="yt-mod-toast" hidden aria-live="polite"></div>
+            <div id="yt-timeline" class="yt-timeline yt-ribbon" aria-label="Detected Chord Timeline">
+              <span class="yt-timeline-empty">Detected color-coded chords will appear here after analysis — click any chord to seek &amp; solo over it.</span>
+            </div>
           </div>
         </div>
       </div>
@@ -491,20 +502,21 @@
       }
     })();
   </script>
-  <script type="module" src="./js/app.js?v=10"></script>
-  <!--
-  ========================================================================
-  STRIPE 12 KEYS MEMBERSHIP — $4.99 / month (OFF)
-  Uncomment with the topbar Subscribe button when Payment Link is ready.
-  ========================================================================
+  <script type="module" src="./js/app.js?v=16"></script>
   <script>
   (function () {
     var STRIPE_12KEYS_MEMBERSHIP = {
-      enabled: false,
-      priceLabel: '$4.99/month',
-      paymentLink: 'https://buy.stripe.com/YOUR_12KEYS_MONTHLY_LINK_HERE',
+      enabled: true,
+      /* TEST checkout — swap to live buy.stripe.com URL when identity check is clear */
+      priceLabel: '$4.99/month · 7-day free trial',
+      paymentLink: 'https://buy.stripe.com/test_00wbJ14b58th5WZ7cP93y00',
+      paymentLinkId: 'plink_1UnVkII2HDnGpJLW1LrV83Ah',
+      productId: 'prod_VpA4neR211d1og',
+      priceId: 'price_1UnVkCI2HDnGpJLW1qflLfEb',
       storageKey: 'bs_12keys_member',
-      successParam: 'member'
+      successParam: 'member',
+      trialDays: 7,
+      mode: 'test'
     };
 
     var params = new URLSearchParams(window.location.search);
@@ -519,11 +531,17 @@
 
     if (!STRIPE_12KEYS_MEMBERSHIP.enabled) return;
     var link = document.getElementById('btn-stripe-subscribe');
-    if (link && STRIPE_12KEYS_MEMBERSHIP.paymentLink.indexOf('YOUR_12KEYS_MONTHLY_LINK') === -1) {
+    if (link && STRIPE_12KEYS_MEMBERSHIP.paymentLink) {
       link.href = STRIPE_12KEYS_MEMBERSHIP.paymentLink;
+      if (STRIPE_12KEYS_MEMBERSHIP.mode === 'test') {
+        link.setAttribute(
+          'data-stripe-mode',
+          'test'
+        );
+      }
     }
+    window.STRIPE_12KEYS_MEMBERSHIP = STRIPE_12KEYS_MEMBERSHIP;
   })();
   </script>
-  -->
 </body>
 </html>

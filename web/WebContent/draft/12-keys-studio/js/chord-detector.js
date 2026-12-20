@@ -121,7 +121,7 @@ function pearsonCorrelation(a, b) {
   return denA > 0 && denB > 0 ? num / Math.sqrt(denA * denB) : 0;
 }
 
-function detectKeyFromChroma(chromaSum) {
+export function detectKeyFromChroma(chromaSum) {
   let best = { keyId: 'C', focusMode: 'major', score: -Infinity, rootPc: 0 };
 
   for (let pc = 0; pc < 12; pc += 1) {
@@ -143,6 +143,306 @@ function detectKeyFromChroma(chromaSum) {
     }
   }
   return best;
+}
+
+function scoreKeyFromChroma(chromaSum, rootPc, focusMode) {
+  const profile = focusMode === 'minor' ? KS_MINOR : KS_MAJOR;
+  const rot = new Float32Array(12);
+  for (let i = 0; i < 12; i += 1) {
+    rot[(rootPc + i) % 12] = profile[i];
+  }
+  return pearsonCorrelation(chromaSum, rot);
+}
+
+function formatKeyLabel(keyId, focusMode) {
+  const ctx = getKeyContext(keyId, focusMode);
+  return focusMode === 'minor'
+    ? `${ctx.key.minorName} / ${ctx.key.majorName}`
+    : `${ctx.key.majorName} / ${ctx.key.minorName}`;
+}
+
+function clamp01(value) {
+  return Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
+}
+
+function sameSegmentChord(a, b) {
+  if (!a || !b) return false;
+  if (a.id && b.id) return a.id === b.id;
+  if (a.symbol && b.symbol) return a.symbol === b.symbol;
+  return false;
+}
+
+function mergeConsecutiveSegments(list, maxGap = 0.35) {
+  const merged = [];
+  for (const seg of list) {
+    const prev = merged[merged.length - 1];
+    if (prev && sameSegmentChord(prev, seg) && seg.start - prev.end <= maxGap) {
+      prev.end = Math.max(prev.end, seg.end);
+    } else {
+      merged.push({ ...seg });
+    }
+  }
+  return merged;
+}
+
+/**
+ * Clean a chord timeline by resolving overlaps, merging consecutive identical chord IDs/symbols
+ * within `0.35s`, and absorbing transient `< minDuration` flicker segments into neighbors.
+ *
+ * @param {Array<object>} segments
+ * @param {{ minDuration?: number }} [options]
+ * @returns {Array<object>}
+ */
+export function cleanTimelineSegments(segments, { minDuration = 0.6 } = {}) {
+  if (!Array.isArray(segments) || segments.length === 0) return [];
+  const maxGap = 0.35;
+  const minDur = Number.isFinite(minDuration) && minDuration > 0 ? minDuration : 0.6;
+
+  // Normalize, clone, and sort chronologically
+  const normalized = [];
+  for (const seg of segments) {
+    if (!seg || typeof seg !== 'object') continue;
+    const start = Number(seg.start);
+    const end = Number(seg.end);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) continue;
+    normalized.push({ ...seg, start, end });
+  }
+  if (normalized.length === 0) return [];
+  normalized.sort((a, b) => (a.start !== b.start ? a.start - b.start : b.end - a.end));
+
+  // Resolve overlaps from live capture jitter without dropping the dominant span
+  let cleaned = [];
+  for (const seg of normalized) {
+    const prev = cleaned[cleaned.length - 1];
+    if (prev && seg.start < prev.end) {
+      const nextStart = prev.end;
+      if (seg.end <= nextStart) continue;
+      seg.start = nextStart;
+    }
+    cleaned.push(seg);
+  }
+
+  cleaned = mergeConsecutiveSegments(cleaned, maxGap);
+
+  // Iteratively absorb the shortest `< minDuration` flicker segment into its best neighbor
+  const maxIterations = cleaned.length * 4 + 16;
+  for (let iter = 0; iter < maxIterations && cleaned.length > 1; iter += 1) {
+    let shortestIdx = -1;
+    let shortestDur = Infinity;
+    for (let i = 0; i < cleaned.length; i += 1) {
+      const dur = cleaned[i].end - cleaned[i].start;
+      if (dur < minDur - 1e-6 && dur < shortestDur) {
+        shortestDur = dur;
+        shortestIdx = i;
+      }
+    }
+    if (shortestIdx === -1) break;
+
+    const cur = cleaned[shortestIdx];
+    const prev = shortestIdx > 0 ? cleaned[shortestIdx - 1] : null;
+    const next = shortestIdx < cleaned.length - 1 ? cleaned[shortestIdx + 1] : null;
+    const gapPrev = prev ? cur.start - prev.end : Infinity;
+    const gapNext = next ? next.start - cur.end : Infinity;
+
+    let target = null;
+    if (prev && next && gapPrev <= maxGap && gapNext <= maxGap) {
+      if (sameSegmentChord(prev, next)) {
+        // Sandwich flicker between identical chords: absorb into prev so merge collapses all 3
+        target = 'prev';
+      } else {
+        const prevDur = prev.end - prev.start;
+        const nextDur = next.end - next.start;
+        target = prevDur >= nextDur ? 'prev' : 'next';
+      }
+    } else if (prev && gapPrev <= maxGap) {
+      target = 'prev';
+    } else if (next && gapNext <= maxGap) {
+      target = 'next';
+    } else if (prev && next) {
+      if (Math.min(gapPrev, gapNext) <= 1.0) {
+        target = gapPrev <= gapNext ? 'prev' : 'next';
+      }
+    } else if (prev && gapPrev <= 1.0) {
+      target = 'prev';
+    } else if (next && gapNext <= 1.0) {
+      target = 'next';
+    }
+
+    if (target === 'prev') {
+      prev.end = Math.max(prev.end, cur.end);
+      cleaned.splice(shortestIdx, 1);
+    } else if (target === 'next') {
+      next.start = Math.min(next.start, cur.start);
+      cleaned.splice(shortestIdx, 1);
+    } else {
+      // Isolated orphan blip far from any neighbor (> 1.0s gap on both sides)
+      cleaned.splice(shortestIdx, 1);
+    }
+
+    cleaned = mergeConsecutiveSegments(cleaned, maxGap);
+  }
+
+  return cleaned.map((seg) => ({
+    ...seg,
+    start: Number(seg.start.toFixed(3)),
+    end: Number(seg.end.toFixed(3)),
+  }));
+}
+
+function snapModulationTime(segments, targetTime, minTime, maxTime, prevDiatonicMap, nextDiatonicMap) {
+  let bestBoth = null;
+  let bestNonDiatonic = null;
+  for (const seg of segments) {
+    if (seg.start < minTime || seg.start > maxTime) continue;
+    if (prevDiatonicMap.has(seg.id)) continue;
+    const dist = Math.abs(seg.start - targetTime);
+    if (!bestNonDiatonic || dist < bestNonDiatonic.dist) {
+      bestNonDiatonic = { time: seg.start, dist };
+    }
+    if (nextDiatonicMap.has(seg.id) && (!bestBoth || dist < bestBoth.dist)) {
+      bestBoth = { time: seg.start, dist };
+    }
+  }
+  if (bestBoth) return Number(bestBoth.time.toFixed(3));
+  if (bestNonDiatonic) return Number(bestNonDiatonic.time.toFixed(3));
+  return Number(Math.max(minTime, targetTime).toFixed(3));
+}
+
+function detectKeyChanges(frames, segments, hopSec, overallKeyResult) {
+  const winSec = 14;
+  const kcHopSec = 2;
+  const minMargin = 0.12;
+  const minHoldSec = 6;
+  const winFrames = Math.max(1, Math.round(winSec / hopSec));
+  const kcHopFrames = Math.max(1, Math.round(kcHopSec / hopSec));
+
+  const sumWindow = (startIdx) => {
+    const winChroma = new Float64Array(12);
+    let active = 0;
+    const endIdx = Math.min(frames.length, startIdx + winFrames);
+    for (let j = startIdx; j < endIdx; j += 1) {
+      const f = frames[j];
+      if (f.rms < 0.008) continue;
+      active += 1;
+      for (let p = 0; p < 12; p += 1) winChroma[p] += f.chroma[p];
+    }
+    return { winChroma, active };
+  };
+
+  // Fallback when track is shorter than one 14s analysis window
+  if (frames.length < winFrames) {
+    return [{
+      time: 0,
+      keyId: overallKeyResult.keyId,
+      focusMode: overallKeyResult.focusMode,
+      keyLabel: formatKeyLabel(overallKeyResult.keyId, overallKeyResult.focusMode),
+      confidence: Number(clamp01(overallKeyResult.score).toFixed(2)),
+    }];
+  }
+
+  let currentKey = {
+    keyId: overallKeyResult.keyId,
+    focusMode: overallKeyResult.focusMode,
+    rootPc: overallKeyResult.rootPc,
+    score: overallKeyResult.score,
+  };
+  let initialSet = false;
+  const keyChanges = [];
+  let pending = null;
+
+  for (let i = 0; i + winFrames <= frames.length; i += kcHopFrames) {
+    const { winChroma, active } = sumWindow(i);
+    if (active < Math.max(2, Math.floor(winFrames * 0.25))) continue;
+
+    const winStartTime = frames[i].time;
+    const cand = detectKeyFromChroma(winChroma);
+
+    if (!initialSet) {
+      currentKey = {
+        keyId: cand.keyId,
+        focusMode: cand.focusMode,
+        rootPc: cand.rootPc,
+        score: cand.score,
+      };
+      keyChanges.push({
+        time: 0,
+        keyId: currentKey.keyId,
+        focusMode: currentKey.focusMode,
+        keyLabel: formatKeyLabel(currentKey.keyId, currentKey.focusMode),
+        confidence: Number(clamp01(currentKey.score).toFixed(2)),
+      });
+      initialSet = true;
+      continue;
+    }
+
+    const isDifferent = cand.keyId !== currentKey.keyId || cand.focusMode !== currentKey.focusMode;
+    const curScore = scoreKeyFromChroma(winChroma, currentKey.rootPc, currentKey.focusMode);
+
+    if (isDifferent && cand.score - curScore > minMargin) {
+      if (pending && pending.keyId === cand.keyId && pending.focusMode === cand.focusMode) {
+        pending.lastTime = winStartTime;
+        pending.scoreSum += cand.score;
+        pending.count += 1;
+      } else {
+        pending = {
+          keyId: cand.keyId,
+          focusMode: cand.focusMode,
+          rootPc: cand.rootPc,
+          firstSeenTime: winStartTime,
+          lastTime: winStartTime,
+          scoreSum: cand.score,
+          count: 1,
+        };
+      }
+
+      if (pending.lastTime - pending.firstSeenTime >= minHoldSec) {
+        const lastChangeTime = keyChanges[keyChanges.length - 1].time;
+        const { map: prevMap } = buildDiatonicLookup(currentKey.keyId, currentKey.focusMode);
+        const { map: nextMap } = buildDiatonicLookup(pending.keyId, pending.focusMode);
+        const targetTime = pending.firstSeenTime + winSec * 0.5;
+        const minSnapTime = Math.max(lastChangeTime + 0.01, pending.firstSeenTime - 2);
+        const maxSnapTime = pending.firstSeenTime + winSec;
+        const snappedTime = snapModulationTime(
+          segments,
+          targetTime,
+          minSnapTime,
+          maxSnapTime,
+          prevMap,
+          nextMap,
+        );
+
+        const avgConfidence = pending.scoreSum / Math.max(1, pending.count);
+        currentKey = {
+          keyId: pending.keyId,
+          focusMode: pending.focusMode,
+          rootPc: pending.rootPc,
+          score: avgConfidence,
+        };
+        keyChanges.push({
+          time: snappedTime,
+          keyId: currentKey.keyId,
+          focusMode: currentKey.focusMode,
+          keyLabel: formatKeyLabel(currentKey.keyId, currentKey.focusMode),
+          confidence: Number(clamp01(avgConfidence).toFixed(2)),
+        });
+        pending = null;
+      }
+    } else {
+      pending = null;
+    }
+  }
+
+  if (!initialSet) {
+    keyChanges.push({
+      time: 0,
+      keyId: overallKeyResult.keyId,
+      focusMode: overallKeyResult.focusMode,
+      keyLabel: formatKeyLabel(overallKeyResult.keyId, overallKeyResult.focusMode),
+      confidence: Number(clamp01(overallKeyResult.score).toFixed(2)),
+    });
+  }
+
+  return keyChanges;
 }
 
 function matchChordFrame(chroma, diatonicMap) {
@@ -333,6 +633,9 @@ export function analyzeAudioBuffer(audioBuffer) {
     }
   }
 
+  // 5. Detect modulations using a 14s sliding Krumhansl-Schmuckler window (2s hop, hysteresis)
+  const keyChanges = detectKeyChanges(frames, segments, hopSec, keyResult);
+
   // Normalize summary chroma for UI visualizer
   const maxC = Math.max(1e-5, ...chromaSum);
   const chromaSummary = Array.from(chromaSum, (v) => v / maxC);
@@ -341,9 +644,8 @@ export function analyzeAudioBuffer(audioBuffer) {
     keyId: keyResult.keyId,
     focusMode: keyResult.focusMode,
     keyConfidence: Math.max(0, Math.min(1, keyResult.score)),
-    keyLabel: keyResult.focusMode === 'minor'
-      ? `${keyCtx.key.minorName} / ${keyCtx.key.majorName}`
-      : `${keyCtx.key.majorName} / ${keyCtx.key.minorName}`,
+    keyLabel: formatKeyLabel(keyResult.keyId, keyResult.focusMode),
+    keyChanges,
     duration: audioBuffer.duration,
     segments,
     chromaSummary,
@@ -351,9 +653,48 @@ export function analyzeAudioBuffer(audioBuffer) {
 }
 
 /**
- * Real-time single-frame chromagram + chord matcher for Live Tab Audio Capture (getDisplayMedia).
+ * Count pitch classes that are strong vs the peak. Melody lines light up ~1–2;
+ * real block chords / pads usually light up 3+.
  */
-export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx) {
+function countStrongPitchClasses(chroma, maxV, ratio = 0.38) {
+  if (maxV <= 0) return 0;
+  const floor = maxV * ratio;
+  let n = 0;
+  for (let i = 0; i < 12; i += 1) {
+    if (chroma[i] >= floor) n += 1;
+  }
+  return n;
+}
+
+/**
+ * Harmony-band weight: bass + mid chord body counts more than thin high melody.
+ * Vocals / leads above ~1.2 kHz get a lesser weight so a single sung note
+ * is less likely to yank the chord label.
+ */
+function harmonyBandWeight(freqHz) {
+  if (freqHz < 90) return 0.55; // rumble / kick — light
+  if (freqHz < 450) return 1.25; // bass + chord fundamentals
+  if (freqHz < 900) return 1.0; // chord body
+  if (freqHz < 1400) return 0.45; // upper mids / melody
+  return 0.22; // thin high lead / air
+}
+
+/**
+ * Real-time chromagram + chord matcher for Live Tab Audio (getDisplayMedia).
+ * Calmed vs raw template match:
+ *  - harmony-band spectral weighting (melody less weight than block chords)
+ *  - optional EMA chroma smoothing across frames
+ *  - polyphony gate: refuse to call a chord when only 1–2 pitch classes are strong
+ *
+ * @param {AnalyserNode} analyserNode
+ * @param {number} sampleRate
+ * @param {object} keyCtx
+ * @param {{ prevChroma?: number[]|Float32Array|null, smooth?: number }} [options]
+ */
+export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx, options = {}) {
+  const prevChroma = options.prevChroma || null;
+  const smooth = Number.isFinite(options.smooth) ? options.smooth : 0.72;
+
   const fftSize = analyserNode.fftSize;
   const freqData = new Float32Array(analyserNode.frequencyBinCount);
   analyserNode.getFloatFrequencyData(freqData);
@@ -364,23 +705,46 @@ export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx) {
 
   for (let b = minBin; b <= maxBin; b += 1) {
     const db = freqData[b];
-    if (db < -75) continue;
+    if (db < -78) continue;
     const lin = Math.pow(10, (db + 80) / 20);
     const freq = (b * sampleRate) / fftSize;
     const pc = ((Math.round(69 + 12 * Math.log2(freq / 440)) % 12) + 12) % 12;
-    chroma[pc] += Math.log1p(lin);
+    chroma[pc] += Math.log1p(lin) * harmonyBandWeight(freq);
+  }
+
+  // Temporal EMA — single-note spikes fade instead of flipping the label every frame
+  if (prevChroma && prevChroma.length === 12) {
+    for (let i = 0; i < 12; i += 1) {
+      chroma[i] = smooth * Number(prevChroma[i] || 0) + (1 - smooth) * chroma[i];
+    }
   }
 
   const maxV = Math.max(...chroma);
-  if (maxV < 0.05) return { chord: null, chroma: new Array(12).fill(0) };
+  const emptyChroma = new Array(12).fill(0);
+  if (maxV < 0.08) {
+    return { chord: null, chroma: emptyChroma, richness: 0, smoothedChroma: Array.from(chroma) };
+  }
 
+  const richness = countStrongPitchClasses(chroma, maxV);
   const normChroma = Array.from(chroma, (v) => v / maxV);
+  const smoothedChroma = Array.from(chroma);
+
+  // Melody-only / sparse frames: keep UI on the last real chord (caller ignores null)
+  if (richness < 3) {
+    return { chord: null, chroma: normChroma, richness, smoothedChroma };
+  }
+
   const { map } = buildDiatonicLookup(keyCtx.key.id, keyCtx.focusMode);
   const matched = matchChordFrame(chroma, map);
-  if (!matched) return { chord: null, chroma: normChroma };
+  if (!matched) return { chord: null, chroma: normChroma, richness, smoothedChroma };
 
-  return {
-    chord: formatChordResult(matched.tpl, matched.confidence, keyCtx, map),
-    chroma: normChroma,
-  };
+  // Sparse-but-passed (exactly 3) needs a slightly higher match score to stick
+  const minConf = richness >= 4 ? 0.42 : 0.55;
+  if (matched.confidence < minConf) {
+    return { chord: null, chroma: normChroma, richness, smoothedChroma };
+  }
+
+  const chord = formatChordResult(matched.tpl, matched.confidence, keyCtx, map);
+  chord.richness = richness;
+  return { chord, chroma: normChroma, richness, smoothedChroma };
 }

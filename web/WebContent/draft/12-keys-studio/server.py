@@ -1,30 +1,26 @@
 #!/usr/bin/env python3
 """
-Local static & YouTube audio-analysis proxy server for 12 Keys Interactive Guitar Studio.
-Serves the static studio on port 8142 plus two local read-only endpoints:
-  - GET /api/yt-resolve?q=<youtube_url_or_id_or_search>
-  - GET /api/yt-stream?v=<11-char-video-id>
-Uses installed yt-dlp with strict input validation and zero shell=True calls.
+Local static preview server for 12 Keys Interactive Guitar Studio.
+Serves the static studio (default port 8142) plus:
+  - POST /api/chord-timeline  (saves chord timestamps, names, and key JSON only; zero YouTube audio)
+Legacy GET /api/yt-resolve and GET /api/yt-stream permanently return 410 GONE for YouTube ToS compliance.
 """
 
 import json
+import math
 import mimetypes
 import os
 import re
-import subprocess
 import sys
 import urllib.parse
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-CACHE_DIR = os.path.join(ROOT_DIR, '.cache', 'yt')
-os.makedirs(CACHE_DIR, exist_ok=True)
+TIMELINES_DIR = os.path.join(ROOT_DIR, 'timelines')
+os.makedirs(TIMELINES_DIR, exist_ok=True)
 
 VIDEO_ID_RE = re.compile(r'^[A-Za-z0-9_-]{11}$')
-YT_URL_PATTERNS = [
-    re.compile(r'(?:v=|/embed/|/shorts/|youtu\.be/)([A-Za-z0-9_-]{11})'),
-]
 
 # Ensure crisp MIME types on Windows
 mimetypes.add_type('application/javascript', '.js')
@@ -35,106 +31,18 @@ mimetypes.add_type('audio/mp4', '.m4a')
 mimetypes.add_type('audio/mpeg', '.mp3')
 
 
-def extract_video_id(raw_query: str):
-    q = (raw_query or '').strip()
-    if VIDEO_ID_RE.match(q):
-        return q
-    for pat in YT_URL_PATTERNS:
-        m = pat.search(q)
-        if m:
-            return m.group(1)
-    return None
-
-
-def find_cached_audio(vid: str):
-    for ext in ('webm', 'm4a', 'opus', 'mp3', 'ogg'):
-        p = os.path.join(CACHE_DIR, f'{vid}.{ext}')
-        if os.path.isfile(p) and os.path.getsize(p) > 4096:
-            return p
-    return None
-
-
-def resolve_and_cache_youtube(raw_query: str):
-    q = (raw_query or '').strip()
-    if not q or len(q) > 220:
-        raise ValueError('Please enter a valid YouTube URL, video ID, or song search.')
-
-    vid = extract_video_id(q)
-    target = f'https://www.youtube.com/watch?v={vid}' if vid else f'ytsearch1:{q}'
-
-    # Check metadata cache first when direct ID is supplied
-    meta_path = os.path.join(CACHE_DIR, f'{vid}.json') if vid else None
-    if vid and meta_path and os.path.isfile(meta_path) and find_cached_audio(vid):
-        with open(meta_path, 'r', encoding='utf-8') as f:
-            meta = json.load(f)
-        meta['streamUrl'] = f'/api/yt-stream?v={vid}'
-        meta['cached'] = True
-        return meta
-
-    # Fetch metadata JSON via yt-dlp (safe arg list, no shell)
-    proc = subprocess.run(
-        ['yt-dlp', '--no-warnings', '--no-playlist', '--dump-single-json', target],
-        capture_output=True,
-        text=True,
-        timeout=35,
-        check=False,
-    )
-    if proc.returncode != 0 or not proc.stdout.strip():
-        err = (proc.stderr or 'yt-dlp metadata lookup failed').strip().splitlines()[-1]
-        raise RuntimeError(err)
-
-    info = json.loads(proc.stdout)
-    if 'entries' in info and info['entries']:
-        info = info['entries'][0]
-
-    vid = info.get('id', '')
-    if not VIDEO_ID_RE.match(vid):
-        raise RuntimeError('Could not resolve a valid YouTube video ID.')
-
-    meta = {
-        'id': vid,
-        'title': info.get('title') or vid,
-        'uploader': info.get('uploader') or info.get('channel') or 'YouTube',
-        'duration': int(info.get('duration') or 0),
-        'playableInEmbed': bool(info.get('playable_in_embed', True)),
-        'streamUrl': f'/api/yt-stream?v={vid}',
-    }
-
-    # Download lightweight audio-only stream if not already cached
-    # Prefer WebM Opus (249/250/251) because Chromium always decodes WebM Opus natively
-    if not find_cached_audio(vid):
-        out_tmpl = os.path.join(CACHE_DIR, f'{vid}.%(ext)s')
-        dl = subprocess.run(
-            [
-                'yt-dlp',
-                '--no-warnings',
-                '--no-playlist',
-                '-f', '249/250/251/bestaudio[ext=webm]/139/140/bestaudio[ext=m4a]/bestaudio',
-                '-o', out_tmpl,
-                f'https://www.youtube.com/watch?v={vid}',
-            ],
-            capture_output=True,
-            text=True,
-            timeout=90,
-            check=False,
-        )
-        if dl.returncode != 0 or not find_cached_audio(vid):
-            err = (dl.stderr or 'Audio download failed').strip().splitlines()[-1]
-            raise RuntimeError(err)
-
-    with open(os.path.join(CACHE_DIR, f'{vid}.json'), 'w', encoding='utf-8') as f:
-        json.dump(meta, f, ensure_ascii=False, indent=2)
-
-    meta['cached'] = False
-    return meta
-
-
 class StudioRequestHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT_DIR, **kwargs)
 
     def log_message(self, fmt, *args):
         sys.stderr.write(f'[studio] {self.address_string()} - {fmt % args}\n')
+
+    def end_headers(self):
+        path = urllib.parse.urlparse(self.path).path.lower()
+        if path.endswith(('.html', '.js', '.mjs', '.css')) or path == '/':
+            self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
+        super().end_headers()
 
     def send_json(self, status_code: int, payload: dict):
         raw = json.dumps(payload, ensure_ascii=False).encode('utf-8')
@@ -148,75 +56,166 @@ class StudioRequestHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
 
+        if parsed.path == '/favicon.ico':
+            self.send_response(HTTPStatus.NO_CONTENT)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
+
+        # Legacy YouTube audio endpoints are permanently removed for YouTube ToS compliance.
+        # Use the official YouTube embed + timelines/{id}.json + Local Audio / Live Tab Audio.
         if parsed.path == '/api/yt-resolve':
-            params = urllib.parse.parse_qs(parsed.query)
-            q = params.get('q', [''])[0]
-            try:
-                meta = resolve_and_cache_youtube(q)
-                self.send_json(HTTPStatus.OK, meta)
-            except Exception as exc:
-                self.send_json(HTTPStatus.BAD_REQUEST, {'error': str(exc)})
+            self.send_json(
+                HTTPStatus.GONE,
+                {
+                    'error': (
+                        'YouTube audio downloading/resolving is permanently removed for ToS compliance. '
+                        'Load the official embed, then use a saved timeline, Local Audio, or Live Tab Audio.'
+                    ),
+                },
+            )
             return
 
         if parsed.path == '/api/yt-stream':
-            params = urllib.parse.parse_qs(parsed.query)
-            vid = params.get('v', [''])[0]
-            if not VIDEO_ID_RE.match(vid):
-                self.send_json(HTTPStatus.BAD_REQUEST, {'error': 'Invalid video ID'})
-                return
-            audio_path = find_cached_audio(vid)
-            if not audio_path:
-                self.send_json(HTTPStatus.NOT_FOUND, {'error': 'Audio not cached yet'})
-                return
-            self.serve_range_file(audio_path)
+            self.send_json(
+                HTTPStatus.GONE,
+                {
+                    'error': (
+                        'YouTube audio streaming is permanently removed for ToS compliance. '
+                        'Use a saved timeline, Local Audio, or Live Tab Audio.'
+                    ),
+                },
+            )
             return
 
         super().do_GET()
 
-    def serve_range_file(self, file_path: str):
-        file_size = os.path.getsize(file_path)
-        ctype, _ = mimetypes.guess_type(file_path)
-        ctype = ctype or 'application/octet-stream'
-
-        range_header = self.headers.get('Range')
-        start = 0
-        end = file_size - 1
-        status = HTTPStatus.OK
-
-        if range_header and range_header.startswith('bytes='):
-            parts = range_header.replace('bytes=', '').split('-')
-            if parts[0]:
-                start = int(parts[0])
-            if len(parts) > 1 and parts[1]:
-                end = min(int(parts[1]), file_size - 1)
-            status = HTTPStatus.PARTIAL_CONTENT
-
-        length = max(0, end - start + 1)
-        self.send_response(status)
-        self.send_header('Content-Type', ctype)
-        self.send_header('Accept-Ranges', 'bytes')
-        self.send_header('Content-Length', str(length))
-        if status == HTTPStatus.PARTIAL_CONTENT:
-            self.send_header('Content-Range', f'bytes {start}-{end}/{file_size}')
-        self.send_header('Cache-Control', 'public, max-age=86400')
-        self.end_headers()
-
-        with open(file_path, 'rb') as f:
-            f.seek(start)
-            remaining = length
-            while remaining > 0:
-                chunk = f.read(min(65536, remaining))
-                if not chunk:
-                    break
+    def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path != '/api/chord-timeline':
+            self.send_json(HTTPStatus.NOT_FOUND, {'error': 'Unknown endpoint'})
+            return
+        length = int(self.headers.get('Content-Length') or 0)
+        if length <= 0 or length > 1_500_000:
+            self.send_json(HTTPStatus.BAD_REQUEST, {'error': 'Timeline body is empty or too large.'})
+            return
+        try:
+            payload = json.loads(self.rfile.read(length).decode('utf-8'))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            self.send_json(HTTPStatus.BAD_REQUEST, {'error': 'Timeline must be JSON.'})
+            return
+        vid = str(payload.get('id') or '')
+        segments = payload.get('segments')
+        if not VIDEO_ID_RE.match(vid) or not isinstance(segments, list) or not segments:
+            self.send_json(HTTPStatus.BAD_REQUEST, {'error': 'Timeline needs a video id and chord segments.'})
+            return
+        # Keep only the fields a static/S3 page needs. No audio is stored.
+        slim_segments = []
+        for seg in segments[:4000]:
+            if not isinstance(seg, dict):
+                continue
+            try:
+                start = float(seg.get('start', 0))
+                end = float(seg.get('end', start))
+            except (TypeError, ValueError):
+                continue
+            if not (math.isfinite(start) and math.isfinite(end)):
+                continue
+            seg_doc = {
+                'start': round(start, 3),
+                'end': round(end, 3),
+                'symbol': str(seg.get('symbol') or '?')[:24],
+                'roman': str(seg.get('roman') or '')[:16],
+                'func': str(seg.get('func') or 'tonic')[:16],
+                'id': str(seg.get('id') or '')[:32],
+                'chordToneNames': [
+                    str(name)[:8] for name in (seg.get('chordToneNames') or [])[:8]
+                ],
+            }
+            raw_root_pc = seg.get('rootPc')
+            if raw_root_pc is not None and not isinstance(raw_root_pc, bool):
                 try:
-                    self.wfile.write(chunk)
-                except (BrokenPipeError, ConnectionResetError):
-                    break
-                remaining -= len(chunk)
+                    parsed_pc = int(raw_root_pc)
+                    is_exact_int = (
+                        not isinstance(raw_root_pc, float) or raw_root_pc == parsed_pc
+                    )
+                    if is_exact_int and 0 <= parsed_pc <= 11:
+                        seg_doc['rootPc'] = parsed_pc
+                except (TypeError, ValueError):
+                    pass
+            raw_quality = seg.get('quality')
+            if raw_quality is not None:
+                quality_str = str(raw_quality).strip()[:16]
+                if quality_str:
+                    seg_doc['quality'] = quality_str
+            slim_segments.append(seg_doc)
+        if not slim_segments:
+            self.send_json(HTTPStatus.BAD_REQUEST, {'error': 'No usable chord segments.'})
+            return
+        try:
+            duration = float(payload.get('duration') or slim_segments[-1]['end'])
+            key_confidence = float(payload.get('keyConfidence') or 0)
+        except (TypeError, ValueError):
+            self.send_json(HTTPStatus.BAD_REQUEST, {'error': 'Invalid numeric metadata.'})
+            return
+        if not math.isfinite(duration):
+            duration = slim_segments[-1]['end']
+        if not math.isfinite(key_confidence):
+            key_confidence = 0.0
+        doc = {
+            'id': vid,
+            'title': str(payload.get('title') or vid)[:180],
+            'uploader': str(payload.get('uploader') or '')[:120],
+            'duration': duration,
+            'keyId': str(payload.get('keyId') or '')[:16],
+            'focusMode': str(payload.get('focusMode') or 'major')[:16],
+            'keyLabel': str(payload.get('keyLabel') or '')[:80],
+            'keyConfidence': key_confidence,
+            'segments': slim_segments,
+        }
+        raw_key_changes = payload.get('keyChanges')
+        if isinstance(raw_key_changes, list):
+            key_changes = []
+            for kc in raw_key_changes[:100]:
+                if not isinstance(kc, dict):
+                    continue
+                try:
+                    kc_time = float(kc.get('time', 0))
+                    kc_conf = float(kc.get('confidence', 0))
+                except (TypeError, ValueError):
+                    continue
+                if not (math.isfinite(kc_time) and math.isfinite(kc_conf)):
+                    continue
+                kc_key_id = str(kc.get('keyId') or '').strip()[:16]
+                if not kc_key_id:
+                    continue
+                key_changes.append({
+                    'time': round(max(0.0, kc_time), 3),
+                    'keyId': kc_key_id,
+                    'focusMode': str(kc.get('focusMode') or 'major').strip()[:16],
+                    'keyLabel': str(kc.get('keyLabel') or '').strip()[:80],
+                    'confidence': round(max(0.0, min(1.0, kc_conf)), 4),
+                })
+            if key_changes:
+                doc['keyChanges'] = key_changes
+        timelines_root = os.path.realpath(TIMELINES_DIR)
+        path = os.path.realpath(os.path.join(TIMELINES_DIR, f'{vid}.json'))
+        if not path.startswith(timelines_root + os.sep):
+            self.send_json(HTTPStatus.BAD_REQUEST, {'error': 'Invalid timeline path.'})
+            return
+        with open(path, 'w', encoding='utf-8') as handle:
+            json.dump(doc, handle, ensure_ascii=False, indent=2)
+            handle.write('\n')
+        self.send_json(HTTPStatus.OK, {'saved': f'timelines/{vid}.json', 'segments': len(slim_segments)})
 
 
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8142
-    server = ThreadingHTTPServer(('127.0.0.1', port), StudioRequestHandler)
+    # Default to localhost-only so POST /api/chord-timeline is not exposed on the LAN by default.
+    # Pass --lan explicitly to bind all interfaces for testing from other devices.
+    host = '0.0.0.0' if '--lan' in sys.argv[2:] else '127.0.0.1'
+    server = ThreadingHTTPServer((host, port), StudioRequestHandler)
     print(f'12 Keys Guitar Studio server running at http://localhost:{port}', flush=True)
+    if host == '0.0.0.0':
+        print(f'LAN access enabled — open http://<your-lan-ip>:{port} from other devices', flush=True)
     server.serve_forever()

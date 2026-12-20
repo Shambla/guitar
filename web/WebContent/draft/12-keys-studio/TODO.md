@@ -1,6 +1,6 @@
 # TODO — 12 Keys studio
 
-Shared checklist for Brian + teammate. Docs / wiring / ops first — don’t treat as a green light to casually rewrite all of `js/*`.
+Shared checklist for Brian + teammate. Docs / wiring / ops first — don’t treat as a green light to casually rewrite all of `js/*`. See [`COMPETITIVE_STRATEGY.md`](COMPETITIVE_STRATEGY.md) for the Chordify competitive teardown & 5-pillar product roadmap.
 
 ## Product / UX ideas (improv guitar app)
 
@@ -9,9 +9,13 @@ Shared checklist for Brian + teammate. Docs / wiring / ops first — don’t tre
 3. Longer run: drums, electric bass, banjo, mandolin, etc.
 4. MIDI Manipulator eventually if we scan for MIDI — regulatory/legal caution if scanning a melody and displaying it. Chords (esp. simple/famous progressions) are more fair game. MIDI Manipulator may stay a **secondary, nearby** surface with a toggle labeled something like “Tools for composers/arrangers.” Perhaps need for the drums so that drum music is scanned.
 5. Need lookahead visuals so that users can time drum or guitar notes. A song said B minor chord, which was correct but it waas hard to know how long it would last? 1 beat 8 beats? Made me feel on edge to much. Scrolling lookahead visuals. Look at piano player Youtube videos to sort of get that vibe.
+    - **In progress (swarm sprint):** Upgrading `#yt-timeline` to a **48px time-proportional scrolling lookahead ribbon** (Blue/Yellow/Red functional coding, fixed playhead needle, `performance.now()` interpolation, active-block drain fill, click-to-seek) + **1s Fretboard Ghost Preview** (`.next-chord-ghost-ring` dashed rings on upcoming chord tones). Follow-up: 4-beat bar rails + `3-2-1` count-off (see [`COMPETITIVE_STRATEGY.md`](COMPETITIVE_STRATEGY.md)).
 6. Bug with server.py where it saved stuff on local but doeesnt work with the redeploy? Some menu items like load and analyze are obsolete because they don't work any more? Workaround: One clean workaround that works on S3 with zero YouTube audio stored is **pre-saved chord timelines** (tiny JSON files with just timestamps, chord names, and key) for your most-requested YouTube songs. Which makes sense because chordify is sort of like that, and if it's a rare song no one has don't before you have to analyze it into a json first.
+    - Workflow: analyze (Local Audio / Live Tab) → Save → file lands in `12-keys-guitar-studio/timelines/{id}.json` → **commit that JSON** on `feat/yt-chord-timelines` (see `timelines/README.md`). Redeploy / static host then serves instant Load.
+    - **In progress (swarm sprint):** **3-tier cold start + `onError` guard** — `./timelines/{id}.json` → `localStorage` (`yt_tl_{id}`, 40-song LRU cache) with `cleanTimelineSegments()` (`<0.6s` flicker merge) & `detectKeyFromChroma()` key inference → Local Audio / Live Tab capture + `POST ./api/chord-timeline` (preserving `rootPc`, `quality`, and `keyChanges`). Official embed `onError` catches YouTube Error `100/101/150` with actionable fallback guidance. Cleaned `timelines/IMU0ctb7E60.json`.
 7. Scale didn't really update properly with songs that change key? It stand on A minor the entire time on the seecond indigo la end song even though it ended up having a lot of sharps later?
-8. Name change? Tasty Jams? **Play Over It: Music Improv for Any Song on YouTube**.
+    - **In progress (swarm sprint):** **Sliding-window modulation tracking + borrowed-tone overlay** — 14s Krumhansl–Schmuckler sliding window (`2s` hop, hysteresis `> 0.12` for `>= 6s`) returns `keyChanges` from `analyzeAudioBuffer()`, `#chk-yt-autosync` updates key/mode with a non-blocking `.yt-mod-toast` badge, and non-diatonic chord tones render as `.is-borrowed-target` badges across frets `0..12`.
+8. Name change? Tasty Jams? **Play Over It** *(branding note: keep "YouTube" / "YT" out of the product name itself to comply with YouTube branding guidelines — say "compatible with YouTube" in plain description copy instead).*
 9. Could add piano player, too, low priority. 
 
 
@@ -24,7 +28,7 @@ Shared checklist for Brian + teammate. Docs / wiring / ops first — don’t tre
 - [x] Document requirements / installs (`REQUIREMENTS.md`, `requirements.txt`)
 - [x] Local preview works: `python3 server.py 8142` → http://127.0.0.1:8142
 - [x] Click-through QA: keys / print / synth / mic (verified on `feat/studio-ux-audit-and-view-modes`, zero console errors)
-- [x] Decide: install **yt-dlp** or not — optional & local-only (static Vercel host now falls back cleanly to YouTube Embed + Live Tab Audio + Local Audio file analysis; local `.cache/yt/` capped at 60 MB / 24h)
+- [x] Remove `yt-dlp` and `.cache/yt/` audio caching from `server.py` and docs for YouTube ToS compliance (studio uses official YouTube embed + `timelines/{id}.json` + Local Audio + Live Tab Audio; `/api/yt-resolve` & `/api/yt-stream` return `410 GONE`)
 - [ ] Get live site / remote deploy path healthy (Phase 0 wiring)
 
 ---
@@ -36,7 +40,8 @@ Shared checklist for Brian + teammate. Docs / wiring / ops first — don’t tre
 - [ ] Optional prettier URL later (`/improv/` etc.) — redirect old paths; not urgent
 - [x] Mobile CSS pass
 - [ ] Soft-deprecate or keep PDF “Free gift — 12 Keys” section strategy
-- [ ] Stripe $4.99/mo: create Payment Link, paste URL, uncomment stubs (scaffolded in `index.html`)
+- [x] Stripe $4.99/mo + 7-day trial: wired test Payment Link in studio topbar (`buy.stripe.com/test_…`, plink/prod/price IDs in `index.html`)
+- [ ] Stripe **live** mode: recreate product/price/Payment Link after identity (liveness) check clears; swap URL + set success redirect to `?member=true`
 - [x] Branding rename (“Nano Banana” → Brian Streckfus — 12 Keys Guitar Studio)
 
 ---
@@ -44,7 +49,7 @@ Shared checklist for Brian + teammate. Docs / wiring / ops first — don’t tre
 ## Later / harder
 
 - [ ] Phase 2: key sync with improv-practice / practice-lab
-- [ ] Phase 3: YouTube audio proxy on a real host (or keep `server.py` laptop-only)
+- [x] ~~Phase 3: YouTube audio proxy on a real host~~ — **Dropped (won't do)**: violates YouTube ToS and risks IP blacklisting; replaced by static `timelines/{id}.json` + official embed + Local Audio / Live Tab Audio
 - [ ] Harden membership beyond `localStorage` + `?member=true` if traffic warrants
 - [ ] Push accepted studio fixes here first; mirror into site `draft/` when promoting
 

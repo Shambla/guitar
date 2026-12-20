@@ -11,7 +11,53 @@ import { noteNameToPitchClass, formatDisplayNote } from './music-theory.js';
 // Open MIDI pitches ordered Low E (string 6) -> High E (string 1)
 const OPEN_MIDIS_6_TO_1 = [40, 45, 50, 55, 59, 64];
 
+export const DIFFICULTY_TIERS = {
+  beginner: {
+    id: 'beginner',
+    label: 'Beginner',
+    shortLabel: '1 · Beginner',
+    description: 'Open chords, easy 3-string triads (no barres), and Open/Pentatonic scale focus',
+    defaultVoicing: 'triads',
+    defaultScaleFilter: 'pentatonic',
+  },
+  intermediate: {
+    id: 'intermediate',
+    label: 'Intermediate',
+    shortLabel: '2 · Interm.',
+    description: 'Key-anchored 5 CAGED positions, full E/A barres, and movable 7ths',
+    defaultVoicing: 'triads',
+    defaultScaleFilter: 'full',
+  },
+  advanced: {
+    id: 'advanced',
+    label: 'Advanced',
+    shortLabel: '3 · Advanced',
+    description: '3-Notes-Per-String (3NPS) diagonal shapes, Jazz Shell (R-3-7) & Drop-2 voicings',
+    defaultVoicing: 'jazz7',
+    defaultScaleFilter: 'full',
+  },
+  fusion: {
+    id: 'fusion',
+    label: 'Fusion',
+    shortLabel: '4 · Fusion',
+    description: 'Extended 9th/11th/13th & Quartal color voicings with modal tension targeting',
+    defaultVoicing: 'jazz7',
+    defaultScaleFilter: 'full',
+  },
+  poly_pro: {
+    id: 'poly_pro',
+    label: 'Poly Pro',
+    shortLabel: '5 · Poly Pro',
+    description: 'Polyphonic chord-melody, rootless/Drop-2 inversions, and auto minimal voice-leading',
+    defaultVoicing: 'jazz7',
+    defaultScaleFilter: 'full',
+  },
+};
+
+export const DIFFICULTY_ORDER = ['beginner', 'intermediate', 'advanced', 'fusion', 'poly_pro'];
+
 const CHORD_INTERVALS = {
+  '5': [0, 7],
   maj: [0, 4, 7],
   min: [0, 3, 7],
   dim: [0, 3, 6],
@@ -26,6 +72,7 @@ const CHORD_INTERVALS = {
 };
 
 const QUALITY_SUFFIX = {
+  '5': '5',
   maj: '',
   min: 'm',
   dim: '°',
@@ -243,6 +290,7 @@ const OPEN_VOICINGS = {
 
 // Movable shapes anchored on String 5 (root offset 0 on s5) or String 6 (root offset 0 on s6)
 const MOVABLE_S5 = {
+  '5': [-1, 0, 2, 2, -1, -1],
   maj: [-1, 0, 2, 2, 2, 0],
   min: [-1, 0, 2, 2, 1, 0],
   dim: [-1, 0, 1, 2, 1, -1],
@@ -256,6 +304,7 @@ const MOVABLE_S5 = {
 };
 
 const MOVABLE_S6 = {
+  '5': [0, 2, 2, -1, -1, -1],
   maj: [0, 2, 2, 1, 0, 0],
   min: [0, 2, 2, 0, 0, 0],
   dim: [0, 1, 2, 0, -1, -1],
@@ -270,11 +319,266 @@ const MOVABLE_S6 = {
 // String-4 root movable diminished 7th: s4=root(0), s3=b5(+1), s2=bb7(0), s1=b3(+1)
 const MOVABLE_S4_DIM7 = [-1, -1, 0, 1, 0, 1];
 
+// Beginner: Easy 3-4 string upper-register triads (no full 6-string barres; null = muted)
+const MOVABLE_EASY_S4 = {
+  maj: [null, null, 0, -1, -2, -2],  // e.g. Easy F (r4=3): x x 3 2 1 1
+  min: [null, null, 0, -2, -2, -2],  // e.g. Easy Fm (r4=3): x x 3 1 1 1
+  dim: [null, null, 0, -2, -1, -2],
+  aug: [null, null, 0, -1, -1, -2],
+};
+
+// Advanced: Jazz Shell Voicings (R-3-7, 3 fingers, zero clutter; null = muted)
+const MOVABLE_SHELL_S6 = {
+  maj7: [0, null, 1, 1, null, null],
+  m7: [0, null, 0, 0, null, null],
+  '7': [0, null, 0, 1, null, null],
+  m7b5: [0, null, 0, 0, null, null],
+  mMaj7: [0, null, 1, 0, null, null],
+  augMaj7: [0, null, 1, 1, null, null],
+  maj: [0, null, 2, 1, null, null],
+  min: [0, null, 2, 0, null, null],
+};
+
+const MOVABLE_SHELL_S5 = {
+  maj7: [null, 0, -1, 1, null, null],
+  m7: [null, 0, -2, 0, null, null],
+  '7': [null, 0, -1, 0, null, null],
+  m7b5: [null, 0, -2, 0, null, null],
+  mMaj7: [null, 0, -2, 1, null, null],
+  maj: [null, 0, -1, 2, null, null],
+  min: [null, 0, -2, 2, null, null],
+};
+
+// Advanced / Poly Pro: Drop-2 Voicings on top 4 strings (strings 4-3-2-1)
+const MOVABLE_DROP2_S4 = {
+  maj7: [null, null, 0, 2, 2, 2],
+  m7: [null, null, 0, 2, 1, 1],
+  '7': [null, null, 0, 2, 1, 2],
+  m7b5: [null, null, 0, 1, 1, 1],
+  dim7: [null, null, 0, 1, 0, 1],
+  mMaj7: [null, null, 0, 2, 2, 1],
+  augMaj7: [null, null, 0, 3, 2, 2],
+  maj: [null, null, 0, 2, 3, 2],
+  min: [null, null, 0, 2, 3, 1],
+};
+
+// Fusion / Poly Pro: Extended 9th / 11th / 13th & Neo-Soul color grips (null = muted)
+const MOVABLE_FUSION_S5 = {
+  maj7: [null, 0, -1, 1, 0, null],   // Maj9 (R-3-7-9)
+  m7: [null, 0, -2, 0, 0, null],     // m9 (R-b3-b7-9)
+  '7': [null, 0, -1, 0, 0, null],    // Dom9 (R-3-b7-9)
+  m7b5: [null, 0, 1, 0, 1, null],    // m7b5
+  mMaj7: [null, 0, -2, 1, 0, null],  // m(maj9)
+  maj: [null, 0, -1, 2, 0, null],    // add9
+  min: [null, 0, -2, 2, 0, null],    // m(add9)
+};
+
+const MOVABLE_FUSION_S6 = {
+  '7': [0, null, 0, 1, 2, null],     // Dom13 (R-b7-3-13)
+  m7: [0, null, 0, 0, -2, null],     // m11 (R-b7-b3-11)
+  maj7: [0, null, 1, 1, 2, null],    // Maj13 (R-7-3-13)
+};
+
 function applyShape(shape, rootFret) {
-  return shape.map((offset) => (offset === -1 ? -1 : rootFret + offset));
+  const out = [];
+  for (let i = 0; i < shape.length; i += 1) {
+    const offset = shape[i];
+    if (offset === null || offset === undefined) {
+      out.push(-1);
+    } else {
+      const f = rootFret + offset;
+      // Reject immediately if a relative negative offset falls below open string 0
+      if (f < 0 || f > 12) return null;
+      out.push(f);
+    }
+  }
+  return out;
 }
 
-export function buildGuitarVoicing(rootPc, quality) {
+function applyLegacyShape(shape, rootFret) {
+  const out = [];
+  for (let i = 0; i < shape.length; i += 1) {
+    const offset = shape[i];
+    if (offset === -1) {
+      out.push(-1);
+    } else {
+      const f = rootFret + offset;
+      if (f < 0 || f > 12) return null;
+      out.push(f);
+    }
+  }
+  return out;
+}
+
+function finalizeVoicing(frets, rootPc, quality, label, extraIntervals = []) {
+  if (!frets) return null;
+  for (let i = 0; i < frets.length; i += 1) {
+    if (frets[i] < -1 || frets[i] > 12) return null;
+  }
+  const playedFrets = frets.filter((f) => f > 0);
+  const minFret = playedFrets.length ? Math.min(...playedFrets) : 0;
+  const maxFret = playedFrets.length ? Math.max(...playedFrets) : 0;
+  // Ergonomic left-hand span check
+  if (playedFrets.length && maxFret - minFret > 4) return null;
+
+  const baseFret = maxFret <= 4 ? 1 : minFret;
+  const centerFret = playedFrets.length ? (minFret + maxFret) / 2 : 0;
+
+  const midis = [];
+  frets.forEach((f, idx) => {
+    if (f >= 0) midis.push(OPEN_MIDIS_6_TO_1[idx] + f);
+  });
+  if (midis.length < 3) return null;
+
+  const baseIntervals = CHORD_INTERVALS[quality] || CHORD_INTERVALS.maj;
+  const chordPcs = new Set([...baseIntervals, ...extraIntervals].map((iv) => (rootPc + iv) % 12));
+
+  return {
+    frets,
+    baseFret,
+    centerFret,
+    midis,
+    chordPcs,
+    rootPc,
+    positionLabel: label,
+  };
+}
+
+/**
+ * Generate all ergonomic, playable guitar voicing positions for (rootPc, quality)
+ * ordered appropriately for the selected difficulty tier (beginner -> poly_pro).
+ */
+export function buildGuitarVoicings(rootPc, quality, difficulty = 'intermediate') {
+  const candidates = [];
+  const seen = new Set();
+
+  const pushCandidate = (frets, label, extraIntervals = []) => {
+    if (!frets) return;
+    const key = frets.join(',');
+    if (seen.has(key)) return;
+    const v = finalizeVoicing(frets, rootPc, quality, label, extraIntervals);
+    if (v) {
+      seen.add(key);
+      candidates.push(v);
+    }
+  };
+
+  const openKey = `${rootPc}:${quality}`;
+  const r6 = (rootPc - 4 + 12) % 12;
+  const r5 = (rootPc - 9 + 12) % 12;
+  const r4 = (rootPc - 2 + 12) % 12;
+
+  const isFullBarre = (frets) => frets && frets.filter((f) => f > 0).length >= 5 && !frets.includes(0);
+
+  const tryOpen = (skipFullBarres = false) => {
+    const ov = OPEN_VOICINGS[openKey];
+    if (ov && (!skipFullBarres || !isFullBarre(ov))) {
+      pushCandidate([...ov], 'Open');
+    }
+  };
+  const tryEasy = () => {
+    if (MOVABLE_EASY_S4[quality]) {
+      pushCandidate(applyShape(MOVABLE_EASY_S4[quality], r4), 'Easy 3-Str');
+      if (r4 + 12 <= 12) pushCandidate(applyShape(MOVABLE_EASY_S4[quality], r4 + 12), 'Easy High');
+    }
+  };
+  const tryBarres = () => {
+    if (quality === 'dim7') {
+      const dimBase = r4 % 3;
+      pushCandidate(applyLegacyShape(MOVABLE_S4_DIM7, dimBase), 'Dim7 Low');
+      pushCandidate(applyLegacyShape(MOVABLE_S4_DIM7, dimBase + 3), 'Dim7 Mid');
+      pushCandidate(applyLegacyShape(MOVABLE_S4_DIM7, dimBase + 6), 'Dim7 High');
+      return;
+    }
+    if (MOVABLE_S6[quality]) pushCandidate(applyLegacyShape(MOVABLE_S6[quality], r6 === 0 ? 12 : r6), 'E-Shape');
+    if (MOVABLE_S5[quality]) pushCandidate(applyLegacyShape(MOVABLE_S5[quality], r5 === 0 ? 12 : r5), 'A-Shape');
+  };
+  const tryShells = () => {
+    if (MOVABLE_SHELL_S6[quality]) pushCandidate(applyShape(MOVABLE_SHELL_S6[quality], r6 === 0 ? 12 : r6), 'Shell 6');
+    if (MOVABLE_SHELL_S5[quality]) pushCandidate(applyShape(MOVABLE_SHELL_S5[quality], r5), 'Shell 5');
+  };
+  const tryDrop2 = () => {
+    if (MOVABLE_DROP2_S4[quality]) {
+      pushCandidate(applyShape(MOVABLE_DROP2_S4[quality], r4), 'Drop-2');
+      if (r4 === 0) pushCandidate(applyShape(MOVABLE_DROP2_S4[quality], 12), 'Drop-2 High');
+    }
+  };
+  const tryFusion = () => {
+    if (MOVABLE_FUSION_S5[quality]) {
+      pushCandidate(applyShape(MOVABLE_FUSION_S5[quality], r5), 'Ext 9th', [2]);
+    }
+    if (MOVABLE_FUSION_S6[quality]) {
+      const extInterval = quality === 'm7' ? [5] : [9];
+      pushCandidate(applyShape(MOVABLE_FUSION_S6[quality], r6 === 0 ? 12 : r6), quality === 'm7' ? 'Ext 11th' : 'Ext 13th', extInterval);
+    }
+  };
+
+  if (quality === '5') {
+    if (r6 === 0) pushCandidate([0, 2, 2, -1, -1, -1], 'Open E5');
+    if (r5 === 0) pushCandidate([-1, 0, 2, 2, -1, -1], 'Open A5');
+    if (r4 === 0) pushCandidate([-1, -1, 0, 2, 3, -1], 'Open D5');
+    pushCandidate(applyLegacyShape(MOVABLE_S6['5'], r6 === 0 ? 12 : r6), 'Power 6');
+    pushCandidate(applyLegacyShape(MOVABLE_S5['5'], r5 === 0 ? 12 : r5), 'Power 5');
+    return candidates;
+  }
+
+  if (difficulty === 'beginner') {
+    // True no-barre first: open chords without full 6-string barres, then Easy 3-Str (e.g. Easy F: xx3211), then barres as fallback
+    tryOpen(true);
+    tryEasy();
+    tryOpen(false);
+    tryBarres();
+  } else if (difficulty === 'intermediate') {
+    tryOpen(false);
+    tryBarres();
+    tryDrop2();
+  } else if (difficulty === 'advanced') {
+    tryShells();
+    tryDrop2();
+    tryBarres();
+    tryOpen(false);
+  } else if (difficulty === 'fusion') {
+    tryFusion();
+    tryDrop2();
+    tryShells();
+    tryBarres();
+  } else {
+    // poly_pro: prioritize Drop-2, Extensions, Shells, and Barres for smooth voice-leading across the neck
+    tryDrop2();
+    tryFusion();
+    tryShells();
+    tryBarres();
+    tryOpen(false);
+  }
+
+  // Fallback guarantee: always return at least 1 voicing
+  if (!candidates.length) {
+    const fallback = buildGuitarVoicing(rootPc, quality);
+    candidates.push({ ...fallback, centerFret: fallback.baseFret, positionLabel: 'Standard' });
+  }
+
+  return candidates;
+}
+
+/**
+ * Pick the voicing whose average fret position is closest to targetCenterFret
+ * for smooth minimal-movement voice leading in Poly Pro mode.
+ */
+export function pickVoiceLedVoicingIndex(voicings, targetCenterFret = 5) {
+  if (!voicings || !voicings.length) return 0;
+  let bestIdx = 0;
+  let bestDist = Infinity;
+  voicings.forEach((v, idx) => {
+    const dist = Math.abs((v.centerFret ?? v.baseFret) - targetCenterFret);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestIdx = idx;
+    }
+  });
+  return bestIdx;
+}
+
+function buildGuitarVoicing(rootPc, quality) {
   const openKey = `${rootPc}:${quality}`;
   let frets;
 
@@ -292,11 +596,11 @@ export function buildGuitarVoicing(rootPc, quality) {
     const canS5 = Boolean(MOVABLE_S5[quality]);
 
     if (canS6 && (!canS5 || (r6 >= 1 && r6 <= 7 && (r5 === 0 || r6 <= r5)))) {
-      frets = applyShape(MOVABLE_S6[quality], r6);
+      frets = applyLegacyShape(MOVABLE_S6[quality], r6) || [0, 2, 2, 1, 0, 0];
     } else if (canS5) {
-      frets = applyShape(MOVABLE_S5[quality], r5);
+      frets = applyLegacyShape(MOVABLE_S5[quality], r5) || [-1, 0, 2, 2, 2, 0];
     } else {
-      frets = applyShape(MOVABLE_S6[quality], r6);
+      frets = applyLegacyShape(MOVABLE_S6[quality], r6) || [0, 2, 2, 1, 0, 0];
     }
   }
 
@@ -322,9 +626,18 @@ export function buildGuitarVoicing(rootPc, quality) {
   };
 }
 
-export function getDiatonicChords(ctx, voicingStyle = 'triads') {
+export function getDiatonicChords(ctx, voicingStyle = 'triads', options = {}) {
+  const {
+    difficulty = 'intermediate',
+    positionOverrides = {},
+    voiceLeadCenter = null,
+  } = options;
   const modeSpec = MODE_CHORD_SPECS[ctx.focusMode] || MODE_CHORD_SPECS.major;
-  const list = voicingStyle === 'jazz7' ? modeSpec.jazz7 : modeSpec.triads;
+  const list = voicingStyle === 'jazz7'
+    ? modeSpec.jazz7
+    : voicingStyle === 'power5'
+      ? modeSpec.triads.map((t) => ({ roman: `${t.roman.replace(/[°+]/g, '').toUpperCase()}5`, quality: '5' }))
+      : modeSpec.triads;
 
   return list.map((item, idx) => {
     const rootSpelling = ctx.activeScale[idx];
@@ -332,7 +645,16 @@ export function getDiatonicChords(ctx, voicingStyle = 'triads') {
     const rootPc = noteNameToPitchClass(rootSpelling);
     const func = modeSpec.funcs[idx];
     const symbol = `${rootDisplay}${QUALITY_SUFFIX[item.quality] || ''}`;
-    const voicing = buildGuitarVoicing(rootPc, item.quality);
+    const voicings = buildGuitarVoicings(rootPc, item.quality, difficulty);
+
+    let activePosIdx = 0;
+    if (typeof positionOverrides[idx] === 'number') {
+      activePosIdx = ((positionOverrides[idx] % voicings.length) + voicings.length) % voicings.length;
+    } else if (difficulty === 'poly_pro' && typeof voiceLeadCenter === 'number') {
+      activePosIdx = pickVoiceLedVoicingIndex(voicings, voiceLeadCenter);
+    }
+
+    const voicing = voicings[activePosIdx] || voicings[0];
 
     // Collect readable chord tone names from the active scale
     const chordToneNames = ctx.activeScale
@@ -348,6 +670,8 @@ export function getDiatonicChords(ctx, voicingStyle = 'triads') {
       rootSpelling,
       rootDisplay,
       chordToneNames,
+      voicings,
+      activePosIdx,
       ...voicing,
     };
   });
@@ -376,6 +700,7 @@ export function getProgressionPresets(focusMode = 'major') {
   if (focusMode === 'mixolydian') {
     return [
       { id: 'mixoRock', label: 'Classic Rock (I – VII – IV – I)', degrees: [0, 6, 3, 0] },
+      { id: 'blues12', label: '12-Bar Blues (I – IV – I – V – IV – I)', degrees: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4] },
       { id: 'mixoJam', label: 'Jam Band (I – v – IV – VII)', degrees: [0, 4, 3, 6] },
     ];
   }
@@ -403,6 +728,7 @@ export function getProgressionPresets(focusMode = 'major') {
   }
   return [
     { id: 'pop', label: 'Pop Anthem (I – V – vi – IV)', degrees: [0, 4, 5, 3] },
+    { id: 'blues12', label: '12-Bar Blues (I – IV – I – V – IV – I)', degrees: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4] },
     { id: 'jazz', label: 'Jazz Turnaround (ii – V – I – vi)', degrees: [1, 4, 0, 5] },
     { id: 'classic', label: 'Classic Cadence (I – IV – V – I)', degrees: [0, 3, 4, 0] },
     { id: 'axis', label: 'Axis Flow (vi – IV – I – V)', degrees: [5, 3, 0, 4] },
@@ -500,4 +826,86 @@ export function renderMiniChordSVG(chord) {
   });
 
   return svg;
+}
+
+/**
+ * Normalize detector / JSON chord objects so fretboard targeting + mini diagrams work.
+ * Live Tab and saved timelines often have names/tones but no frets or a non-Set chordPcs.
+ */
+export function normalizeChordPcs(rawPcs, rootPc = 0, quality = 'maj') {
+  if (rawPcs instanceof Set) return rawPcs;
+  if (Array.isArray(rawPcs)) return new Set(rawPcs.map((n) => Number(n)).filter((n) => Number.isFinite(n)));
+  if (rawPcs && typeof rawPcs === 'object') {
+    const vals = Object.values(rawPcs).map((n) => Number(n)).filter((n) => Number.isFinite(n));
+    if (vals.length) return new Set(vals);
+  }
+  const intervals = CHORD_INTERVALS[quality] || CHORD_INTERVALS.maj;
+  return new Set(intervals.map((iv) => (Number(rootPc) + iv) % 12));
+}
+
+/**
+ * Attach a playable guitar voicing (frets / baseFret / midis / degreeIndex) to a detected chord.
+ */
+export function ensurePlayableChord(raw, ctx, options = {}) {
+  if (!raw) return null;
+  const { difficulty = 'intermediate', voicingStyle = 'triads' } = options;
+  const quality = raw.quality || 'maj';
+  const rootPc = Number.isFinite(raw.rootPc) ? raw.rootPc : 0;
+  const chordPcs = normalizeChordPcs(raw.chordPcs, rootPc, quality);
+
+  if (Array.isArray(raw.frets) && raw.frets.length === 6 && Number.isFinite(raw.baseFret)) {
+    return {
+      ...raw,
+      rootPc,
+      quality,
+      chordPcs,
+      frets: raw.frets,
+      baseFret: raw.baseFret,
+    };
+  }
+
+  if (ctx) {
+    const pool = [
+      ...getDiatonicChords(ctx, voicingStyle, { difficulty }),
+      ...(voicingStyle === 'triads' ? getDiatonicChords(ctx, 'jazz7', { difficulty }) : []),
+    ];
+    const match = pool.find((ch) => ch.rootPc === rootPc && ch.quality === quality)
+      || pool.find((ch) => ch.rootPc === rootPc && (quality === 'maj' ? ch.quality === 'maj' : ch.quality.startsWith(quality[0])));
+    if (match && Array.isArray(match.frets)) {
+      return {
+        ...raw,
+        rootPc,
+        quality: match.quality,
+        chordPcs: match.chordPcs || chordPcs,
+        frets: match.frets,
+        baseFret: match.baseFret,
+        midis: match.midis,
+        degreeIndex: match.degreeIndex,
+        positionLabel: match.positionLabel,
+        roman: raw.roman && raw.roman !== 'chr' ? raw.roman : match.roman,
+        func: raw.func || match.func,
+        symbol: raw.symbol || match.symbol,
+        chordToneNames: (raw.chordToneNames && raw.chordToneNames.length)
+          ? raw.chordToneNames
+          : match.chordToneNames,
+      };
+    }
+  }
+
+  const voicings = buildGuitarVoicings(rootPc, quality, difficulty);
+  const voicing = voicings[0];
+  if (!voicing) {
+    return { ...raw, rootPc, quality, chordPcs };
+  }
+  return {
+    ...raw,
+    rootPc,
+    quality,
+    chordPcs: voicing.chordPcs || chordPcs,
+    frets: voicing.frets,
+    baseFret: voicing.baseFret,
+    midis: voicing.midis,
+    positionLabel: voicing.positionLabel,
+    centerFret: voicing.centerFret,
+  };
 }

@@ -1,7 +1,7 @@
 # Requirements — 12 Keys Interactive Guitar Studio
 
-**Status:** draft / local only. Do not deploy from this folder.  
-**Code:** unchanged — this file documents what the app already needs.
+**Status:** local / draft preview. Not a production deploy by itself.  
+**Code:** this file documents what the app already needs — no forced rewrites.
 
 ---
 
@@ -11,10 +11,9 @@
 |--------|--------|--------|
 | Fretboard, keys, modes, chords, synth, print PDF | Browser only | Open via any static HTTP server (or `server.py`) |
 | Mic pitch tuner | Browser + mic permission | No install |
-| YouTube embed play-along | Browser + network | iframe API; no local install |
-| YouTube **audio resolve / chord-detect stream** | `server.py` + **`yt-dlp` on PATH** | Optional; static studio works without it |
+| YouTube embed play-along & chord timelines | Browser + network | Official iframe API + `timelines/{id}.json` (zero audio stored); Local Audio / Live Tab Audio work client-side |
 
-There is **no remote production server requirement** to preview the draft on your Mac. A remote server is only for later (live site / optional YouTube proxy).
+No remote production server or YouTube audio downloader is required. Static hosting serves the studio and `timelines/{id}.json` directly.
 
 ---
 
@@ -22,70 +21,32 @@ There is **no remote production server requirement** to preview the draft on you
 
 ### Required for local preview (static + most of the studio)
 
-| Item | Your machine (checked 2026-12-16) | Notes |
-|------|-----------------------------------|--------|
-| Python 3 | ✅ `/usr/bin/python3` → **3.9.6** | Friend’s README says 3.10+; `server.py` uses **stdlib only** and runs on 3.9 |
-| Modern browser | Chrome / Safari / Firefox | ES modules (`import` in `js/`) — must be served over `http://`, not `file://` |
-
-### Optional (YouTube audio analysis APIs only)
-
-| Item | Your machine | Notes |
-|------|--------------|--------|
-| **yt-dlp** | ❌ not on PATH | Called by `server.py` as a subprocess (`yt-dlp …`). Not a pip import inside the app. |
-| ffmpeg | usually not required for the formats yt-dlp downloads here | Only if you later change formats / post-process |
+| Item | Notes |
+|------|--------|
+| Python 3 | `server.py` uses **stdlib only**. README historically said 3.10+; 3.9+ is fine for the stdlib server. |
+| Modern browser | Chrome / Safari / Firefox — ES modules must be served over `http://`, not `file://` |
 
 ### Not required
 
 - No Node / npm
-- No Python packages in `requirements.txt` (stdlib only: `http.server`, `json`, `subprocess`, …)
-- No Homebrew installs for basic local preview
+- No Python packages in `requirements.txt` (stdlib only)
+- No `yt-dlp` / `ffmpeg` (YouTube audio downloading is permanently removed for ToS compliance)
+- No Homebrew installs for local preview
 - No `gh` CLI for running the studio
 
 ---
 
-## Installs (do **not** run Homebrew until you weigh it)
-
-### A) Preview only (recommended first — zero new installs)
+## Running locally (zero extra installs)
 
 ```bash
-cd /Users/olivia2/Documents/GitHub/guitar/web/WebContent/draft/12-keys-studio
+cd 12-keys-guitar-studio
 python3 server.py 8142
 ```
 
-Open: **http://127.0.0.1:8142**
-
-This serves the draft folder only. It does **not** touch live brianstreckfus.com, S3, or git remotes.
-
-### B) Optional: yt-dlp (YouTube chord-detect download)
-
-Pick **one** path when you’re ready — ask before Homebrew:
-
-1. **Homebrew** (system-wide; weigh carefully):  
-   `brew install yt-dlp`  
-2. **pipx** (isolated CLI, if you already use pipx):  
-   `pipx install yt-dlp`  
-3. **pip into a venv** (keeps it out of system Python):  
-   `python3 -m venv .venv && source .venv/bin/activate && pip install -U yt-dlp`  
-   then run `server.py` with that venv active so `yt-dlp` is on PATH.
-
-Until yt-dlp is installed, `/api/yt-resolve` and `/api/yt-stream` will fail; everything else in the studio still works.
-
-### C) Optional later: `gh` CLI
-
-Your terminals show **`gh` not installed** and brew has no `gh` keg yet.  
-Only needed for GitHub PR/issue workflows — **not** for running 12 Keys.  
-If you want it later: weigh `brew install gh` the same way (don’t install until you say go).
-
----
-
-## Network / git notes (from recent terminal checks)
-
-- Local git (`/usr/bin/git`) works; Command Line Tools present.
-- `ssh -T git@github.com` failed with hostname resolve (`-65563`) in that session — often sandbox/DNS, not “draft missing.”
-- Draft files live on disk under `WebContent/draft/` — you do **not** need GitHub online to open or run them.
+Open: **http://127.0.0.1:8142** (pass `--lan` only when you intentionally want to expose the preview server on your local network).
 
 ---
 
 ## Python deps file
 
-See `requirements.txt` — intentionally empty of pip packages; comments point at optional yt-dlp.
+See `requirements.txt` — intentionally empty of pip packages (stdlib only; YouTube audio downloading removed for ToS compliance).
