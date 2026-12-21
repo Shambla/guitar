@@ -1,6 +1,6 @@
 {
   "title": "Recent rotations",
-  "as_of": "2026-12-19",
+  "as_of": "2026-12-21",
   "ready": true,
   "history_scans": 12,
   "history_needed": 3,
@@ -8,45 +8,37 @@
   "bullish": [
     {
       "symbol": "SOXX",
-      "now_rank": 2,
+      "now_rank": 3,
       "from_rank": 25,
-      "move": 23,
-      "return_1m_pct": 5.2,
-      "blurb": "Was about #25 outside the top 10, now #2. 1-month return +5.2%."
+      "move": 22,
+      "return_1m_pct": 4.9,
+      "blurb": "Was about #25 outside the top 10, now #3. 1-month return +4.9%."
     },
     {
       "symbol": "F",
-      "now_rank": 3,
-      "from_rank": 21,
+      "now_rank": 2,
+      "from_rank": 20,
       "move": 18,
-      "return_1m_pct": 2.4,
-      "blurb": "Was about #21 outside the top 10, now #3. 1-month return +2.4%."
+      "return_1m_pct": 5.1,
+      "blurb": "Was about #20 outside the top 10, now #2. 1-month return +5.1%."
     },
     {
       "symbol": "XLK",
-      "now_rank": 6,
+      "now_rank": 5,
       "from_rank": 22,
-      "move": 16,
-      "return_1m_pct": 1.4,
-      "blurb": "Was about #22 outside the top 10, now #6. 1-month return +1.4%."
+      "move": 17,
+      "return_1m_pct": 2.7,
+      "blurb": "Was about #22 outside the top 10, now #5. 1-month return +2.7%."
     }
   ],
   "bearish": [
-    {
-      "symbol": "HYG",
-      "now_rank": 8,
-      "from_rank": 3,
-      "move": 5,
-      "return_1m_pct": -0.5,
-      "blurb": "Was about #3 in the top 3, now #8. 1-month return -0.5%."
-    },
     {
       "symbol": "INDA",
       "now_rank": 4,
       "from_rank": 1,
       "move": 3,
-      "return_1m_pct": 2.1,
-      "blurb": "Was about #1 in the top 3, now #4. 1-month return +2.1%."
+      "return_1m_pct": 2.8,
+      "blurb": "Was about #1 in the top 3, now #4. 1-month return +2.8%."
     }
   ]
 }
