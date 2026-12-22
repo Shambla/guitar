@@ -413,7 +413,6 @@
 				</div>
 			</div>
 			<div id="chatPrompts">
-				<div class="chat-prompt">What are today's top 3 buys and sells?</div>
 				<div class="chat-prompt">Do you have an arrangement for any songs written by The Beatles?</div>
 				<div class="chat-prompt">What assets are inside the ETF XLE?</div>
 				<div class="chat-prompt">What letter names are inside A harmonic minor?</div>
@@ -479,6 +478,7 @@
 
 				// Helper: Fetch top 3 buys and sells from signals.json
 				async function fetchTopSignals() {
+					return null;
 					try {
 						const response = await fetch('signals/signals.json');
 						if (!response.ok) throw new Error('Failed to fetch signals');
@@ -667,8 +667,7 @@
 				
 				// Helper: Check if message is about signals
 				function isSignalsQuery(text) {
-					const t = text.toLowerCase();
-					return t.includes('top') && (t.includes('buy') || t.includes('sell') || t.includes('signal'));
+					return false;
 				}
 				
 				// Helper: Check if message is about catalog/songs

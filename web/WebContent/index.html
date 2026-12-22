@@ -470,7 +470,6 @@
 					<li>The most beautiful guitar scales PDF you've ever seen</li>
 					<li>A soothing F Lydian (C major) backing track</li>
 					<li>A beginner-friendly arrangement of "The House of the Rising Sun" that will inspire you</li>
-					<li>A 7-day free trial of trading signals</li>
 				</ul>
 				<p class="freebie-slogan" style="color: rgba(255, 255, 255, 0.92); font-size: 15px; margin: 0 0 14px 0; line-height: 1.5; padding-left: 4px; border-left: 3px solid rgba(241, 207, 171, 0.6);">
 					Build Wealth. Create with Presence. Grow Daily.<br/>
@@ -1005,10 +1004,6 @@
 						</form>
 						<div class="email-list-message" style="margin-top: 10px; font-size: 14px; min-height: 20px;"></div>
 					</div>
-					<p style="margin-top: 22px; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, 0.72);">
-						A separate site I care about:
-						<a href="signals.html" style="color: #9ec5e8;">Trading Signals</a>
-					</p>
 				</div>
 			</div>
 		</div>
@@ -1478,7 +1473,6 @@
 				</div>
 			</div>
 			<div id="chatPrompts">
-				<div class="chat-prompt">What are today's top 3 buys and sells?</div>
 				<div class="chat-prompt">Do you have an arrangement for any songs written by The Beatles?</div>
 				<div class="chat-prompt">What assets are inside the ETF XLE?</div>
 				<div class="chat-prompt">What letter names are inside A harmonic minor?</div>
@@ -1544,6 +1538,7 @@
 
 				// Helper: Fetch top 3 buys and sells from signals.json
 				async function fetchTopSignals() {
+					return null;
 					try {
 						const response = await fetch('signals/signals.json');
 						if (!response.ok) throw new Error('Failed to fetch signals');
@@ -1732,8 +1727,7 @@
 				
 				// Helper: Check if message is about signals
 				function isSignalsQuery(text) {
-					const t = text.toLowerCase();
-					return t.includes('top') && (t.includes('buy') || t.includes('sell') || t.includes('signal'));
+					return false;
 				}
 				
 				// Helper: Check if message is about catalog/songs

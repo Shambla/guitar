@@ -176,14 +176,13 @@
 				<a href="index.html">HOME</a>
 				<a href="catalog.html">CATALOG</a>
 				<a href="shop.html" style="font-weight: bold;">SHOP</a>
-				<a href="signals.html">SIGNALS</a>
 			</div>
 		</nav>
 		
 		<div class="shop-container">
 			<div class="shop-header">
 				<h1>🛒 Shop</h1>
-				<p style="color: rgba(255, 255, 255, 0.7); font-size: 18px;">Purchase sheet music, MP3s, and trading signals subscriptions</p>
+				<p style="color: rgba(255, 255, 255, 0.7); font-size: 18px;">Purchase sheet music and MP3s</p>
 			</div>
 			
 			<div class="shop-categories">
@@ -221,27 +220,6 @@
 					</button>
 				</div>
 				
-				<!-- Trading Signals Subscription -->
-				<div class="category-card">
-					<span class="popular-badge">MOST POPULAR</span>
-					<h2>📈 Trading Signals PRO</h2>
-					<p>Premium subscription to our algorithmic trading signals with real-time alerts and analysis.</p>
-					<ul class="features-list">
-						<li>Real-time signal alerts</li>
-						<li>Crypto & Stock strategies</li>
-						<li>100+ technical indicators</li>
-						<li>Multi-timeframe analysis</li>
-						<li>Cancel anytime</li>
-					</ul>
-					<div class="price">$19.99/month</div>
-					<button class="buy-button" onclick="subscribeSignals()">
-						Start Subscription
-					</button>
-					<div class="crypto-option">
-						<p>💰 <strong>Save 20% with crypto payment</strong><br>
-						Pay with BTC, ETH, or USDT</p>
-					</div>
-				</div>
 			</div>
 			
 			<!-- Donations -->
@@ -296,37 +274,6 @@
 			async function buyMP3() {
 				alert('MP3 store coming soon! Check back soon.');
 				// TODO: Implement Stripe Checkout for MP3s
-			}
-			
-			// Trading Signals Subscription
-			async function subscribeSignals() {
-				try {
-					// Call your backend to create Stripe Checkout Session
-					const response = await fetch('/api/create-checkout-session', {
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json',
-						},
-						body: JSON.stringify({
-							priceId: 'price_SIGNALS_SUBSCRIPTION_ID', // Get from Stripe Dashboard
-							productType: 'subscription'
-						})
-					});
-					
-					const session = await response.json();
-					
-					// Redirect to Stripe Checkout
-					const result = await stripe.redirectToCheckout({
-						sessionId: session.id
-					});
-					
-					if (result.error) {
-						alert(result.error.message);
-					}
-				} catch (error) {
-					console.error('Error:', error);
-					alert('Payment system not yet configured. Please contact support.');
-				}
 			}
 			
 			// One-time Donation
