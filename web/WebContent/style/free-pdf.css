@@ -1,0 +1,109 @@
+.free-pdf-page {
+    background: #0d0d12;
+    color: #fff;
+    min-height: 100vh;
+    padding-top: 88px;
+}
+
+.free-pdf-page .content {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 18px 60px;
+}
+
+.free-pdf-card {
+    margin-top: 28px;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 12px;
+}
+
+.free-pdf-card h1 {
+    margin: 0 0 10px;
+    font-size: 28px;
+    line-height: 1.25;
+}
+
+.free-pdf-kicker {
+    margin: 0 0 8px;
+    color: #f1cfab;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.free-pdf-lead,
+.free-pdf-note,
+.free-pdf-month {
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.6;
+}
+
+.free-pdf-preview {
+    display: block;
+    width: 100%;
+    max-height: 280px;
+    object-fit: contain;
+    background: #111;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+.free-pdf-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 16px;
+}
+
+.free-pdf-form input[type="email"] {
+    flex: 1;
+    min-width: 240px;
+    padding: 12px 15px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+}
+
+.free-pdf-form button,
+.free-pdf-download {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.free-pdf-download[hidden],
+.free-pdf-form[hidden] {
+    display: none;
+}
+
+.free-pdf-message {
+    margin-top: 10px;
+    font-size: 14px;
+    min-height: 20px;
+}
+
+.free-pdf-message.success { color: #9be29b; }
+.free-pdf-message.error { color: #e8b4b4; }
+.free-pdf-message.info { color: #c9d7ff; }
+
+.free-pdf-links {
+    margin-top: 22px;
+    font-size: 14px;
+}
+
+.free-pdf-links a {
+    color: #f1cfab;
+}

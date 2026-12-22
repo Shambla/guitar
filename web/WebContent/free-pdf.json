@@ -1,0 +1,36 @@
+{
+  "timezone": "America/New_York",
+  "basinEndpoint": "https://usebasin.com/f/7c55ae649861",
+  "months": {
+    "1": "scales",
+    "2": "chords",
+    "3": "scales",
+    "4": "chords",
+    "5": "scales",
+    "6": "chords",
+    "7": "scales",
+    "8": "chords",
+    "9": "scales",
+    "10": "chords",
+    "11": "scales",
+    "12": "chords"
+  },
+  "offers": {
+    "scales": {
+      "id": "scales",
+      "title": "12 Keys",
+      "subtitle": "A print-friendly guitar scale chart for every key.",
+      "file": "giveaway/monthly/12-keys.pdf",
+      "downloadName": "12-Keys.pdf",
+      "preview": "img/previews/all-12-keys-for-guitar-scale-chart-tab-sheet-music-letter-names-smdpreview.png"
+    },
+    "chords": {
+      "id": "chords",
+      "title": "Chord Progression Generators",
+      "subtitle": "A PDF of progression-building tools for writing and jamming.",
+      "file": "giveaway/monthly/chord-progression-generators.pdf",
+      "downloadName": "Chord-Progression-Generators.pdf",
+      "preview": "img/previews/All_Chord_Progression_Generators-preview.png"
+    }
+  }
+}

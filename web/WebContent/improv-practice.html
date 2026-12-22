@@ -1875,39 +1875,29 @@
 				arrow buttons (or ← → keys), or download it free — no signup.
 			</p>
 
-			<!--
-			========================================================================
-			STRIPE MEMBERSHIP — $4.99 / month (COMMENTED OUT — flip on when ready)
-			------------------------------------------------------------------------
-			1. Stripe Dashboard → Product "12 Keys Studio" (or similar)
-			2. Price: $4.99 · Billing: Recurring · Monthly
-			3. Create Payment Link from that price
-			4. After payment → Success URL:
-			   https://brianstreckfus.com/improv-practice.html?member=true
-			5. Paste buy.stripe.com URL into STRIPE_12KEYS_MEMBERSHIP.paymentLink below
-			6. Uncomment this HTML block + the JS block near the bottom of this file
-			7. Set enabled: true
-			Optional: Customer Portal for cancel / update card
-			Tax tip: if charging US/EU, enable Stripe Tax + registrations on the Price
-			========================================================================
+			<!-- Stripe improv membership — TEST Payment Link until live mode + identity check -->
 			<section class="mp3-membership" id="12keys-membership" aria-labelledby="12keys-membership-heading">
 				<h2 id="12keys-membership-heading">12 Keys Studio — membership</h2>
 				<p>
-					Unlock the interactive studio (modes, fretboard, print packet) for
-					<strong>$4.99 / month</strong>. Cancel anytime.
+					Unlock the interactive studio for <strong>$4.99 / month</strong>.
+					Start with a <strong>7-day free trial</strong> — no card needed up front.
+					If you don’t add a card by day 7, it auto-cancels.
 				</p>
 				<p>
 					<a class="mp3-btn-primary"
 						id="12keys-stripe-subscribe"
-						href="https://buy.stripe.com/YOUR_12KEYS_MONTHLY_LINK_HERE">
-						Subscribe — $4.99 / month
+						href="https://buy.stripe.com/test_00wbJ14b58th5WZ7cP93y00"
+						target="_blank"
+						rel="noopener noreferrer"
+						title="Stripe test checkout — 7-day free trial, then $4.99/mo">
+						Start 7-day free trial
 					</a>
 				</p>
 				<p class="mp3-stripe-hint">
-					Secure checkout via Stripe. After payment you return here with membership access.
+					Secure Stripe checkout (test mode for now — no real charges).
+					Live payments need a live-mode Payment Link after the Stripe identity check clears.
 				</p>
 			</section>
-			-->
 
 			<div class="mp3-pdf-toolbar" role="group" aria-label="PDF page controls">
 				<button type="button" id="pdf-prev" aria-label="Previous page">← Prev</button>
@@ -1957,24 +1947,19 @@
 	<script src="script/mp3-downloads.js?v=20261102-60s"></script>
 	<script src="script/beauty-scales-viewer.js"></script>
 	<script>
-		/*
-		========================================================================
-		STRIPE 12 KEYS MEMBERSHIP — $4.99 / month (OFF)
-		Same Payment Link pattern as signals.html / MP3 Buy buttons.
-		Uncomment when the buy.stripe.com link exists, then set enabled: true.
-		========================================================================
 		(function () {
 			var STRIPE_12KEYS_MEMBERSHIP = {
-				enabled: false,
-				priceLabel: '$4.99/month',
-				paymentLink: 'https://buy.stripe.com/YOUR_12KEYS_MONTHLY_LINK_HERE',
+				enabled: true,
+				priceLabel: '$4.99/month · 7-day free trial',
+				paymentLink: 'https://buy.stripe.com/test_00wbJ14b58th5WZ7cP93y00',
+				paymentLinkId: 'plink_1UnVkII2HDnGpJLW1LrV83Ah',
+				productId: 'prod_VpA4neR211d1og',
+				priceId: 'price_1UnVkCI2HDnGpJLW1qflLfEb',
 				storageKey: 'bs_12keys_member',
-				successParam: 'member'
+				successParam: 'member',
+				trialDays: 7,
+				mode: 'test'
 			};
-
-			function paymentLinkReady(url) {
-				return !!(url && url.indexOf('YOUR_12KEYS_MONTHLY_LINK') === -1);
-			}
 
 			var params = new URLSearchParams(window.location.search);
 			if (params.get(STRIPE_12KEYS_MEMBERSHIP.successParam) === 'true') {
@@ -1989,11 +1974,11 @@
 			if (!STRIPE_12KEYS_MEMBERSHIP.enabled) return;
 
 			var link = document.getElementById('12keys-stripe-subscribe');
-			if (link && paymentLinkReady(STRIPE_12KEYS_MEMBERSHIP.paymentLink)) {
+			if (link && STRIPE_12KEYS_MEMBERSHIP.paymentLink) {
 				link.href = STRIPE_12KEYS_MEMBERSHIP.paymentLink;
 			}
+			window.STRIPE_12KEYS_MEMBERSHIP = STRIPE_12KEYS_MEMBERSHIP;
 		})();
-		*/
 	</script>
 	<script>
 		(function () {
