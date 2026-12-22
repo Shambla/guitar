@@ -2,6 +2,40 @@
 
 Shared checklist for Brian + teammate. Docs / wiring / ops first — don’t treat as a green light to casually rewrite all of `js/*`. See [`COMPETITIVE_STRATEGY.md`](COMPETITIVE_STRATEGY.md) for the Chordify competitive teardown & 5-pillar product roadmap.
 
+---
+
+## 👋 Note for Brian (`Rustyribcage`) — Full Plain-English Review of What We Just Added (Dec 18–21)
+
+When you pull this commit and open the studio in your browser, you’ll also see a one-time dismissible **“What’s New”** banner at the top (and a permanent changelog in [`WHATS_NEW.md`](WHATS_NEW.md)). Here is the full breakdown of everything we added, fixed, and verified across the whole repo:
+
+### 1. YouTube Terms-of-Service Safety (Zero IP-Blacklist Risk)
+- **Removed all YouTube audio downloading:** Stripped `yt-dlp` and `.cache/yt/` audio caching completely out of `server.py`. Legacy `/api/yt-resolve` and `/api/yt-stream` endpoints now permanently return `410 GONE`.
+- **Official Embed Only:** The app now uses only YouTube’s official IFrame player, automatically pauses YouTube when you hide the YouTube panel, and catches blocked/removed videos (YouTube Errors `100`/`101`/`150`) with a clear fallback message.
+- **Local Server Hardening:** `server.py` defaults to `127.0.0.1` (localhost-only) unless you explicitly pass `--lan`, validates timeline JSON strictly, and prevents path traversal.
+
+### 2. Chordify-Style Play-Along Upgrades & All of Your TODO Items (`#10–#14`)
+- **Scrolling Lookahead Chord Ribbon (`#5`):** Upgraded `#yt-timeline` to a 48px time-proportional scrolling chord ribbon with a fixed playhead needle, smooth draining active-chord bar, click-to-seek, and **1-second next-chord ghost preview rings** on the guitar fretboard.
+- **3-Tier Instant Cache (`#6`):** Loading a YouTube song checks saved `timelines/{id}.json` first, then browser `localStorage` (40-song cache), then Local Audio / Live Tab capture. Saving a timeline auto-cleans `<0.6s` flicker glitches and merges duplicate chords (shrunk `IMU0ctb7E60.json` from 337 → 150 clean segments).
+- **Modulation Tracking & Borrowed Notes (`#7`):** Added a 14-second sliding-window key tracker that auto-updates the scale when a song changes key (with a non-blocking toast badge) and highlights borrowed/out-of-key chord tones in amber on the neck.
+- **Key Accuracy & F Major / B♭ Fix (`#10`):** Fixed *indigo la End — 夏夜のマジック* (`timelines/IMU0ctb7E60.json`) to **F Major / D minor** with flat chord spellings (`B♭`, `E♭`, `G♭`) and added **79 BPM** beat-grid metadata. Added modal key profiles (`Dorian`, `Mixolydian`, `Lydian`), vocal-scoop filtering, and **1-click Circle-of-Fifths ±1 accidental / modal chips** right next to the detected key so you can flip between C Major / F Major / F Lydian in one click.
+- **Bigger Mobile-First Chord Diagrams (`#11`):** Enlarged `NOW` and `NEXT` chord diagrams (`116px`–`124px`) and fonts, added a mini fretboard diagram to `NEXT`, and moved the chord diagrams **above** the YouTube video on phones (`<= 920px`).
+- **Live Tab Audio Warning (`#12`):** Added a quick pre-flight popup before screen-sharing that reminds you to flip ON **“Also share tab audio”** (with a “Don’t show again” checkbox).
+- **Beginner 1-Position Default + Paywall Hook (`#13`):** Beginner difficulty now defaults to a single position (`Open 0–4`), your position filter is remembered, and `STRIPE_12KEYS_MEMBERSHIP.gateHigherPositions` is wired up (`false` for now — flip to `true` when ready to keep Open + Pos 2 free and gate Pos 3–5 behind the `$4.99/mo` membership).
+- **Mic Chord/Scale Hint + Optional Web MIDI (`#14`):** Live guitar mic now shows a 6-second rolling chord/scale hint (`#mic-chord-hint`), and Chrome/Edge users with a USB/Bluetooth MIDI controller get an automatic **🎹 MIDI In** button.
+
+### 3. New Practice & Sheet Music Features (Gen Jam Roadmap Steps 1–4)
+- **🎯 Guide-Tone & Beat Improv Coach:** Click **🎯 Coach** on the fretboard toolbar while playing with your guitar mic or MIDI controller. It grades every note locally in memory (**★ Guide Tone** 3rd/7th, **✓ Chord Tone**, **Scale**, or **Outside**) plus **On Beat / Off Beat** timing against the Jam Loop or any YouTube timeline that has a BPM beat grid (like `IMU0ctb7E60` at 79 BPM).
+- **Rhythmic Multi-Bar Sheet Music (`Jam Rhythm (4/4)`):** Open **Sheet Music** and switch from `Scale & TAB` to **Jam Rhythm (4/4)** to see your Jam Loop engraved with proper 4/4 half-bar ties across beat 3, half-bar beaming, key-signature accidentals, and live in-place beat highlighting during Jam Loop playback.
+- **Automatic Tempo / Beat-Grid Estimation:** Local Audio analysis now estimates BPM and first-beat phase automatically and saves optional `bpm`, `firstBeatSec`, and `beatsPerBar` fields in `timelines/*.json`.
+- **Unified Theory & `ClipV1` Shared Contract:** Consolidated duplicate note-spelling and chord-interval tables into a single source of truth (`spellPitch`, `CHORD_INTERVALS`), routed `.mid` export through a shared `ClipV1` JSON format (`js/clip-contract.js` ↔ `agents/studio_agents.py`), and added a symbolic-only local **`coach` agent** (`python agents/run_agent.py coach`) that gives structured coaching feedback from practice stats without ever touching YouTube audio.
+
+### 4. NoteSmith (`midi-manipulator/`) Cleanup & Reliability Fixes
+- **Removed ~3,000 duplicate lines:** Replaced the copied `midi_manipulator_lan_server.py` with a 50-line wrapper around `notesmith.py`, deleted the obsolete `MIDI_manipulator_XML_MASTER3.py`, defaulted LAN hosting to localhost (`127.0.0.1`), and capped the download cache (`20` files / `128 MB`).
+- **Real MIDI & MusicXML Bug Fixes:** Fixed a bug where thinning unisons could erase pitches across the whole song (now per-beat, per-channel, and skips GM drum channel 10), preserved multi-track Type 1 MIDIs and mid-score meter/key changes, fixed measure-local offset collisions in MusicXML export, fixed `bb`/`Fb`/`Cb` spellings, and made the `.bat` / `.command` launchers skip slow `pip install` when packages are already up to date.
+- **Studio Bug & Visual Fixes:** Fixed XSS-prone `innerHTML` paths, fixed `F Lydian` vs `C Lydian` modal rotation, fixed `DrumEngine` tempo-slider flam glitches, fixed `11fr` mini-chord overlap, derived the 12-bar pitch spectrum from saved timelines so it isn’t flat on load, and fixed mobile `390px` filter wrapping.
+
+---
+
 ## Product / UX ideas (improv guitar app)
 
 1. Guitar neck should stretch vertically — see it as large as possible. DONE pretty much, still slightly worth explroing though.
@@ -20,11 +54,16 @@ Shared checklist for Brian + teammate. Docs / wiring / ops first — don’t tre
 
 The above seems done but worth double checking.
 
-10. The guitar neck fretboard could match the song better. 1st Indigo la en song has Bb's but the scaale chart is showing B naturals. Maybe the scanner does really thinks B naturals are in it because the audio bar for B naturals wasa higher, but really the song uses Bbs, i dont know how to fix that. For some reason the B natural bar was louder even though it felt like it wasnt happening in the song, coould be the singing scooping with microtones, but the enter song thought B naturals. Ai can have some input on this but my mind goes to it needs to be on guard for modes, where it needs to not be music illeritate and vet that it know the difference between C Major and F Lydian and F major, and that close by guesses are probably one accidental away on the circle of fifths if my main point. Or the explanation for what happened is the code is too simple and automatically thought the first chord decides the key which happens often but not always. 
-11. Chord diagrams could be bigger. Youtube player should maybe just be below it? Larger fonts just seem better, we dont know if tons of people will view this on a cellphone so the diagrams kind of need to be front and center, everything else is just a behind the scenes param. 
-12. Remember to share with audio under live tab audio, that is an easy button to forget to switch, but theres nothing we can do because i think that is an OS permission. Best we can do is give people a warning, you obviously have to share audio for the live tab audio to work but its still an easy button to miss. 
+10. The guitar neck fretboard could match the song better. 1st Indigo la en song has Bb's but the scaale chart is showing B naturals. Maybe the scanner does really thinks B naturals are in it because the audio bar for B naturals wasa higher, but really the song uses Bbs, i dont know how to fix that. For some reason the B natural bar was louder even though it felt like it wasnt happening in the song, coould be the singing scooping with microtones, but the enter song thought B naturals. Ai can have some input on this but my mind goes to it needs to be on guard for modes, where it needs to not be music illeritate and vet that it know the difference between C Major and F Lydian and F major, and that close by guesses are probably one accidental away on the circle of fifths if my main point. Or the explanation for what happened is the code is too simple and automatically thought
+    - **Progress:** Added modal KS profiles (`Dorian`/`Mixolydian`/`Lydian`), `detectKeyAndMode()` combining chroma + chord-duration gravity, Circle-of-Fifths ±1 accidental / modal 1-click vetting chips (`#yt-key-alternates`), Gaussian pitch-center + `1/freq` weighting in `analyzeLiveAnalyser`, lighter live diatonic prior (`0.025`), and fixed `timelines/IMU0ctb7E60.json` to **F Major / D minor** with flat chord spellings (`B♭`, `E♭`, `G♭`).
+11. Chord diagrams could be bigger. Youtube player should maybe just be below it? Larger fonts just seem better, we dont know if tons of people will view this on a cellphone so the diagrams kind of need to be front and center, everything else is just a behind the scenes param.
+    - **Progress:** Enlarged `NOW` + `NEXT` chord diagrams (`116px` desktop / `124px` mobile) and fonts (`1.85rem` symbol), rendered mini diagrams in `NEXT` too, and placed `.yt-chords-col` above the YouTube player on `<= 920px` screens.
+12. Remember to share with audio under live tab audio, that is an easy button to forget to switch, but theres nothing we can do because i think that is an OS permission. Best we can do is give people a warning, you obviously have to share audio for the live tab audio to work but its still an easy button to miss.
+    - **Progress:** Added `#tab-audio-dialog` pre-flight warning modal emphasizing **"Also share tab audio"** (with "Don't show again" toggle) and a clearer error message if audio was left off.
 13. The neck fretboard was a bit off putting at first, and felt overwhelming but right now it's really good for making the guitar player play out of the box creative things which is actually fun. The next difficulty probably still needs a lot of find tuning, beginner should just have one position on the neck by default. If we. have to paywall only parts of the site, showing higher positions should be  behind a paywall, positions 1 and 2 should be free, anything hardeer and its considered advanced.
+    - **Progress:** Persisted `boxFilter`, defaulted `Beginner` to single position (`open` / Open 0–4), and scaffolded `gateHigherPositions: false` paywall hook in `STRIPE_12KEYS_MEMBERSHIP` (`open` + `pos2` free, `pos3–pos5` lockable when flipped live).
 14. Since we already have the live mic, we could let it listen to the guitar to tell the player what chord or what scale they are playing, but i dont know if the technology would be good enough for that but i know that can work with MIDI. MIDI functionality is a low priority improvement, but could really boost it in the eyes of producer type people.
+    - **Progress:** Added 6s rolling mic pitch-class chord/scale hint (`#mic-chord-hint`) plus optional Web MIDI In listener (`#btn-midi-in`, hidden automatically when browser has no Web MIDI support).
 
 The above seems to be done but worth double checking.
 15. The app should default to beginner. Right now I think it is defaulting to intermediate right away.
@@ -39,6 +78,14 @@ The above seems to be done but worth double checking.
 24. Similiar to the last comment, we would have to audit what it feels like on a cell phone or mobile device, thats why i want the chord and scale diagrams as large as possible as well.
 25. Tutorial button that walks users throough the app and tells them how to use it. That is one problem with the Youttube player being low is that users might not notice the youtube player and chord diagrams at first since you have to scroll, so a tutorial with pop up tool tips would help remind them that itis there. 
 26. For some reason switching between beginner, intermediate and others would not be consistent with the key. Beginner was showing B naturals but intermediate was showing Bb's. We shoullld audit that to make sure it's consistent. The different difficulties mostly have to do with only showing portions of the neck more than anything but perhaps future implementations could show harder/easier scales. By the way, pentatonic is the easiest, so that should also be on the beginner tab. 
+27. Chord diagrams show the more advanced chords such as 9s, 11s, and 13s but it doesn't display the names properly and still just simplified them to 7ths, perhaps becausee that is what the JSON already has? 
+28. We would have to store the JSONs as a server? the more people use the app the more it would already be trained on te songs? 
+29. Capo button doesn't really do anything? It needs to be smart enough to transpose the chords to a new key. For example, the 1st indigo la en video is in F Major, and a capo at fret 5 would then transfer all chords to the "pretend" key of C major, with a famous C Major chord as the first chord. Capo 5 should also maybe block and hide that part of the fretboard on the scale neck. 
+30. Should just have a youtube search bar? Inputting the url ending is a little awkards aand tedious.
+31. The mode +1 -1 funcion could use some more vetting. It should kind of max out at the two neaarby keys and not keep going deeper and deeper. 
+32. What does sync studio key do?
+33. I still think chord diagrams could be larger. Having the volume bars of chromatic pitches be as large as it is is a bit silly, chord diagrams are by far the most import thing visually, and chordify makes them quite big. 
+34. Mobile version might have to have users flip the phone sideways, at least for scales. Maybe not for chord diagrams.   
 
 
 ---
