@@ -4,6 +4,17 @@
     "symbol": "HYPE/USD",
     "quantity": 100.0,
     "price": 66.68,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-21T16:13:20.809560Z",
+    "received_at": "2026-12-21T16:13:20.810019Z",
+    "id": "2026-12-21T16:13:20.810019Z-HYPE/USD-buy"
+  },
+  {
+    "action": "buy",
+    "symbol": "HYPE/USD",
+    "quantity": 100.0,
+    "price": 66.68,
     "source": "python_crypto_version_one:HYPE/USD",
     "note": "long 2 bullHalving | long2 cautious ADX|TTM (signalBar2) | branch=long2 | brain=python_crypto_version_one | asset=crypto",
     "timestamp": "2026-12-21T15:00:00",
