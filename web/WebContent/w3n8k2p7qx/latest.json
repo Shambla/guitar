@@ -1,11 +1,17 @@
 {
-  "action": "sell",
-  "symbol": "ETH/USD",
-  "quantity": 0.06750963,
-  "price": 1524.01,
-  "source": "MASTER_BOT_162",
-  "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-  "timestamp": "2026-12-23T02:01:38.913777Z",
-  "received_at": "2026-12-23T02:01:38.913808Z",
-  "id": "2026-12-23T02:01:38.913808Z-ETH/USD-sell"
+  "action": "buy",
+  "symbol": "CDEOIL/USD",
+  "quantity": 1.0,
+  "price": 81.5999984741211,
+  "source": "megabot_oil_bot",
+  "note": "oil bot: chart entry_long → FRM cover/flatten short if position exists | branch=oil_short_cover | brain=megabot_oil_bot | asset=oil",
+  "timestamp": "2026-12-23T11:13:40.001409Z",
+  "received_at": "2026-12-23T11:13:40.009518Z",
+  "id": "2026-12-23T11:13:40.009518Z-CDEOIL/USD-buy",
+  "branch": "oil_short_cover",
+  "brain": "megabot_oil_bot",
+  "asset_class": "oil",
+  "exchange": "futures",
+  "event_id": "6e2b21ea-b471-458e-bfe3-92b3415fed6b",
+  "bus_ts": "2026-12-23T11:13:40.001409Z"
 }

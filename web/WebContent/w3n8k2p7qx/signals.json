@@ -1,5 +1,39 @@
 [
   {
+    "action": "buy",
+    "symbol": "CDEOIL/USD",
+    "quantity": 1.0,
+    "price": 81.5999984741211,
+    "source": "megabot_oil_bot",
+    "note": "oil bot: chart entry_long → FRM cover/flatten short if position exists | branch=oil_short_cover | brain=megabot_oil_bot | asset=oil",
+    "timestamp": "2026-12-23T11:13:40.001409Z",
+    "received_at": "2026-12-23T11:13:40.009518Z",
+    "id": "2026-12-23T11:13:40.009518Z-CDEOIL/USD-buy",
+    "branch": "oil_short_cover",
+    "brain": "megabot_oil_bot",
+    "asset_class": "oil",
+    "exchange": "futures",
+    "event_id": "6e2b21ea-b471-458e-bfe3-92b3415fed6b",
+    "bus_ts": "2026-12-23T11:13:40.001409Z"
+  },
+  {
+    "action": "sell",
+    "symbol": "CDEOIL/USD",
+    "quantity": 1.0,
+    "price": 81.5999984741211,
+    "source": "megabot_oil_bot",
+    "note": "oil bot: chart exit_long → FRM short open (flatten existing long first if any) | branch=oil_short_open | brain=megabot_oil_bot | asset=oil",
+    "timestamp": "2026-12-23T11:13:39.805766Z",
+    "received_at": "2026-12-23T11:13:39.936322Z",
+    "id": "2026-12-23T11:13:39.936322Z-CDEOIL/USD-sell",
+    "branch": "oil_short_open",
+    "brain": "megabot_oil_bot",
+    "asset_class": "oil",
+    "exchange": "futures",
+    "event_id": "49465c63-b93d-4221-a52b-5bbb0785d9e5",
+    "bus_ts": "2026-12-23T11:13:39.805766Z"
+  },
+  {
     "action": "info",
     "symbol": "XLRE",
     "price": 44.29999923706055,
@@ -2773,27 +2807,5 @@
     "timestamp": "2026-12-16T13:02:11.405800Z",
     "received_at": "2026-12-16T13:02:11.407071Z",
     "id": "2026-12-16T13:02:11.407071Z-ETH/USD-sell"
-  },
-  {
-    "action": "buy",
-    "symbol": "PLSX/DAI",
-    "quantity": 100.0,
-    "price": null,
-    "source": "PulseChain DeFi",
-    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-    "timestamp": "2026-12-16T08:07:41.038668Z",
-    "received_at": "2026-12-16T08:07:41.038769Z",
-    "id": "2026-12-16T08:07:41.038769Z-PLSX/DAI-buy"
-  },
-  {
-    "action": "sell",
-    "symbol": "HEX/DAI",
-    "quantity": 100.0,
-    "price": null,
-    "source": "PulseChain DeFi",
-    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-    "timestamp": "2026-12-16T07:04:20.844148Z",
-    "received_at": "2026-12-16T07:04:20.845077Z",
-    "id": "2026-12-16T07:04:20.845077Z-HEX/DAI-sell"
   }
 ]
