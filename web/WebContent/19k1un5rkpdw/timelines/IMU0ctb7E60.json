@@ -1,0 +1,1087 @@
+{
+  "id": "IMU0ctb7E60",
+  "title": "indigo la End — 夏夜のマジック (Natsuyo no Magic)",
+  "uploader": "indigo la End",
+  "duration": 353.442,
+  "keyId": "F",
+  "focusMode": "major",
+  "keyLabel": "F Major / D minor",
+  "keyConfidence": 0.85,
+  "bpm": 79,
+  "firstBeatSec": 19.861,
+  "beatsPerBar": 4,
+  "segments": [
+    {
+      "start": 19.861,
+      "end": 26.747,
+      "symbol": "B♭maj7",
+      "roman": "IVmaj7",
+      "func": "predominant",
+      "id": "10:maj7",
+      "chordToneNames": [
+        "B♭",
+        "D",
+        "F",
+        "A"
+      ],
+      "rootPc": 10,
+      "quality": "maj7"
+    },
+    {
+      "start": 26.747,
+      "end": 29.504,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 29.504,
+      "end": 32.032,
+      "symbol": "B♭maj7",
+      "roman": "IVmaj7",
+      "func": "predominant",
+      "id": "10:maj7",
+      "chordToneNames": [
+        "B♭",
+        "D",
+        "F",
+        "A"
+      ],
+      "rootPc": 10,
+      "quality": "maj7"
+    },
+    {
+      "start": 32.032,
+      "end": 35.371,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 35.371,
+      "end": 37.749,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 37.749,
+      "end": 39.829,
+      "symbol": "Am7",
+      "roman": "iiim7",
+      "func": "tonic",
+      "id": "9:m7",
+      "chordToneNames": [
+        "A",
+        "C",
+        "E",
+        "G"
+      ],
+      "rootPc": 9,
+      "quality": "m7"
+    },
+    {
+      "start": 39.829,
+      "end": 42.389,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 42.389,
+      "end": 45.541,
+      "symbol": "Am7",
+      "roman": "iiim7",
+      "func": "tonic",
+      "id": "9:m7",
+      "chordToneNames": [
+        "A",
+        "C",
+        "E",
+        "G"
+      ],
+      "rootPc": 9,
+      "quality": "m7"
+    },
+    {
+      "start": 45.541,
+      "end": 50.811,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 50.811,
+      "end": 55.541,
+      "symbol": "Dm7",
+      "roman": "vim7",
+      "func": "tonic",
+      "id": "2:m7",
+      "chordToneNames": [
+        "D",
+        "F",
+        "A",
+        "C"
+      ],
+      "rootPc": 2,
+      "quality": "m7"
+    },
+    {
+      "start": 55.541,
+      "end": 58.475,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 58.475,
+      "end": 60.395,
+      "symbol": "Dm7",
+      "roman": "vim7",
+      "func": "tonic",
+      "id": "2:m7",
+      "chordToneNames": [
+        "D",
+        "F",
+        "A",
+        "C"
+      ],
+      "rootPc": 2,
+      "quality": "m7"
+    },
+    {
+      "start": 60.395,
+      "end": 63.525,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 63.525,
+      "end": 70.848,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 70.848,
+      "end": 73.557,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 73.557,
+      "end": 77.563,
+      "symbol": "Dm7",
+      "roman": "vim7",
+      "func": "tonic",
+      "id": "2:m7",
+      "chordToneNames": [
+        "D",
+        "F",
+        "A",
+        "C"
+      ],
+      "rootPc": 2,
+      "quality": "m7"
+    },
+    {
+      "start": 77.563,
+      "end": 80.336,
+      "symbol": "B♭maj7",
+      "roman": "IVmaj7",
+      "func": "predominant",
+      "id": "10:maj7",
+      "chordToneNames": [
+        "B♭",
+        "D",
+        "F",
+        "A"
+      ],
+      "rootPc": 10,
+      "quality": "maj7"
+    },
+    {
+      "start": 80.336,
+      "end": 83.675,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 83.675,
+      "end": 87.104,
+      "symbol": "Am7",
+      "roman": "iiim7",
+      "func": "tonic",
+      "id": "9:m7",
+      "chordToneNames": [
+        "A",
+        "C",
+        "E",
+        "G"
+      ],
+      "rootPc": 9,
+      "quality": "m7"
+    },
+    {
+      "start": 87.104,
+      "end": 90.464,
+      "symbol": "Dm7",
+      "roman": "vim7",
+      "func": "tonic",
+      "id": "2:m7",
+      "chordToneNames": [
+        "D",
+        "F",
+        "A",
+        "C"
+      ],
+      "rootPc": 2,
+      "quality": "m7"
+    },
+    {
+      "start": 90.464,
+      "end": 92.933,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 92.933,
+      "end": 99.259,
+      "symbol": "Am7",
+      "roman": "iiim7",
+      "func": "tonic",
+      "id": "9:m7",
+      "chordToneNames": [
+        "A",
+        "C",
+        "E",
+        "G"
+      ],
+      "rootPc": 9,
+      "quality": "m7"
+    },
+    {
+      "start": 99.259,
+      "end": 111.168,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 111.168,
+      "end": 113.605,
+      "symbol": "B♭maj7",
+      "roman": "IVmaj7",
+      "func": "predominant",
+      "id": "10:maj7",
+      "chordToneNames": [
+        "B♭",
+        "D",
+        "F",
+        "A"
+      ],
+      "rootPc": 10,
+      "quality": "maj7"
+    },
+    {
+      "start": 113.605,
+      "end": 129.819,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 129.819,
+      "end": 133.792,
+      "symbol": "B♭maj7",
+      "roman": "IVmaj7",
+      "func": "predominant",
+      "id": "10:maj7",
+      "chordToneNames": [
+        "B♭",
+        "D",
+        "F",
+        "A"
+      ],
+      "rootPc": 10,
+      "quality": "maj7"
+    },
+    {
+      "start": 133.792,
+      "end": 137.061,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 137.061,
+      "end": 140.181,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 140.181,
+      "end": 142.165,
+      "symbol": "Am7",
+      "roman": "iiim7",
+      "func": "tonic",
+      "id": "9:m7",
+      "chordToneNames": [
+        "A",
+        "C",
+        "E",
+        "G"
+      ],
+      "rootPc": 9,
+      "quality": "m7"
+    },
+    {
+      "start": 142.165,
+      "end": 145.979,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 145.979,
+      "end": 155.189,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 155.189,
+      "end": 157.685,
+      "symbol": "Dm7",
+      "roman": "vim7",
+      "func": "tonic",
+      "id": "2:m7",
+      "chordToneNames": [
+        "D",
+        "F",
+        "A",
+        "C"
+      ],
+      "rootPc": 2,
+      "quality": "m7"
+    },
+    {
+      "start": 157.685,
+      "end": 161.595,
+      "symbol": "B♭maj7",
+      "roman": "IVmaj7",
+      "func": "predominant",
+      "id": "10:maj7",
+      "chordToneNames": [
+        "B♭",
+        "D",
+        "F",
+        "A"
+      ],
+      "rootPc": 10,
+      "quality": "maj7"
+    },
+    {
+      "start": 161.595,
+      "end": 166.715,
+      "symbol": "Am7",
+      "roman": "iiim7",
+      "func": "tonic",
+      "id": "9:m7",
+      "chordToneNames": [
+        "A",
+        "C",
+        "E",
+        "G"
+      ],
+      "rootPc": 9,
+      "quality": "m7"
+    },
+    {
+      "start": 166.715,
+      "end": 170.987,
+      "symbol": "Em7(♭5)",
+      "roman": "viim7(♭5)",
+      "func": "dominant",
+      "id": "4:m7b5",
+      "chordToneNames": [
+        "E",
+        "G",
+        "B♭",
+        "D"
+      ],
+      "rootPc": 4,
+      "quality": "m7b5"
+    },
+    {
+      "start": 170.987,
+      "end": 173.749,
+      "symbol": "Cmaj7",
+      "roman": "V",
+      "func": "predominant",
+      "id": "0:maj7",
+      "chordToneNames": [
+        "C",
+        "E",
+        "G",
+        "B"
+      ],
+      "rootPc": 0,
+      "quality": "maj"
+    },
+    {
+      "start": 173.749,
+      "end": 177.733,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 177.733,
+      "end": 183.195,
+      "symbol": "Dm7",
+      "roman": "vim7",
+      "func": "tonic",
+      "id": "2:m7",
+      "chordToneNames": [
+        "D",
+        "F",
+        "A",
+        "C"
+      ],
+      "rootPc": 2,
+      "quality": "m7"
+    },
+    {
+      "start": 183.195,
+      "end": 190.987,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 190.987,
+      "end": 196.139,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 196.139,
+      "end": 203.291,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 203.291,
+      "end": 206.816,
+      "symbol": "B♭maj7",
+      "roman": "IVmaj7",
+      "func": "predominant",
+      "id": "10:maj7",
+      "chordToneNames": [
+        "B♭",
+        "D",
+        "F",
+        "A"
+      ],
+      "rootPc": 10,
+      "quality": "maj7"
+    },
+    {
+      "start": 206.816,
+      "end": 209.04,
+      "symbol": "Am7",
+      "roman": "iiim7",
+      "func": "tonic",
+      "id": "9:m7",
+      "chordToneNames": [
+        "A",
+        "C",
+        "E",
+        "G"
+      ],
+      "rootPc": 9,
+      "quality": "m7"
+    },
+    {
+      "start": 209.04,
+      "end": 213.925,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 213.925,
+      "end": 223.824,
+      "symbol": "Dm7",
+      "roman": "vim7",
+      "func": "tonic",
+      "id": "2:m7",
+      "chordToneNames": [
+        "D",
+        "F",
+        "A",
+        "C"
+      ],
+      "rootPc": 2,
+      "quality": "m7"
+    },
+    {
+      "start": 223.824,
+      "end": 228.64,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 228.64,
+      "end": 231.717,
+      "symbol": "B♭maj7",
+      "roman": "IVmaj7",
+      "func": "predominant",
+      "id": "10:maj7",
+      "chordToneNames": [
+        "B♭",
+        "D",
+        "F",
+        "A"
+      ],
+      "rootPc": 10,
+      "quality": "maj7"
+    },
+    {
+      "start": 231.717,
+      "end": 235.189,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 235.189,
+      "end": 237.317,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 237.317,
+      "end": 239.856,
+      "symbol": "Am7",
+      "roman": "iiim7",
+      "func": "tonic",
+      "id": "9:m7",
+      "chordToneNames": [
+        "A",
+        "C",
+        "E",
+        "G"
+      ],
+      "rootPc": 9,
+      "quality": "m7"
+    },
+    {
+      "start": 239.856,
+      "end": 245.797,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 245.797,
+      "end": 262.421,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 262.421,
+      "end": 265.051,
+      "symbol": "B♭maj7",
+      "roman": "IVmaj7",
+      "func": "predominant",
+      "id": "10:maj7",
+      "chordToneNames": [
+        "B♭",
+        "D",
+        "F",
+        "A"
+      ],
+      "rootPc": 10,
+      "quality": "maj7"
+    },
+    {
+      "start": 265.051,
+      "end": 267.68,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 267.68,
+      "end": 276.677,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 276.677,
+      "end": 284.021,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 284.021,
+      "end": 288.128,
+      "symbol": "Am7",
+      "roman": "iiim7",
+      "func": "tonic",
+      "id": "9:m7",
+      "chordToneNames": [
+        "A",
+        "C",
+        "E",
+        "G"
+      ],
+      "rootPc": 9,
+      "quality": "m7"
+    },
+    {
+      "start": 288.128,
+      "end": 299.803,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 299.803,
+      "end": 302.117,
+      "symbol": "B♭maj7",
+      "roman": "IVmaj7",
+      "func": "predominant",
+      "id": "10:maj7",
+      "chordToneNames": [
+        "B♭",
+        "D",
+        "F",
+        "A"
+      ],
+      "rootPc": 10,
+      "quality": "maj7"
+    },
+    {
+      "start": 302.117,
+      "end": 304.731,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 304.731,
+      "end": 307.803,
+      "symbol": "Dm7",
+      "roman": "vim7",
+      "func": "tonic",
+      "id": "2:m7",
+      "chordToneNames": [
+        "D",
+        "F",
+        "A",
+        "C"
+      ],
+      "rootPc": 2,
+      "quality": "m7"
+    },
+    {
+      "start": 307.803,
+      "end": 308.731,
+      "symbol": "Am7",
+      "roman": "iiim7",
+      "func": "tonic",
+      "id": "9:m7",
+      "chordToneNames": [
+        "A",
+        "C",
+        "E",
+        "G"
+      ],
+      "rootPc": 9,
+      "quality": "m7"
+    },
+    {
+      "start": 308.731,
+      "end": 311.339,
+      "symbol": "Em7(♭5)",
+      "roman": "viim7(♭5)",
+      "func": "dominant",
+      "id": "4:m7b5",
+      "chordToneNames": [
+        "E",
+        "G",
+        "B♭",
+        "D"
+      ],
+      "rootPc": 4,
+      "quality": "m7b5"
+    },
+    {
+      "start": 311.339,
+      "end": 313.872,
+      "symbol": "Gm7",
+      "roman": "iim7",
+      "func": "predominant",
+      "id": "7:m7",
+      "chordToneNames": [
+        "G",
+        "B♭",
+        "D",
+        "F"
+      ],
+      "rootPc": 7,
+      "quality": "m7"
+    },
+    {
+      "start": 313.872,
+      "end": 317.557,
+      "symbol": "Am7",
+      "roman": "iiim7",
+      "func": "tonic",
+      "id": "9:m7",
+      "chordToneNames": [
+        "A",
+        "C",
+        "E",
+        "G"
+      ],
+      "rootPc": 9,
+      "quality": "m7"
+    },
+    {
+      "start": 317.557,
+      "end": 326.096,
+      "symbol": "Fmaj7",
+      "roman": "Imaj7",
+      "func": "tonic",
+      "id": "5:maj7",
+      "chordToneNames": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "rootPc": 5,
+      "quality": "maj7"
+    },
+    {
+      "start": 326.096,
+      "end": 332.9,
+      "symbol": "B♭maj7",
+      "roman": "IVmaj7",
+      "func": "predominant",
+      "id": "10:maj7",
+      "chordToneNames": [
+        "B♭",
+        "D",
+        "F",
+        "A"
+      ],
+      "rootPc": 10,
+      "quality": "maj7"
+    }
+  ]
+}
