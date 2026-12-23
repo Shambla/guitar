@@ -12,7 +12,7 @@ import {
   SHARP_NAMES,
   FLAT_NAMES,
   getCapoKeyContext,
-} from './music-theory.js?v=36';
+} from './music-theory.js?v=38';
 
 // Open MIDI pitches ordered Low E (string 6) -> High E (string 1)
 const OPEN_MIDIS_6_TO_1 = [40, 45, 50, 55, 59, 64];

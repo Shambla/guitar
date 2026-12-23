@@ -2,10 +2,10 @@
  * Print-Friendly single-key and full 12-key landscape PDF packet builder.
  */
 
-import { KEYS, FUNCTION_META, MODE_META, getKeyContext } from './music-theory.js?v=36';
-import { getDiatonicChords, renderMiniChordSVG } from './chord-engine.js?v=36';
-import { renderNotationSVG } from './notation-renderer.js?v=36';
-import { renderFretboardSVG } from './fretboard-renderer.js?v=36';
+import { KEYS, FUNCTION_META, MODE_META, getKeyContext } from './music-theory.js?v=38';
+import { getDiatonicChords, renderMiniChordSVG } from './chord-engine.js?v=38';
+import { renderNotationSVG } from './notation-renderer.js?v=38';
+import { renderFretboardSVG } from './fretboard-renderer.js?v=38';
 
 function buildPrintPacket(focusMode = 'major', labelMode = 'notes', voicingStyle = 'triads', difficulty = 'beginner') {
   const mount = document.getElementById('print-packet');

@@ -15,10 +15,10 @@ import {
   detectKeyFromChroma,
   estimateLiveBeatGrid,
   getCircleOfFifthsAlternates,
-} from './chord-detector.js?v=36';
-import { ensurePlayableChord, normalizeChordPcs, renderMiniChordSVG } from './chord-engine.js?v=36';
-import { NEUTRAL_PC_LABELS } from './music-theory.js?v=36';
-import { PlaybackClock } from './playback-clock.js?v=36';
+} from './chord-detector.js?v=38';
+import { ensurePlayableChord, normalizeChordPcs, renderMiniChordSVG } from './chord-engine.js?v=38';
+import { NEUTRAL_PC_LABELS } from './music-theory.js?v=38';
+import { PlaybackClock } from './playback-clock.js?v=38';
 
 /** Live Tab: require this many agreeing frames (~160ms each) before flipping the chord. */
 const LIVE_CONFIRM_FRAMES = 3;
@@ -2366,14 +2366,21 @@ export class YouTubeChordStudio {
           lastUpdate = now;
           const keyCtx = this.getCurrentKeyContext();
           const volumeGain = this.muted ? 1 : Math.max(0.15, (Number(this.volume) || 85) / 100);
-          // Slightly wider floor (-34.0 LUFS) for Live Tab capture so quieter YouTube videos / system shares still track,
-          // while twilight spectral-flatness + chroma-contrast gates continue blocking wind & spoken dialogue.
+          // Lower Live Tab floor (-45.0 LUFS, twilight -34.0 LUFS) because YouTube tab audio often arrives
+          // around -28..-36 LUFS (e.g. quiet verses / lower player volume); wind & noise still fail flatness/contrast.
           const wantMelody = Boolean(this.isMelodyHintsEnabled?.());
           const { chord, chroma, smoothedChroma, silent, lufs, melodyHint } = analyzeLiveAnalyser(
             this.tabAnalyser,
             this.tabCtx.sampleRate,
             keyCtx,
-            { prevChroma: this.liveSmoothedChroma, smooth: 0.68, volumeGain, floorLufs: -34.0, detectMelody: wantMelody }
+            {
+              prevChroma: this.liveSmoothedChroma,
+              smooth: 0.64,
+              volumeGain,
+              floorLufs: -45.0,
+              twilightCeilLufs: -34.0,
+              detectMelody: wantMelody,
+            }
           );
           if (wantMelody && this.onMelodyHint) {
             if (silent) {

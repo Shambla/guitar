@@ -3,7 +3,7 @@
  * 100% offline in-browser Web Audio DSP (75 Hz Low E2 -> 1050 Hz High E5+).
  */
 
-import { spellPitch } from './music-theory.js?v=36';
+import { spellPitch } from './music-theory.js?v=38';
 
 function freqToPitchInfo(freq) {
   const exactMidi = 69 + 12 * Math.log2(freq / 440);

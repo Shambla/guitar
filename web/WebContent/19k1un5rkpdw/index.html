@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>12 Keys Guitar Studio — Brian Streckfus</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23fbbf24'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles.css?v=36" />
+  <link rel="stylesheet" href="./styles.css?v=38" />
 </head>
 <body>
   <!-- 3-Plane 2.5D Background Stage (z-scene) -->
@@ -94,20 +94,20 @@
       </div>
     </header>
 
-    <!-- One-time dismissible What's New banner (populates once after pulling Dec 21 update) -->
+    <!-- One-time dismissible What's New banner (populates once after pulling Dec 23 update) -->
     <aside id="whats-new-banner" class="studio-card whats-new-banner" hidden role="region" aria-label="What's New in 12 Keys Studio">
       <div class="whats-new-head">
         <div class="whats-new-title-row">
-          <span class="whats-new-pill">✨ Dec 21 Update</span>
-          <strong class="whats-new-heading">What’s New in 12 Keys Studio &amp; NoteSmith</strong>
+          <span class="whats-new-pill">✨ Dec 23 Update</span>
+          <strong class="whats-new-heading">What’s New in 12 Keys Guitar Studio</strong>
         </div>
         <button type="button" id="btn-dismiss-whats-new" class="btn-mini whats-new-close">Got it — dismiss</button>
       </div>
       <ul class="whats-new-list">
-        <li><strong>YouTube ToS Safe:</strong> Removed all YouTube audio downloading — uses only the official YouTube embed + instant saved chord timelines.</li>
-        <li><strong>Scrolling Lookahead Ribbon &amp; Key Fixes:</strong> Added the scrolling chord bar, 1-second next-chord ghost rings on the neck, bigger mobile-first NOW/NEXT diagrams, F Major (B♭) fix on <em>indigo la End</em>, and 1-click ±1 accidental key chips.</li>
-        <li><strong>Guide-Tone Coach &amp; Rhythmic Sheet Music:</strong> New <strong>🎯 Coach</strong> button scores your guitar/MIDI guide tones &amp; beat timing; Sheet Music now includes a <strong>Jam Rhythm (4/4)</strong> staff that highlights live during Jam Loop.</li>
-        <li><strong>Beginner Position &amp; NoteSmith Cleanup:</strong> Beginner defaults to Open position (Pos 3–5 ready to gate when Stripe goes live), plus major NoteSmith LAN cleanup and MIDI/XML bug fixes. <em>Full notes in <code>TODO.md</code> &amp; <code>WHATS_NEW.md</code>.</em></li>
+        <li><strong>Beginner Default, Blues Scales &amp; Exact Chord Names:</strong> Starts in <strong>Beginner</strong> (Pentatonic + Open 0–4), adds <strong>Blues</strong> scales (<code>♭3</code> Major / <code>♭5</code> Minor) next to Pentatonic, and names Fusion/Jazz grips accurately (<code>9</code>/<code>11</code>/<code>13</code>/<code>7(♯9)</code>/<code>7(♭9)</code>/<code>Cdim</code>/<code>Caug</code>) with live difficulty re-voicing.</li>
+        <li><strong>Hero Chord Stage, Smart Capo &amp; Mobile UX:</strong> Enlarged full-width NOW/NEXT diagrams + <strong>⛶ Enlarge Chords</strong> full-screen mode, real <strong>Smart Capo</strong> transposition + fret masking clamp, <strong>−1/+0/+1</strong> modal brightness dial (<code>F Lydian = 0♯/0♭</code>), 5-step <strong>🎓 Tutorial</strong>, and mobile portrait/landscape layouts.</li>
+        <li><strong>YouTube Search, Smooth Slow-Mo &amp; Live Tab Fix:</strong> Built-in YouTube search bar, fixed lower Studio Deck <code>PlaybackClock</code> + <code>0.05×</code> slow-motion speeds + live BPM estimation, <code>-30.5 LUFS</code> wind/dialogue gate, and fixed the <code>-10.55 dB</code> Live Tab Audio calibration bug.</li>
+        <li><strong>Pro 7-Day Free Trial &amp; Melody Hints (Beta):</strong> Beginner &amp; Intermediate stay 100% free; Smart Capo, Slow-Motion Speed, Advanced/Fusion/Poly Pro, Advanced Modes, and new octave-specific <strong>🎤 Melody Hints (Beta)</strong> are ready behind the Stripe 7-day free trial. <em>Full notes in <code>WHATS_NEW.md</code>.</em></li>
       </ul>
     </aside>
 
@@ -628,7 +628,11 @@
   <!-- Dedicated Hidden Print Container for Full 12-Key Landscape PDF Packet -->
   <div id="print-packet" class="print-packet" aria-hidden="true"></div>
 
-  <script type="module" src="./js/app.js?v=36"></script>
+  <script>
+    // S3 is static, so YouTube search and shared timelines call the Vercel API.
+    window.STUDIO_TIMELINE_API_BASE = 'https://12-keys-guitar-studio.vercel.app';
+  </script>
+  <script type="module" src="./js/app.js?v=38"></script>
   <script>
   (function () {
     var STRIPE_12KEYS_MEMBERSHIP = {

@@ -14,7 +14,7 @@ import {
   getKeyContext,
   getPentatonicPitchClasses,
   noteNameToPitchClass,
-} from './music-theory.js?v=36';
+} from './music-theory.js?v=38';
 import {
   getDiatonicChords,
   getProgressionPresets,
@@ -22,23 +22,23 @@ import {
   DIFFICULTY_TIERS,
   CHORD_INTERVALS,
   QUALITY_SUFFIX,
-} from './chord-engine.js?v=36';
-import { GuitarAudioEngine } from './audio-engine.js?v=36';
-import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=36';
+} from './chord-engine.js?v=38';
+import { GuitarAudioEngine } from './audio-engine.js?v=38';
+import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=38';
 import {
   renderNotationSVG,
   renderClipNotationSVG,
   updateClipNotationPlayhead,
-} from './notation-renderer.js?v=36';
-import { renderFretboardSVG } from './fretboard-renderer.js?v=36';
-import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js?v=36';
-import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=36';
-import { MicPitchDetector } from './mic-tuner.js?v=36';
-import { YouTubeChordStudio } from './youtube-sync.js?v=36';
-import { downloadJamLoopMidi } from './midi-export.js?v=36';
-import { ImprovCoach } from './improv-coach.js?v=36';
-import { CLIP_SCHEMA_ID } from './clip-contract.js?v=36';
-import { StudioTutorial } from './studio-tutorial.js?v=36';
+} from './notation-renderer.js?v=38';
+import { renderFretboardSVG } from './fretboard-renderer.js?v=38';
+import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js?v=38';
+import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=38';
+import { MicPitchDetector } from './mic-tuner.js?v=38';
+import { YouTubeChordStudio } from './youtube-sync.js?v=38';
+import { downloadJamLoopMidi } from './midi-export.js?v=38';
+import { ImprovCoach } from './improv-coach.js?v=38';
+import { CLIP_SCHEMA_ID } from './clip-contract.js?v=38';
+import { StudioTutorial } from './studio-tutorial.js?v=38';
 
 const state = {
   keyId: 'C',
@@ -2127,7 +2127,7 @@ function applyMicPitchToUI(pitch) {
   });
 }
 
-const WHATS_NEW_KEY = '12keys_seen_update_2026_12_21';
+const WHATS_NEW_KEY = '12keys_seen_update_2026_12_23';
 
 function initWhatsNewBanner() {
   const banner = document.getElementById('whats-new-banner');

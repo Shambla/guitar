@@ -11,8 +11,8 @@ import {
   getKeyContext,
   noteNameToPitchClass,
   formatDisplayNote,
-} from './music-theory.js?v=36';
-import { getDiatonicChords, CHORD_INTERVALS, QUALITY_SUFFIX } from './chord-engine.js?v=36';
+} from './music-theory.js?v=38';
+import { getDiatonicChords, CHORD_INTERVALS, QUALITY_SUFFIX } from './chord-engine.js?v=38';
 
 /**
  * Backtested ITU-R BS.1770 momentary loudness (LUFS) & harmonic tonalness thresholds (TODO #16).
@@ -1396,6 +1396,9 @@ export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx, options = 
   const floorLufs = Number.isFinite(options.floorLufs)
     ? options.floorLufs
     : DETECTOR_GATES.masteredFloorLufs;
+  const twilightCeilLufs = Number.isFinite(options.twilightCeilLufs)
+    ? options.twilightCeilLufs
+    : Math.min(DETECTOR_GATES.twilightCeilLufs, floorLufs + 10.0);
 
   const fftSize = analyserNode.fftSize;
   const freqData = new Float32Array(analyserNode.frequencyBinCount);
@@ -1428,8 +1431,8 @@ export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx, options = 
     const linAmp = db > -100 && Number.isFinite(db) ? Math.pow(10, db / 20) : 1e-6;
     logMagSum += Math.log(linAmp + 1e-9);
     magSum += linAmp + 1e-9;
-    if (db < -78) continue;
-    const lin = Math.pow(10, (db + 80) / 20);
+    if (db < -88) continue;
+    const lin = Math.pow(10, (db + 90) / 20);
     const freq = (b * sampleRate) / fftSize;
     const midiFloat = 69 + 12 * Math.log2(freq / 440);
     const nearest = Math.round(midiFloat);
@@ -1446,9 +1449,8 @@ export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx, options = 
   const rawContrast = computeChromaContrast(rawChroma);
   const emptyChroma = new Array(12).fill(0);
 
-  // TODO #16: Gate ambient silence (< -30.5 LUFS), wind gusts, and spoken dialogue BEFORE EMA smoothing
-  // so wind noise cannot charge up the smoothed chromagram or trigger false intro chords.
-  if (!passesMusicalFrameGate({ lufs, flatness, contrast: rawContrast }, floorLufs)) {
+  // Gate ambient silence, wind gusts, and spoken dialogue BEFORE EMA smoothing
+  if (!passesMusicalFrameGate({ lufs, flatness, contrast: rawContrast }, floorLufs, twilightCeilLufs)) {
     const decayed = prevChroma && prevChroma.length === 12
       ? Array.from(prevChroma, (v) => Number(v || 0) * 0.5)
       : emptyChroma;
@@ -1488,7 +1490,7 @@ export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx, options = 
   const smoothedContrast = computeChromaContrast(chroma);
 
   // Melody-only / sparse frames or flat broadband wash: keep UI calm (still emit octave melodyHint!)
-  if (richness < 3 || smoothedContrast < 0.22) {
+  if (richness < 3 || smoothedContrast < 0.18) {
     return { chord: null, chroma: normChroma, richness, smoothedChroma, silent: false, lufs, melodyHint };
   }
 
@@ -1498,7 +1500,7 @@ export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx, options = 
   if (!matched) return { chord: null, chroma: normChroma, richness, smoothedChroma, silent: false, lufs, melodyHint };
 
   // Sparse-but-passed (exactly 3) needs a slightly higher match score to stick
-  const minConf = richness >= 4 ? 0.58 : 0.64;
+  const minConf = richness >= 4 ? 0.54 : 0.59;
   if (matched.confidence < minConf) {
     return { chord: null, chroma: normChroma, richness, smoothedChroma, silent: false, lufs, melodyHint };
   }
