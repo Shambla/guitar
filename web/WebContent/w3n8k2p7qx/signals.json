@@ -1,16 +1,5 @@
 [
   {
-    "action": "buy",
-    "symbol": "ETH/USD",
-    "quantity": 0.0863971,
-    "price": 1508.36,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON; position sized by JSON count",
-    "timestamp": "2026-12-23T14:28:52.507286Z",
-    "received_at": "2026-12-23T14:28:52.508234Z",
-    "id": "2026-12-23T14:28:52.508234Z-ETH/USD-buy"
-  },
-  {
     "action": "info",
     "symbol": "XLRE",
     "price": 44.29999923706055,
@@ -348,9 +337,9 @@
     "source": "MAIN_stock_strat12",
     "note": "Above thresholds | buy 16/16 | sell 9/13",
     "mixed_signal": false,
-    "timestamp": "2026-12-22T22:21:59.779364Z",
-    "received_at": "2026-12-22T22:21:59.779364Z",
-    "id": "2026-12-22T22:21:59.779364Z-INDA-info",
+    "timestamp": "2026-12-23T14:30:02.890359Z",
+    "received_at": "2026-12-23T14:30:02.890359Z",
+    "id": "2026-12-23T14:30:02.890359Z-INDA-info",
     "threshold_met": true,
     "buy_score": 16,
     "sell_score": 9,
@@ -373,9 +362,9 @@
     "quantity": null,
     "source": "MAIN_stock_strat14",
     "note": "buy 16/41 | sell 9/40 | Strength=2/10 | MTF:D-only (no higher timeframe confirmation) | Reasons: trend up, RSI not overbought, volume confirmation, price not extremely extended, Bollinger squeeze, bounce, or break up, Keltner squeeze, bounce, or break up, ATR channel squeeze, bounce, or break up, SuperTrend bullish, Stochastic RSI oversold, MACD above zero or cross up, Parabolic SAR bullish, rate of change positive, volume profile support or breakout, above VWAP or volume rising, volume rate of change positive, Kalman moving average support",
-    "timestamp": "2026-12-22T22:21:59.744327Z",
-    "received_at": "2026-12-22T22:21:59.744327Z",
-    "id": "2026-12-22T22:21:59.744327Z-INDA-buy",
+    "timestamp": "2026-12-23T14:30:02.745627Z",
+    "received_at": "2026-12-23T14:30:02.745627Z",
+    "id": "2026-12-23T14:30:02.745627Z-INDA-buy",
     "buy_score": 16,
     "sell_score": 9,
     "total_buy_components": 41,
@@ -2231,6 +2220,17 @@
     "yield_curve_sell_vote": false,
     "yield_curve_buy_vote": false,
     "reasons": "trend up, RSI not overbought, price not extremely extended, not Friday, Bollinger squeeze, bounce, or break up, Keltner squeeze, bounce, or break up, ATR channel squeeze, bounce, or break up, OBV rising or bullish divergence, SuperTrend bullish, Stochastic RSI oversold, MACD above zero or cross up, Parabolic SAR bullish, rate of change positive, volume profile support or breakout, volume rate of change positive, OBV bullish divergence, Kalman moving average support"
+  },
+  {
+    "action": "buy",
+    "symbol": "ETH/USD",
+    "quantity": 0.0863971,
+    "price": 1508.36,
+    "source": "MASTER_BOT_162",
+    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON; position sized by JSON count",
+    "timestamp": "2026-12-23T14:28:52.507286Z",
+    "received_at": "2026-12-23T14:28:52.508234Z",
+    "id": "2026-12-23T14:28:52.508234Z-ETH/USD-buy"
   },
   {
     "action": "buy",
