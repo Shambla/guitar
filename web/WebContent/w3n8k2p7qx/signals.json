@@ -1,16 +1,5 @@
 [
   {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-12-23T02:01:10.826423Z",
-    "received_at": "2026-12-23T02:01:10.826924Z",
-    "id": "2026-12-23T02:01:10.826924Z-ETH/USD-sell"
-  },
-  {
     "action": "info",
     "symbol": "XLRE",
     "price": 44.29999923706055,
@@ -180,9 +169,9 @@
     "source": "MAIN_stock_strat12",
     "note": "Below thresholds | buy 8/16 | sell 9/13",
     "mixed_signal": false,
-    "timestamp": "2026-12-22T16:18:33.361340Z",
-    "received_at": "2026-12-22T16:18:33.361340Z",
-    "id": "2026-12-22T16:18:33.361340Z-XLK-info",
+    "timestamp": "2026-12-23T09:57:00.875651Z",
+    "received_at": "2026-12-23T09:57:00.875651Z",
+    "id": "2026-12-23T09:57:00.875651Z-XLK-info",
     "threshold_met": false,
     "buy_score": 8,
     "sell_score": 9,
@@ -2297,6 +2286,28 @@
     "yield_curve_sell_vote": false,
     "yield_curve_buy_vote": false,
     "reasons": "trend up, RSI not overbought, volume present, volume confirmation, price not extremely extended, not Friday, Monday timing, Bollinger squeeze, bounce, or break up, Keltner squeeze, bounce, or break up, ATR channel squeeze, bounce, or break up, OBV rising or bullish divergence, MACD above zero or cross up, Parabolic SAR bullish, rate of change positive, OBV bullish divergence, Kalman moving average support"
+  },
+  {
+    "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.06750963,
+    "price": 1524.01,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-12-23T02:01:38.913777Z",
+    "received_at": "2026-12-23T02:01:38.913808Z",
+    "id": "2026-12-23T02:01:38.913808Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 100.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-23T02:01:10.826423Z",
+    "received_at": "2026-12-23T02:01:10.826924Z",
+    "id": "2026-12-23T02:01:10.826924Z-ETH/USD-sell"
   },
   {
     "action": "buy",
