@@ -1,5 +1,16 @@
 [
   {
+    "action": "buy",
+    "symbol": "ETH/USD",
+    "quantity": 0.0863971,
+    "price": 1508.36,
+    "source": "MASTER_BOT_162",
+    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON; position sized by JSON count",
+    "timestamp": "2026-12-23T14:28:52.507286Z",
+    "received_at": "2026-12-23T14:28:52.508234Z",
+    "id": "2026-12-23T14:28:52.508234Z-ETH/USD-buy"
+  },
+  {
     "action": "info",
     "symbol": "XLRE",
     "price": 44.29999923706055,
