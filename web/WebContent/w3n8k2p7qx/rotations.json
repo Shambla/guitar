@@ -1,44 +1,44 @@
 {
   "title": "Recent rotations",
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-24",
   "ready": true,
   "history_scans": 12,
   "history_needed": 3,
   "message": "Best 3 each way. A bullish rotation climbed into the top 10 from the wider pack. A bearish rotation was a top-3 leader and has slipped. These are not buy or sell orders.",
   "bullish": [
     {
-      "symbol": "SOXX",
-      "now_rank": 3,
-      "from_rank": 25,
-      "move": 22,
-      "return_1m_pct": 4.9,
-      "blurb": "Was about #25 outside the top 10, now #3. 1-month return +4.9%."
+      "symbol": "PALL",
+      "now_rank": 7,
+      "from_rank": 24,
+      "move": 17,
+      "return_1m_pct": 3.0,
+      "blurb": "Was about #24 outside the top 10, now #7. 1-month return +3.0%."
+    },
+    {
+      "symbol": "USO",
+      "now_rank": 6,
+      "from_rank": 22,
+      "move": 16,
+      "return_1m_pct": 3.1,
+      "blurb": "Was about #22 outside the top 10, now #6. 1-month return +3.1%."
     },
     {
       "symbol": "XLK",
-      "now_rank": 5,
+      "now_rank": 9,
       "from_rank": 22,
-      "move": 17,
+      "move": 13,
       "return_1m_pct": 2.7,
-      "blurb": "Was about #22 outside the top 10, now #5. 1-month return +2.7%."
-    },
-    {
-      "symbol": "F",
-      "now_rank": 2,
-      "from_rank": 18,
-      "move": 16,
-      "return_1m_pct": 5.1,
-      "blurb": "Was about #18 outside the top 10, now #2. 1-month return +5.1%."
+      "blurb": "Was about #22 outside the top 10, now #9. 1-month return +2.7%."
     }
   ],
   "bearish": [
     {
-      "symbol": "INDA",
-      "now_rank": 4,
-      "from_rank": 1,
-      "move": 3,
-      "return_1m_pct": 2.8,
-      "blurb": "Was about #1 in the top 3, now #4. 1-month return +2.8%."
+      "symbol": "SOXX",
+      "now_rank": 10,
+      "from_rank": 3,
+      "move": 7,
+      "return_1m_pct": 2.1,
+      "blurb": "Was about #3 in the top 3, now #10. 1-month return +2.1%."
     }
   ]
 }
