@@ -1,5 +1,16 @@
 [
   {
+    "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 50.0,
+    "price": null,
+    "source": "TradingView JSON",
+    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+    "timestamp": "2026-12-25T22:18:44.273065Z",
+    "received_at": "2026-12-25T22:18:44.273106Z",
+    "id": "2026-12-25T22:18:44.273106Z-ETH/USD-sell"
+  },
+  {
     "action": "buy",
     "symbol": "HEX/DAI",
     "quantity": 50.0,
