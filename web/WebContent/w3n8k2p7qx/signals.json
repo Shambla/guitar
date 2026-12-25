@@ -1,5 +1,22 @@
 [
   {
+    "action": "sell",
+    "symbol": "NEAR/USD",
+    "quantity": 100.0,
+    "price": 2.2153,
+    "source": "python_crypto_version_one:NEAR/USD",
+    "note": "TP exit 2 — ADX mega (signalBar4) | trend exit — ADX short + mega-short path / soft PnL (signalBar4); not divergences | branch=close1 | brain=python_crypto_version_one | asset=crypto",
+    "timestamp": "2026-12-25T15:00:00",
+    "received_at": "2026-12-25T16:08:13.522112Z",
+    "id": "2026-12-25T16:08:13.522112Z-NEAR/USD-sell",
+    "branch": "close1",
+    "brain": "python_crypto_version_one",
+    "asset_class": "crypto",
+    "exchange": "futures",
+    "event_id": "85fb8631-0d30-4c17-973f-441957043c77",
+    "bus_ts": "2026-12-25T16:08:13.487356Z"
+  },
+  {
     "action": "info",
     "symbol": "XLRE",
     "price": 44.63999938964844,
@@ -2526,16 +2543,5 @@
     "timestamp": "2026-12-19T17:01:37.244187Z",
     "received_at": "2026-12-19T17:01:37.244500Z",
     "id": "2026-12-19T17:01:37.244500Z-ETH/USD-buy"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1425.68,
-    "source": "MASTER_BOT_162",
-    "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-    "timestamp": "2026-12-18T14:22:34.503264Z",
-    "received_at": "2026-12-18T14:22:34.503284Z",
-    "id": "2026-12-18T14:22:34.503284Z-ETH/USD-sell"
   }
 ]

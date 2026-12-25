@@ -1,11 +1,17 @@
 {
   "action": "sell",
-  "symbol": "ETH/USD",
-  "quantity": 0.21958541,
-  "price": 1587.64,
-  "source": "MASTER_BOT_162",
-  "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-  "timestamp": "2026-12-25T14:01:10.499156Z",
-  "received_at": "2026-12-25T14:01:10.499179Z",
-  "id": "2026-12-25T14:01:10.499179Z-ETH/USD-sell"
+  "symbol": "NEAR/USD",
+  "quantity": 100.0,
+  "price": 2.2153,
+  "source": "python_crypto_version_one:NEAR/USD",
+  "note": "TP exit 2 — ADX mega (signalBar4) | trend exit — ADX short + mega-short path / soft PnL (signalBar4); not divergences | branch=close1 | brain=python_crypto_version_one | asset=crypto",
+  "timestamp": "2026-12-25T15:00:00",
+  "received_at": "2026-12-25T16:08:13.522112Z",
+  "id": "2026-12-25T16:08:13.522112Z-NEAR/USD-sell",
+  "branch": "close1",
+  "brain": "python_crypto_version_one",
+  "asset_class": "crypto",
+  "exchange": "futures",
+  "event_id": "85fb8631-0d30-4c17-973f-441957043c77",
+  "bus_ts": "2026-12-25T16:08:13.487356Z"
 }
