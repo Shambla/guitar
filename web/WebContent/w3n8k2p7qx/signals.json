@@ -1,6 +1,17 @@
 [
   {
     "action": "buy",
+    "symbol": "HEX/DAI",
+    "quantity": 50.0,
+    "price": null,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-25T22:06:52.825710Z",
+    "received_at": "2026-12-25T22:06:52.827145Z",
+    "id": "2026-12-25T22:06:52.827145Z-HEX/DAI-buy"
+  },
+  {
+    "action": "buy",
     "symbol": "ETH/USD",
     "quantity": 0.0315357931251971,
     "price": 1583.91,
