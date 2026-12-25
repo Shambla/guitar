@@ -1,0 +1,39 @@
+# robots.txt for https://www.brianstreckfus.com/
+
+User-agent: *
+Allow: /
+Disallow: /draft/
+Disallow: /w3n8k2p7qx/
+Disallow: /signals.html
+Disallow: /practice-lab.html
+Disallow: /audio-purchase.html
+Disallow: /success.html
+Disallow: /mp3-downloads.html
+
+# Explicitly allow major AI search & retrieval crawlers for public content
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /draft/
+Disallow: /w3n8k2p7qx/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /draft/
+Disallow: /w3n8k2p7qx/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /draft/
+Disallow: /w3n8k2p7qx/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /draft/
+Disallow: /w3n8k2p7qx/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /draft/
+Disallow: /w3n8k2p7qx/
+
+Sitemap: https://www.brianstreckfus.com/sitemap.xml

@@ -214,7 +214,8 @@ html {
 		width:		1500px;
 	}
 	
-	.content h1 {
+	.content h1,
+	.content h2.section-heading {
 		width:		725px;
 	}
 	
@@ -286,7 +287,8 @@ html {
 		width:		1240px;
 	}
 	
-	.content h1 {
+	.content h1,
+	.content h2.section-heading {
 		width:		595px;
 	}
 	
@@ -353,7 +355,8 @@ html {
 		width:		960px;
 	}
 	
-	.content h1 {
+	.content h1,
+	.content h2.section-heading {
 		width:		455px;
 	}
 	
@@ -375,7 +378,8 @@ body {
 	font-weight:	300;
 }
 
-h1 {
+h1,
+h2.section-heading {
 	font-weight:	200;
 }
 
@@ -823,7 +827,8 @@ nav a:hover::after {
 	margin:			0 auto;
 }
 
-.content h1 {
+.content h1,
+.content h2.section-heading {
 	margin-top:		50px;
 	padding:		50px 0px 10px 0px;
 	border-bottom:	1px solid #f1cfab;
@@ -832,7 +837,8 @@ nav a:hover::after {
 	overflow:		hidden;
 }
 
-.content h1::after {
+.content h1::after,
+.content h2.section-heading::after {
 	content:		'';
 	position:		absolute;
 	bottom:			0;
@@ -900,7 +906,8 @@ nav a:hover::after {
 	text-align:		right;
 }
 
-.right h1 {
+.right h1,
+.right h2.section-heading {
 	float:			right;
 }
 
@@ -1172,7 +1179,8 @@ footer.animate {
 	}
 	
 	/* Headings */
-	.content h1 {
+	.content h1,
+	.content h2.section-heading {
 		font-size:		1.8em !important;
 		padding:		30px 0 10px 0 !important;
 		width:			100% !important;
@@ -1229,7 +1237,8 @@ footer.animate {
 		text-align:		left !important;
 	}
 	
-	.right h1 {
+	.right h1,
+	.right h2.section-heading {
 		float:			none !important;
 		text-align:		left !important;
 	}
