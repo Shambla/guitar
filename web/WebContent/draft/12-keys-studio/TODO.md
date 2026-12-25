@@ -70,14 +70,14 @@ The above seems to be done but worth double checking.
 16. Threshold for analyzing chords, sometimes songs will just have wind and talking in the beginning and those shouldn't get chords. We'd have to backtest what that decibel threshold would be, but at the beginning of the indigo la en song there are some strange chord choices from very quiet sounds. Just a guess but maybe anything below -30 LUFS?
 17. Double check the +1 -1 modes thing. +0 should be major/minor -1 is Mixolydian/Phyrigian and +1 is /Lydian/Dorian. The website looks wrong because it says something like 4#s or something for F lydian? That is wrong. A good examplle is the F Major / d minor song, we essentially try to code an option that shows nearby keys to that, which would be: Bb Major/G minor (Mixolydian/Phyrigian) and then C Major/A minor (lyidian/dorian). Partly because some songs work that way, the other part is just in case the scanner is wrong but just aa little bit users can experiment with playing slightly brighter or daarker to match the mood better.
 18. Confirm the the lower Youtube play button works? Seems to get stuck on a certain time but that could have just been computer lag or local problems. 
-19. Confirm that save JSON actually works. It worked in th. past but didnt work this time. Could have been because it was running locally from a different place than normal.
-20. Should the JSON include key and BPM? That seems like it would be a nice feature and help to solve the neck problems. The neck should really automatically snap to be the key of the song that was just loaded. 
+19. Confirm that save JSON actually works. It worked in th. past but didnt work this time. Could have been because it was running locally from a different place than normal. NEVERMIND there is a success message that comes up. 
+20. Should the JSON include key and BPM? That seems like it would be a nice feature and help to solve the neck problems where the neck can automatically snap to the songs key. 
 21. The scanner did pick up Bb's for the 1st indigo la en song which is more correct, and there were more Gm7 and Bbmaj7 chords which seemed correct. 
 22. Wonder if the scanner could avoid scanning vocals? I would be careful and be ready to revert for that kind of experimentation. Just a thought. 
 23. Youtube player could still be moved lower or somewhere else to make the chord diagrams as large as possible. Youtube player is more entertaining than anything, users dont HAVE to see it to play to it, so it could be put a section below or above the chord diagrams. 
 24. Similiar to the last comment, we would have to audit what it feels like on a cell phone or mobile device, thats why i want the chord and scale diagrams as large as possible as well.
 25. Tutorial button that walks users throough the app and tells them how to use it. That is one problem with the Youttube player being low is that users might not notice the youtube player and chord diagrams at first since you have to scroll, so a tutorial with pop up tool tips would help remind them that itis there. 
-26. For some reason switching between beginner, intermediate and others would not be consistent with the key. Beginner was showing B naturals but intermediate was showing Bb's. We shoullld audit that to make sure it's consistent. The different difficulties mostly have to do with only showing portions of the neck more than anything but perhaps future implementations could show harder/easier scales. By the way, pentatonic is the easiest, so that should also be on the beginner tab. 
+26. For some reason switching between beginner, intermediate and others would not be consistent with the key. Beginner was showing B naturals but intermediate was showing Bb's. We should audit that to make sure it's consistent. The different difficulties mostly have to do with only showing portions of the neck more than anything but perhaps future implementations could show harder/easier scales. By the way, pentatonic is the easiest, so that should also be on the beginner tab. SEEMS DONE.
 27. Chord diagrams show the more advanced chords such as 9s, 11s, and 13s but it doesn't display the names properly and still just simplified them to 7ths, perhaps becausee that is what the JSON already has? 
 28. We would have to store the JSONs as a server? the more people use the app the more it would already be trained on te songs? 
 29. Capo button doesn't really do anything? It needs to be smart enough to transpose the chords to a new key. For example, the 1st indigo la en video is in F Major, and a capo at fret 5 would then transfer all chords to the "pretend" key of C major, with a famous C Major chord as the first chord. Capo 5 should also maybe block and hide that part of the fretboard on the scale neck. 
@@ -86,8 +86,24 @@ The above seems to be done but worth double checking.
 32. What does sync studio key do?
 33. I still think chord diagrams could be larger. Having the volume bars of chromatic pitches be as large as it is is a bit silly, chord diagrams are by far the most import thing visually, and chordify makes them quite big. 
 34. Mobile version might have to have users flip the phone sideways, at least for scales. Maybe not for chord diagrams.   
+35. The neck should really automatically snap to be the key of the song that was just loaded. SEEMS DONE
+
+36. Rare and rare chords. 
+37. Remove weird text errors that we dont users to see. All of the text should be professional looking, if there is an error or something i need to remember just put it in commented out code,
+38. NoteSmith could have more images?
+39. NoteSmith needs vercel and to be on a private URL.
+40. Notesmith and 12 keys need to use the new UI improvements on 
+41. Tendency tone explanation to make that obvious.
+42. Is there a way we can add emojis or generate pictures for things? 
+43. Is there a way we can kind of cache the buffer on youtube so that we have a lookahead of 5-10 seconds on the first listen? That would also be a large improvement.
+44. The scanning brain still needs to be vetted a bit more. It's decent but still a little bit easily fooled, I feel like it switches keys more often than the song actually does, which is a good thing and a bad thing. Good thing big it is very wholesome and challenging and vivid, annoying because deep down I'm thinking "Yea the lasst 10 seconds was just E minor chords, we didn't have to do all that changing, maybe it is being fooled by microtones in scooping vocals? Is omit the vocals for scans worth looking into? Then the reverse, scaning for the singers range and vocal hints would need the opposite track isolation with vocals only." 
+45. 3 dimensional room as UI with google flow SVG?
+46. Scanning brain should be a bit simplified for beginner mode? Seems like it over thinks it a bit and overly analyzes the chords, with more key changes than the original song. 
+47. Bass was just incorporated. 
+48 Trying to make NoteSmith UI better with more symbols and visuals.
 
 
+36. Bill Muri - Country example
 ---
 
 ## Now / safe
