@@ -26,9 +26,18 @@ jobs:
             --exclude ".vercel/*" \
             --exclude "venv_*/*" \
             --exclude "pdfs/*" \
+            --exclude "draft/*" \
             --exclude "img/uploading_folder/*" \
             --exclude "*.md" \
             --exclude "*.csv" \
+            --exclude "*.log" \
+            --exclude "*.swift" \
+            --exclude "requirements.txt" \
+            --exclude "CATALOG_FIX_*.txt" \
+            --exclude "youtube_comment_plan_*.json" \
+            --exclude "youtube_tag_plan_*.json" \
+            --exclude "youtube_change_log.jsonl" \
+            --exclude "songbook_shorts_*.json" \
             --exclude "*.backup" \
             --exclude "*backup*" \
             --exclude "*OBSOLETE*" \
@@ -53,9 +62,16 @@ jobs:
             --include "*.js" \
             --include "*.json" \
             --include "*.css" \
+            --include "robots.txt" \
+            --include "sitemap.xml" \
+            --include "llms.txt" \
             --exclude "venv_*/*" \
             --exclude "pdfs/*" \
+            --exclude "draft/*" \
             --exclude "img/uploading_folder/*" \
+            --exclude "youtube_comment_plan_*.json" \
+            --exclude "youtube_tag_plan_*.json" \
+            --exclude "songbook_shorts_*.json" \
             --exclude "*.backup" \
             --exclude "*backup*" \
             --exclude "*OBSOLETE*" \
