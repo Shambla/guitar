@@ -1,39 +1,50 @@
 /**
- * Live Guitar Microphone Pitch Detector (YIN / Normalized Autocorrelation).
- * 100% offline in-browser Web Audio DSP (75 Hz Low E2 -> 1050 Hz High E5+).
+ * Live Guitar & Bass Microphone Pitch Detector (YIN / Normalized Autocorrelation).
+ * 100% offline in-browser Web Audio DSP (Guitar: 72 Hz .. 1080 Hz; Bass: 38 Hz E1 .. 1080 Hz).
  */
 
-const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+import { spellPitch } from './music-theory.js?v=53';
+
+const DEFAULT_GUITAR_MIN_FREQ = 72;
+const DEFAULT_BASS_MIN_FREQ = 38;
+const DEFAULT_MAX_FREQ = 1080;
 
 function freqToPitchInfo(freq) {
   const exactMidi = 69 + 12 * Math.log2(freq / 440);
   const midi = Math.round(exactMidi);
   const cents = Math.round((exactMidi - midi) * 100);
-  const pc = ((midi % 12) + 12) % 12;
-  const octave = Math.floor(midi / 12) - 1;
+  const spelled = spellPitch(midi);
   return {
     frequency: freq,
     midi,
-    pc,
-    noteName: NOTE_NAMES[pc],
-    octave,
-    display: `${NOTE_NAMES[pc]}${octave}`,
+    pc: spelled.pc,
+    noteName: spelled.display,
+    octave: spelled.octave,
+    display: spelled.full,
     cents,
   };
 }
 
 /**
- * YIN-style pitch estimator tuned for monophonic guitar (75 Hz .. 1050 Hz).
+ * YIN-style pitch estimator tuned for monophonic guitar (72 Hz .. 1080 Hz) or bass (38 Hz .. 1080 Hz).
  */
-function detectPitchYIN(buffer, sampleRate) {
+export function detectPitchYIN(buffer, sampleRate, options = {}) {
+  const minFreq = Number.isFinite(Number(options.minFreq))
+    ? Math.max(28, Number(options.minFreq))
+    : DEFAULT_GUITAR_MIN_FREQ;
+  const maxFreq = Number.isFinite(Number(options.maxFreq))
+    ? Math.max(minFreq + 50, Number(options.maxFreq))
+    : DEFAULT_MAX_FREQ;
+
   const n = buffer.length;
   let rms = 0;
   for (let i = 0; i < n; i += 1) rms += buffer[i] * buffer[i];
   rms = Math.sqrt(rms / n);
   if (rms < 0.012) return null; // noise gate
 
-  const minLag = Math.max(16, Math.floor(sampleRate / 1050));
-  const maxLag = Math.min(Math.floor(n / 2), Math.ceil(sampleRate / 72));
+  const minLag = Math.max(16, Math.floor(sampleRate / maxFreq));
+  const maxLag = Math.min(Math.floor(n / 2), Math.ceil(sampleRate / minFreq));
+  if (maxLag <= minLag) return null;
   const diff = new Float32Array(maxLag + 1);
   const cmnd = new Float32Array(maxLag + 1);
 
@@ -73,15 +84,22 @@ function detectPitchYIN(buffer, sampleRate) {
   const denom = 2 * s1 - s2 - s0;
   const refinedTau = Math.abs(denom) > 1e-6 ? bestTau + (s2 - s0) / (2 * denom) : bestTau;
   const freq = sampleRate / refinedTau;
-  if (freq < 72 || freq > 1080) return null;
+  if (freq < minFreq || freq > maxFreq) return null;
 
   return { ...freqToPitchInfo(freq), rms };
 }
 
 export class MicPitchDetector {
-  constructor(onPitch, onStatus) {
+  constructor(onPitch, onStatus, options = {}) {
     this.onPitch = onPitch;
     this.onStatus = onStatus;
+    this.instrument = ['bass', 'ukulele', 'mandolin', 'banjo'].includes(options.instrument) ? options.instrument : 'guitar';
+    this.minFreq = Number.isFinite(Number(options.minFreq))
+      ? Math.max(28, Number(options.minFreq))
+      : (this.instrument === 'bass' ? DEFAULT_BASS_MIN_FREQ : (this.instrument === 'ukulele' ? 240 : (this.instrument === 'mandolin' ? 185 : (this.instrument === 'banjo' ? 135 : DEFAULT_GUITAR_MIN_FREQ))));
+    this.maxFreq = Number.isFinite(Number(options.maxFreq))
+      ? Math.max(this.minFreq + 50, Number(options.maxFreq))
+      : ((this.instrument === 'mandolin' || this.instrument === 'ukulele') ? 1600 : DEFAULT_MAX_FREQ);
     this.ctx = null;
     this.stream = null;
     this.analyser = null;
@@ -89,6 +107,23 @@ export class MicPitchDetector {
     this.rafId = null;
     this.active = false;
     this.lastEmitAt = 0;
+  }
+
+  setInstrument(instrument = 'guitar') {
+    const next = ['bass', 'ukulele', 'mandolin', 'banjo'].includes(instrument) ? instrument : 'guitar';
+    this.instrument = next;
+    this.minFreq = next === 'bass' ? DEFAULT_BASS_MIN_FREQ : (next === 'ukulele' ? 240 : (next === 'mandolin' ? 185 : (next === 'banjo' ? 135 : DEFAULT_GUITAR_MIN_FREQ)));
+    this.maxFreq = (next === 'mandolin' || next === 'ukulele') ? 1600 : DEFAULT_MAX_FREQ;
+    if (this.active) {
+      this.onStatus?.(`Listening to ${next}...`, 'active');
+    }
+  }
+
+  setMinFreq(minFreq) {
+    const parsed = Number(minFreq);
+    if (Number.isFinite(parsed) && parsed >= 28 && parsed <= 200) {
+      this.minFreq = parsed;
+    }
   }
 
   async start() {
@@ -118,7 +153,7 @@ export class MicPitchDetector {
       this.buf = new Float32Array(this.analyser.fftSize);
 
       this.active = true;
-      this.onStatus?.('Listening to guitar...', 'active');
+      this.onStatus?.(this.instrument === 'bass' ? 'Listening to bass...' : 'Listening to guitar...', 'active');
       this.loop();
     } catch (err) {
       this.stop();
@@ -132,7 +167,10 @@ export class MicPitchDetector {
     const now = performance.now();
     if (now - this.lastEmitAt > 55) {
       this.lastEmitAt = now;
-      const pitch = detectPitchYIN(this.buf, this.ctx.sampleRate);
+      const pitch = detectPitchYIN(this.buf, this.ctx.sampleRate, {
+        minFreq: this.minFreq,
+        maxFreq: this.maxFreq,
+      });
       this.onPitch?.(pitch);
     }
     this.rafId = requestAnimationFrame(() => this.loop());

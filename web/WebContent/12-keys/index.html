@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="neon" data-ink="color" data-show-notation="false" data-show-chords="false" data-show-youtube="true">
+<html lang="en" data-theme="neon" data-ink="color" data-ui-layout="modern" data-show-notation="false" data-show-chords="false" data-show-library="false" data-show-youtube="true">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>12 Keys Guitar Studio — Brian Streckfus</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23fbbf24'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles.css?v=16" />
+  <link rel="stylesheet" href="./styles.css?v=53" />
 </head>
 <body>
   <!-- 3-Plane 2.5D Background Stage (z-scene) -->
@@ -30,81 +30,147 @@
         </div>
       </div>
 
+      <!-- Center Workspace Mode Switcher (Independent Panel Toggles) -->
+      <div class="panel-toggle-group topbar-center-nav" role="group" aria-label="Show or Hide Studio Panels">
+        <button type="button" id="btn-toggle-youtube" class="tool-btn panel-toggle-btn is-active" aria-pressed="true" title="Show or hide YouTube Play-Along Deck">
+          Play Along
+        </button>
+        <button type="button" id="btn-toggle-chords" class="tool-btn panel-toggle-btn" aria-pressed="false" title="Show or hide Chord Progression Studio &amp; Jam Looper">
+          Jam &amp; Chords
+        </button>
+        <button type="button" id="btn-toggle-notation" class="tool-btn panel-toggle-btn" aria-pressed="false" title="Show or hide Treble Staff &amp; 6-String TAB sheet music">
+          Sheet &amp; TAB
+        </button>
+        <button type="button" id="btn-toggle-library" class="tool-btn panel-toggle-btn" aria-pressed="false" title="Show or hide Interactive Chord &amp; Scale Library and Reverse Fretboard Identifier">
+          📚 Library
+        </button>
+      </div>
+
       <div class="topbar-controls">
         <a id="btn-back-home" class="tool-btn" href="../index.html" style="text-decoration:none;">← Home</a>
-        <!-- Independent Panel Toggles: Guitar Neck + YouTube standalone by default -->
-        <div class="panel-toggle-group" role="group" aria-label="Show or Hide Studio Panels">
-          <button type="button" id="btn-toggle-notation" class="tool-btn panel-toggle-btn" aria-pressed="false" title="Show or hide Treble Staff &amp; 6-String TAB sheet music">
-            Sheet Music
-          </button>
-          <button type="button" id="btn-toggle-chords" class="tool-btn panel-toggle-btn" aria-pressed="false" title="Show or hide Chord Progression Studio &amp; Jam Looper">
-            Chords
-          </button>
-          <button type="button" id="btn-toggle-youtube" class="tool-btn panel-toggle-btn is-active" aria-pressed="true" title="Show or hide YouTube Play-Along Deck">
-            YouTube
-          </button>
+        <!-- Layout Switcher: Modern UI (feat/ui-dev) vs Classic (testing) -->
+        <div class="segmented layout-mode-seg" role="group" aria-label="Studio Layout Mode" title="Toggle between Modern UI (collapsible key drawer &amp; split Play-Along stage) and Classic (always-open key rail &amp; full-width stacked hero chords)">
+          <button type="button" class="seg-btn is-active" data-layout-btn="modern">Modern UI</button>
+          <button type="button" class="seg-btn" data-layout-btn="classic">Classic</button>
         </div>
 
-        <!-- Theme Mode: Neon (Beautiful) vs Print Friendly (Wood/Paper) -->
-        <div class="segmented" role="group" aria-label="Visual Theme">
-          <button type="button" class="seg-btn is-active" data-theme-btn="neon">Neon Studio</button>
-          <button type="button" class="seg-btn" data-theme-btn="print">Print Friendly</button>
-        </div>
-
-        <!-- B&W Ink Saver -->
-        <button type="button" id="btn-bw-ink" class="tool-btn" aria-pressed="false" title="Toggle monochrome B&W ink-saver shapes">
-          B&amp;W Ink
-        </button>
-
-        <!-- Print Actions -->
-        <button type="button" id="btn-print-one" class="tool-btn" title="Print or Save current key as 1-page landscape PDF">
-          Print Key
-        </button>
-        <button type="button" id="btn-print-packet" class="tool-btn" title="Export all 12 keys as a 12-page landscape PDF packet">
-          12-Key PDF
-        </button>
+        <!-- Print & PDF Popover Menu -->
+        <details class="topbar-menu" id="menu-print">
+          <summary class="tool-btn topbar-menu-trigger" title="Print current key, export 12-key PDF, or toggle B&amp;W Ink">
+            🖨 Print / PDF <span class="caret" aria-hidden="true">▾</span>
+          </summary>
+          <div class="topbar-popover" role="menu">
+            <span class="popover-section-label">Handouts &amp; Export</span>
+            <button type="button" id="btn-print-one" class="popover-item" role="menuitem" title="Print or Save current key as 1-page landscape PDF">
+              <span>Print Current Key</span>
+              <small>1-page PDF</small>
+            </button>
+            <button type="button" id="btn-print-packet" class="popover-item" role="menuitem" title="Export all 12 keys as a 12-page landscape PDF packet">
+              <span>12-Key PDF Packet</span>
+              <small>All 12 keys</small>
+            </button>
+            <div class="popover-divider"></div>
+            <button type="button" id="btn-bw-ink" class="popover-item" role="menuitemcheckbox" aria-pressed="false" title="Toggle monochrome B&amp;W ink-saver shapes">
+              <span>B&amp;W Ink Saver</span>
+              <small>Monochrome</small>
+            </button>
+          </div>
+        </details>
 
         <!--
-          Stripe improv membership (TEST mode for now):
-          plink_1UnVkII2HDnGpJLW1LrV83Ah · prod_VpA4neR211d1og · price_1UnVkCI2HDnGpJLW1qflLfEb
+          Stripe improv membership (LIVE mode):
+          plink_1UqP9iI2HDnGpJLWBFCmEuMP · price_1UqP9PI2HDnGpJLWmSlWF9lH
           $4.99/mo · 7-day trial · no card up front · auto-cancels if no card by day 7
-          Live: recreate product/price/link in live mode after Stripe identity check clears.
-          Success URL when live: /12-keys/?member=true (or improv-practice.html?member=true)
+          Success URL: /12-keys/index.html?member=true (or improv-practice.html?member=true)
         -->
         <a id="btn-stripe-subscribe"
            class="tool-btn tool-btn-accent"
-           href="https://buy.stripe.com/test_00wbJ14b58th5WZ7cP93y00"
+           href="https://buy.stripe.com/00wbJ14b58th5WZ7cP93y00"
            target="_blank"
            rel="noopener noreferrer"
-           title="Start a 7-day free trial for 12 Keys Studio — $4.99/mo after. No card needed up front. Auto-cancels if you don’t add a card by day 7. (Stripe test checkout for now.)">
-          7-day free trial
+           title="Start a 7-day free trial for 12 Keys Studio — $4.99/mo after. No card needed up front. Auto-cancels if you don’t add a card by day 7.">
+          ★ 7-day free trial
         </a>
 
-        <!-- Subtle Studio Visual Layers & Fret Calibrator Icon -->
-        <button type="button" id="btn-flow-assets" class="tool-btn layers-gear-btn" title="Studio Visual Layers &amp; Fret Calibrator" aria-label="Studio Visual Layers and Fret Calibrator">
-          ⚙
-        </button>
+        <!-- Studio Settings Popover (Theme, Tutorial, Tips, Visual Layers) -->
+        <details class="topbar-menu" id="menu-settings">
+          <summary class="tool-btn topbar-menu-trigger layers-gear-btn" title="Theme, Tutorial, Tips &amp; Visual Calibrator" aria-label="Studio Settings">
+            ⚙ <span class="topbar-menu-label">Studio</span>
+          </summary>
+          <div class="topbar-popover topbar-popover-wide" role="menu">
+            <span class="popover-section-label">Appearance</span>
+            <div class="segmented popover-theme-seg" role="group" aria-label="Visual Theme">
+              <button type="button" class="seg-btn is-active" data-theme-btn="neon">Neon Studio</button>
+              <button type="button" class="seg-btn" data-theme-btn="print">Print Friendly</button>
+            </div>
+            <span class="popover-section-label">Instrument Neck</span>
+            <select id="select-instrument" class="studio-select popover-select" aria-label="Instrument Neck">
+              <option value="guitar" selected>Guitar (6-String · E-A-D-G-B-E)</option>
+              <option value="bass">Bass (4-String · E-A-D-G)</option>
+              <option value="ukulele">Ukulele (4-String · G-C-E-A)</option>
+              <option value="mandolin">Mandolin (4-Course · G-D-A-E)</option>
+              <option value="banjo">Banjo (5-String · Open G)</option>
+            </select>
+            <span class="popover-section-label">Layout Style</span>
+            <div class="segmented popover-theme-seg" role="group" aria-label="Layout Style">
+              <button type="button" class="seg-btn is-active" data-layout-btn="modern">Modern UI</button>
+              <button type="button" class="seg-btn" data-layout-btn="classic">Classic</button>
+            </div>
+            <div class="popover-divider"></div>
+            <span class="popover-section-label">Modal Tendency Colors</span>
+            <div class="segmented popover-theme-seg" role="group" aria-label="Modal Tendency Color Rule" title="Compare Classic color coding with Brian's Half-Step = Red / Whole-Step = Yellow rule">
+              <button type="button" class="seg-btn is-active" data-color-rule-btn="classic">Classic</button>
+              <button type="button" class="seg-btn" data-color-rule-btn="halfstep">Half-Step Rule</button>
+            </div>
+            <button type="button" id="btn-modal-color-halo" class="popover-item" role="menuitemcheckbox" aria-pressed="false" title="Highlight each mode's signature color tone (♮6 Dorian, ♯4 Lydian, ♭7 Mixolydian, ♭2 Phrygian, ♭5 Locrian) with a glowing halo">
+              <span>◈ Modal Color Tone Halo</span>
+              <small>Signature note</small>
+            </button>
+            <div class="popover-divider"></div>
+            <span class="popover-section-label">Help &amp; Calibration</span>
+            <button type="button" id="btn-studio-tutorial" class="popover-item" role="menuitem" title="Walk through 12 Keys Studio step-by-step">
+              <span>🎓 Guided Tutorial</span>
+              <small>5 steps</small>
+            </button>
+            <button type="button" id="btn-toggle-tips" class="popover-item is-active" role="menuitemcheckbox" aria-pressed="true" title="Show or hide inline ? help tooltips across the studio">
+              <span>💡 Tips</span>
+            </button>
+            <button type="button" id="btn-flow-assets" class="popover-item" role="menuitem" title="Studio Visual Layers &amp; Fret Calibrator">
+              <span>🎛 Visual Layers &amp; Calibrator</span>
+              <small>Fret alignment</small>
+            </button>
+          </div>
+        </details>
       </div>
     </header>
 
-    <!-- Interactive 12-Key Selector (Piano Keyboard <-> Circle of Fifths toggle) -->
-    <nav class="key-rail-wrap" aria-label="12 Musical Keys Selector">
-      <div class="key-rail-toolbar">
-        <span class="key-rail-caption">Key Selector</span>
-        <div class="segmented key-style-group" role="group" aria-label="Key Selector Style">
-          <button type="button" class="seg-btn is-active" data-key-style-btn="piano" title="1-Octave Piano Keyboard (White &amp; Black keys)">🎹 Piano</button>
-          <button type="button" class="seg-btn" data-key-style-btn="fifths" title="12-Key Circle of Fifths order">◯ Fifths</button>
+    <!-- One-time dismissible What's New banner -->
+    <aside id="whats-new-banner" class="studio-card whats-new-banner" hidden role="region" aria-label="What's New in 12 Keys Studio">
+      <div class="whats-new-head">
+        <div class="whats-new-title-row">
+          <span class="whats-new-pill">🎧 Dec 25 Audio Upgrade</span>
+          <strong class="whats-new-heading">Composition Focus (Vocal Rejection) &amp; Global Genre Chord-Scanner Tuning</strong>
         </div>
+        <button type="button" id="btn-dismiss-whats-new" class="btn-mini whats-new-close">Got it — dismiss</button>
       </div>
-      <div id="key-rail" class="piano-keyboard"></div>
-    </nav>
+      <ul class="whats-new-list">
+        <li><strong>🎧 Composition Focus (Listen to Instruments, Not Lyrics):</strong> Live Tab Audio &amp; Local Audio now filter out dead-center lead vocals, spoken/rapped bars, and a-cappella breaks while keeping bass roots and guitars/keys locked in — and <strong>Pro Melody Hints</strong> still tracks the singer. Toggle or A/B compare anytime inside <strong>⚙ Audio Detection Options</strong> (100% reversible).</li>
+        <li><strong>🌍 Stress-Tested &amp; Tuned Across 13 Global Genres:</strong> Verified across 57 automated tests covering Pop, Hip-Hop/Trap, Heavy Metal, Acoustic, Neo-Soul (<code>G13</code>/<code>Dm9</code>), EDM sidechain, Bossa Nova, Reggaeton, K-Pop/J-Pop <code>+1</code> semitone modulations, Afrobeats, Bollywood, Classical/Opera quiet intros (<code>-33 LUFS</code>), and fast <code>1.0s</code> jazz turnarounds.</li>
+        <li><strong>🎯 Sharper Triads, Bass Anchors &amp; Real-Time BPM:</strong> Added parabolic low-frequency peak tracking (eliminating phantom <code>maj7</code> bleed on bright triads), <code>52–165 Hz</code> bass-root anchoring, <code>1.0s</code> jazz smoothing, and half-time BPM octave correction (<code>124 BPM</code> instead of <code>62 BPM</code>).</li>
+        <li><strong>📚 Plus Library, Bar Rails, Count-In &amp; Half-Step Colors:</strong> Browse 384 Guitar &amp; Bass chords + Reverse Fretboard Identifier via <strong>📚 Library</strong>, enable <strong>Count-In</strong>, and try <strong>Half-Step Rule</strong> modal colors inside <strong>⚙ Studio</strong>.</li>
+      </ul>
+    </aside>
 
-    <!-- Active Key Banner + Focus & Label Controls -->
-    <section class="key-header-bar">
+    <!-- Unified Key & Theory Command Strip (with collapsible Piano / Circle of Fifths drawer) -->
+    <section class="key-header-bar studio-command-bar">
       <div class="key-title-group">
-        <h2 id="active-key-title" class="active-key-title">C Major / A minor</h2>
-        <div class="key-meta-row">
+        <button type="button" id="btn-toggle-key-rail" class="key-trigger-btn" aria-expanded="false" aria-controls="key-rail-wrap" title="Click to open or close the 12-Key Piano / Circle of Fifths selector">
+          <span class="key-trigger-icon" aria-hidden="true">🎹</span>
+          <h2 id="active-key-title" class="active-key-title">C Major / A minor</h2>
           <span id="active-key-sig" class="key-sig-pill">No ♯'s or ♭'s</span>
+          <span class="key-trigger-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="key-meta-row">
           <span id="capo-sounding-pill" class="key-sig-pill capo-pill" hidden></span>
           <span id="active-key-enharmonic" class="key-enharmonic" hidden></span>
         </div>
@@ -117,16 +183,44 @@
           <button type="button" class="seg-btn" data-focus-btn="harmonicMinor">Harmonic Minor</button>
         </div>
 
-        <select id="select-mode" class="studio-select mode-select" aria-label="All 8 Musical Modes">
-          <option value="major">Mode: Ionian (Major)</option>
-          <option value="dorian">Mode: Dorian</option>
-          <option value="phrygian">Mode: Phrygian</option>
-          <option value="lydian">Mode: Lydian</option>
-          <option value="mixolydian">Mode: Mixolydian</option>
-          <option value="minor">Mode: Aeolian (Natural Minor)</option>
-          <option value="locrian">Mode: Locrian</option>
-          <option value="harmonicMinor">Mode: Harmonic Minor</option>
+        <select id="select-mode" class="studio-select mode-select" aria-label="Musical Modes">
+          <optgroup label="Standard">
+            <option value="major">Mode: Ionian (Major)</option>
+            <option value="minor">Mode: Aeolian (Natural Minor)</option>
+          </optgroup>
+          <optgroup label="Church &amp; Harmonic Modes">
+            <option value="dorian">Mode: Dorian</option>
+            <option value="phrygian">Mode: Phrygian</option>
+            <option value="lydian">Mode: Lydian</option>
+            <option value="mixolydian">Mode: Mixolydian</option>
+            <option value="locrian">Mode: Locrian</option>
+            <option value="harmonicMinor">Mode: Harmonic Minor</option>
+          </optgroup>
         </select>
+
+        <select id="select-exotic-scale" class="studio-select exotic-select" aria-label="Exotic World Scales (Pro)" title="Pro: Explore exotic world scales &amp; Japanese pentatonics across all 12 keys">
+          <option value="">✨ Exotic Scales…</option>
+          <optgroup label="Byzantine &amp; Middle Eastern">
+            <option value="doubleHarmonicMajor">Double Harmonic Major (1-♭2-3-4-5-♭6-7)</option>
+          </optgroup>
+          <optgroup label="Japanese &amp; Gamelan Pentatonics">
+            <option value="pelog">Pélog (1-♭2-♭3-5-♭6)</option>
+            <option value="hirajoshi">Hirajoshi (1-2-♭3-5-♭6)</option>
+            <option value="sakura">Sakura (1-♭2-4-5-♭6)</option>
+            <option value="insen">Insen (1-♭2-4-5-♭7)</option>
+            <option value="iwato">Iwato (1-♭2-4-♭5-♭7)</option>
+            <option value="yo">Yo (1-2-4-5-6)</option>
+          </optgroup>
+          <optgroup label="Indian Raga Pentatonics">
+            <option value="ragaZeelaf">Raga Zeelaf (1-3-4-5-♭6)</option>
+          </optgroup>
+        </select>
+        <span class="yt-help studio-inline-tip" tabindex="0" aria-label="How modes work">?
+          <span class="yt-help-bubble" role="tooltip">
+            <strong>Modes are 1 accidental away.</strong>
+            Instead of “wrong notes,” <strong>−1</strong> (Mixolydian / Phrygian) pulls the emotion slightly darker and <strong>+1</strong> (Lydian / Dorian) pulls it slightly brighter. The first chord is OFTEN the key, but not ALWAYS.
+          </span>
+        </span>
 
         <select id="select-capo" class="studio-select capo-select" aria-label="Guitar Capo Fret">
           <option value="0" selected>Capo: Off</option>
@@ -148,6 +242,21 @@
       </div>
     </section>
 
+    <!-- Collapsible 12-Key Selector Drawer (Piano Keyboard <-> Circle of Fifths toggle) -->
+    <nav id="key-rail-wrap" class="key-rail-wrap is-collapsed" aria-label="12 Musical Keys Selector">
+      <div class="key-rail-toolbar">
+        <span class="key-rail-caption">12-Key Selector · Use ← / → keys anytime</span>
+        <div class="key-rail-toolbar-right">
+          <div class="segmented key-style-group" role="group" aria-label="Key Selector Style">
+            <button type="button" class="seg-btn is-active" data-key-style-btn="piano" title="1-Octave Piano Keyboard (White &amp; Black keys)">🎹 Piano</button>
+            <button type="button" class="seg-btn" data-key-style-btn="fifths" title="12-Key Circle of Fifths order">◯ Fifths</button>
+          </div>
+          <button type="button" id="btn-close-key-rail" class="btn-mini" title="Collapse key selector" aria-label="Close key selector">✕</button>
+        </div>
+      </div>
+      <div id="key-rail" class="piano-keyboard"></div>
+    </nav>
+
     <!-- Tendency-Tone Legend + Live Note Readout -->
     <section class="legend-strip" aria-label="Functional Harmony Legend">
       <div id="tendency-legend" class="tendency-legend"></div>
@@ -156,6 +265,16 @@
 
     <!-- Interactive Treble Staff & 6-String TAB Card -->
     <section class="studio-card notation-card" aria-label="Treble Clef Staff and Guitar TAB">
+      <div class="notation-card-header">
+        <div class="notation-card-left">
+          <span class="section-eyebrow">Sheet Music</span>
+          <div class="segmented" role="group" aria-label="Sheet Music View Mode">
+            <button type="button" class="seg-btn is-active" data-notation-view="scale">Scale &amp; TAB</button>
+            <button type="button" class="seg-btn" data-notation-view="rhythm">Jam Rhythm (4/4)</button>
+          </div>
+        </div>
+        <span id="notation-rhythm-hint" class="notation-rhythm-hint" hidden>4/4 half-bar beaming &amp; ties · Highlights live during Jam Loop</span>
+      </div>
       <div id="notation-mount" class="notation-mount"></div>
     </section>
 
@@ -195,19 +314,20 @@
       <div class="improv-filter-bar">
         <div class="improv-filters-left">
           <div class="segmented difficulty-group" role="group" aria-label="Skill Difficulty Tier">
-            <button type="button" class="seg-btn" data-difficulty-btn="beginner" title="Open chords, easy 3-string triads, and Pentatonic focus">Beginner</button>
-            <button type="button" class="seg-btn is-active" data-difficulty-btn="intermediate" title="Key-anchored 5 CAGED positions and movable barres/7ths">Interm.</button>
+            <button type="button" class="seg-btn is-active" data-difficulty-btn="beginner" title="Open chords, easy 3-string triads, and Pentatonic focus">Beginner</button>
+            <button type="button" class="seg-btn" data-difficulty-btn="intermediate" title="Key-anchored 5 CAGED positions and movable barres/7ths">Interm.</button>
             <button type="button" class="seg-btn" data-difficulty-btn="advanced" title="3-Notes-Per-String (3NPS), Jazz Shell &amp; Drop-2 voicings">Advanced</button>
             <button type="button" class="seg-btn" data-difficulty-btn="fusion" title="Extended 9th/11th/13th &amp; Neo-Soul color voicings">Fusion</button>
             <button type="button" class="seg-btn" data-difficulty-btn="poly_pro" title="Polyphonic Drop-2/Extensions with auto minimal voice-leading">Poly Pro</button>
           </div>
           <div class="segmented" role="group" aria-label="Scale Density Filter">
-            <button type="button" class="seg-btn is-active" data-scale-filter="full">Full Scale</button>
-            <button type="button" class="seg-btn" data-scale-filter="pentatonic">Pentatonic</button>
+            <button type="button" class="seg-btn" data-scale-filter="full">Full Scale</button>
+            <button type="button" class="seg-btn is-active" data-scale-filter="pentatonic">Pentatonic</button>
+            <button type="button" class="seg-btn" data-scale-filter="blues" title="6-note Blues scale (Major Pentatonic + ♭3, or Minor Pentatonic + ♭5)">Blues</button>
           </div>
           <div class="segmented box-filter-group" role="group" aria-label="CAGED Position Box Filter">
-            <button type="button" class="seg-btn is-active" data-box-filter="all">All Frets</button>
-            <button type="button" class="seg-btn" data-box-filter="open">Open 0–4</button>
+            <button type="button" class="seg-btn" data-box-filter="all">All Frets</button>
+            <button type="button" class="seg-btn is-active" data-box-filter="open">Open 0–4</button>
             <button type="button" class="seg-btn" data-box-filter="pos2">Pos 2 (3–7)</button>
             <button type="button" class="seg-btn" data-box-filter="pos3">Pos 3 (5–9)</button>
             <button type="button" class="seg-btn" data-box-filter="pos4">Pos 4 (7–11)</button>
@@ -218,6 +338,15 @@
           <button type="button" id="btn-mic-tuner" class="tool-btn mic-btn" aria-pressed="false" title="Listen to your real guitar via microphone and highlight notes live">
             🎤 Listen to Guitar
           </button>
+          <button type="button" id="btn-midi-in" class="tool-btn midi-btn" aria-pressed="false" hidden title="Connect a USB/Bluetooth MIDI keyboard or guitar controller to detect chords &amp; highlight notes live">
+            🎹 MIDI In
+          </button>
+          <button type="button" id="btn-improv-coach" class="tool-btn coach-btn" aria-pressed="false" title="Toggle Guide-Tone &amp; Beat Improv Coach (in-memory scoring; beat timing runs on Jam Loop)">
+            🎯 Coach
+          </button>
+          <button type="button" id="btn-melody-hints" class="tool-btn melody-btn" aria-pressed="false" title="Beta Pro: Highlight the exact octave &amp; fretboard neighborhood of the live vocal/guitar melody while Live Tab Audio is running">
+            🎤 Melody Hints (Beta)
+          </button>
           <div id="mic-tuner-strip" class="mic-tuner-strip" hidden>
             <span id="mic-note-badge" class="mic-note-badge">—</span>
             <div class="cents-meter" aria-label="Tuning cents deviation">
@@ -225,9 +354,20 @@
               <div id="mic-cents-needle" class="cents-needle" style="left: 50%"></div>
             </div>
             <span id="mic-key-status" class="mic-key-status">Ready</span>
+            <span id="mic-chord-hint" class="mic-chord-hint" hidden></span>
+            <span id="coach-stats-pill" class="coach-stats-pill" hidden aria-live="polite"></span>
           </div>
+          <div id="melody-hint-pill" class="melody-hint-pill" hidden aria-live="polite"></div>
           <div id="active-target-pill" class="active-target-pill" hidden></div>
         </div>
+      </div>
+
+      <div id="mobile-rotate-banner" class="mobile-rotate-banner" role="note" aria-label="Orientation tip for mobile scale neck">
+        <span class="mobile-rotate-icon" aria-hidden="true">📱↻</span>
+        <span class="mobile-rotate-text">
+          <strong>Tip for 12-fret scales:</strong> Rotate your phone sideways (landscape) to see all 12 frets at once. <em>Chord diagrams below work great upright!</em>
+        </span>
+        <button type="button" id="btn-dismiss-rotate-banner" class="btn-mini mobile-rotate-dismiss" aria-label="Dismiss rotate tip">✕</button>
       </div>
 
       <div class="fretboard-stage">
@@ -239,49 +379,117 @@
       </div>
     </section>
 
+    <!-- Collapsible Interactive Chord & Scale Library + Reverse Fretboard Identifier -->
+    <section id="library-studio-card" class="studio-card library-studio-card" aria-label="Interactive Chord and Scale Library and Reverse Fretboard Identifier">
+      <div id="library-studio-mount"></div>
+    </section>
+
     <!-- YouTube Play-Along & Real-Time Audio Chord Detector -->
     <section class="studio-card yt-studio-card" aria-label="YouTube Play-Along and Real-Time Chord Detector">
       <div class="yt-topbar">
         <div class="yt-topbar-left">
-          <span class="section-eyebrow">YouTube Play-Along &amp; Audio Chord Detector</span>
+          <span class="section-eyebrow">YouTube Play-Along</span>
           <span id="yt-detected-key" class="key-sig-pill yt-key-pill" hidden></span>
-          <button type="button" id="btn-yt-sync-key" class="btn-mini" hidden>Sync Studio Key</button>
-          <label class="yt-autosync-label">
-            <input type="checkbox" id="chk-yt-autosync" checked /> Auto-sync key
-          </label>
+          <div id="yt-key-alternates" class="yt-key-alternates" hidden aria-label="Nearby keys one accidental away"></div>
+          <button type="button" id="btn-yt-sync-key" class="btn-mini" hidden title="Snap the studio fretboard back to this song's active key">↩ Snap to Song Key</button>
         </div>
         <div class="yt-topbar-right">
           <span id="yt-playhead-time" class="yt-playhead-time">0:00 / 0:00</span>
-          <label class="btn-mini btn-file-label" title="Analyze a local MP3/WAV/M4A you own or have rights to. Builds the chord JSON without downloading from YouTube.">
-            Local Audio
-            <input type="file" id="input-local-audio" accept="audio/*" hidden />
-          </label>
-          <button type="button" id="btn-yt-tab-capture" class="btn-mini" title="Capture live audio from this browser tab while the official YouTube embed plays">Live Tab Audio</button>
-          <button type="button" id="btn-yt-save-timeline" class="btn-mini" title="Save or download the chord timeline JSON (timestamps + names only)">Save Timeline JSON</button>
+          <button type="button" id="btn-yt-tab-capture" class="btn-mini yt-tab-cta" title="Capture live audio from this browser tab while the official YouTube embed plays">🎧 Live Tab Audio</button>
+          <details class="topbar-menu yt-more-menu" id="menu-yt-tools">
+            <summary class="btn-mini topbar-menu-trigger" title="Local audio upload, JSON export, and auto-sync options">
+              More <span class="caret" aria-hidden="true">▾</span>
+            </summary>
+            <div class="topbar-popover" role="menu">
+              <label class="popover-item btn-file-label" title="Analyze a local MP3/WAV/M4A you own or have rights to. Builds the chord JSON without downloading from YouTube.">
+                <span>📁 Analyze Local Audio</span>
+                <small>MP3 / WAV</small>
+                <input type="file" id="input-local-audio" accept="audio/*" hidden />
+              </label>
+              <button type="button" id="btn-yt-save-timeline" class="popover-item" role="menuitem" title="Save or download the chord timeline JSON (timestamps + names only)">
+                <span>💾 Save Timeline JSON</span>
+                <small>Chords only</small>
+              </button>
+              <div class="popover-divider"></div>
+              <label class="popover-item popover-check-item">
+                <input type="checkbox" id="chk-yt-autosync" checked />
+                <span>Auto-sync Studio Key</span>
+              </label>
+            </div>
+          </details>
         </div>
       </div>
 
       <div class="yt-search-row">
-        <input type="text" id="input-yt-query" class="yt-input" placeholder="Paste YouTube URL or video ID…" value="IMU0ctb7E60" />
-        <button type="button" id="btn-yt-load" class="jam-btn" title="Loads the official YouTube embed. If a saved timeline exists, chords appear immediately; otherwise use Live Tab or Local Audio for a first-pass estimate.">Load</button>
-        <span class="yt-help" tabindex="0" aria-label="How first play vs saved chords works">?
+        <input type="text" id="input-yt-query" class="yt-input" placeholder="Search any song, e.g. &quot;Stairway to Heaven Led Zeppelin&quot; (or paste a YouTube URL)…" value="" autocomplete="off" />
+        <button type="button" id="btn-yt-load" class="jam-btn" title="Search YouTube by song or artist name (like Stairway to Heaven Led Zeppelin), or paste a YouTube URL to load directly.">🔍 Search / Load</button>
+        <span class="yt-help studio-inline-tip" tabindex="0" aria-label="How YouTube Live Tab Audio scanning works">?
           <span class="yt-help-bubble" role="tooltip">
-            <strong>YouTube ToS-friendly flow.</strong>
-            We never download YouTube audio — only the official embed.
-            <em>First playthrough:</em> Live Tab / Local Audio gives a rough live estimate while you listen.
-            <em>After Save Timeline JSON:</em> that analysis is stored as timestamps + chord names only.
-            <em>Second Load / playthrough:</em> chords load instantly from the saved file (Chordify-style cache).
+            <strong>How YouTube Chord Scanning Works (Important!):</strong>
+            Search any song (e.g. <em>“Stairway to Heaven Led Zeppelin”</em>) and pick a video.
+            <strong>For every new song:</strong> click <strong>Live Tab Audio</strong> and turn ON <strong>“Also share tab audio”</strong> so the studio can actually hear and scan the chords properly.
+            <em>Once scanned:</em> chords auto-save so your <strong>2nd listen</strong> loads instantly with zero setup!
           </span>
         </span>
-        <button type="button" class="btn-mini yt-preset-btn" data-yt-preset="IMU0ctb7E60">indigo la End — 夏夜のマジック</button>
-        <button type="button" class="btn-mini yt-preset-btn" data-yt-preset="aqoeNOw4_uQ">indigo la End — 名前は片想い</button>
-        <button type="button" class="btn-mini yt-preset-btn" data-yt-preset="BKVQGzF6pk8">DOMi &amp; JD BECK — ÉPiPHANiE!</button>
+        <button type="button" class="btn-mini yt-preset-btn" data-yt-preset="IMU0ctb7E60" title="Demo song with pre-saved F Major · 79 BPM chord timeline">▶ Demo: 夏夜のマジック</button>
+      </div>
+      <div id="yt-search-results" class="yt-search-results" role="listbox" aria-label="YouTube search results" hidden></div>
+
+      <div class="yt-status-row">
+        <p id="yt-status" class="yt-status" data-status="idle">Search any song or click Demo. For new songs, click Live Tab Audio (and turn ON “Also share tab audio”) — 2nd listen loads chords instantly.</p>
       </div>
 
-      <p class="yt-tos-note">First playthrough is a rough live estimate. After you save the timeline, the next playthrough uses those chords — no YouTube audio is downloaded (ToS-safe).</p>
-      <p id="yt-status" class="yt-status" data-status="idle">Load the official embed. Saved timelines appear immediately; otherwise use Live Tab or Local Audio, then Save Timeline JSON.</p>
+      <!-- Auto-shown prompt whenever a new YouTube video loads without a cached timeline -->
+      <div id="yt-live-audio-prompt" class="yt-live-audio-prompt" role="alert" hidden>
+        <div class="yt-lap-body">
+          <span class="yt-lap-icon" aria-hidden="true">🎧</span>
+          <div class="yt-lap-text">
+            <strong>Share your tab audio for optimal results!</strong>
+            <span>This song hasn’t been scanned yet. Click <strong>Share Tab Audio Now</strong> (and toggle ON <strong>“Also share tab audio”</strong>) while the video plays so the studio can scan the chords, key &amp; BPM properly.</span>
+          </div>
+        </div>
+        <div class="yt-lap-actions">
+          <button type="button" id="btn-yt-prompt-share" class="jam-btn yt-lap-cta">🎧 Share Tab Audio Now</button>
+          <button type="button" id="btn-yt-prompt-dismiss" class="btn-mini">Dismiss</button>
+        </div>
+      </div>
 
       <div class="yt-workspace">
+        <!-- Hero Chord Stage (Full-Width Above Player — TODO #23 & #33) -->
+        <div id="yt-chords-stage" class="yt-chords-col">
+          <div class="yt-stage-toolbar">
+            <div class="yt-stage-toolbar-left">
+              <span class="yt-stage-eyebrow">LIVE CHORD DIAGRAMS</span>
+              <span id="yt-stage-meta" class="yt-stage-meta" hidden></span>
+            </div>
+            <div class="yt-stage-toolbar-right">
+              <button type="button" id="btn-stage-play" class="btn-mini yt-stage-play-btn" hidden title="Play / Pause track" aria-label="Play or pause track">▶ Play</button>
+              <button type="button" id="btn-yt-enlarge-chords" class="btn-mini yt-enlarge-btn" aria-pressed="false" title="Expand chord diagrams &amp; JSON timeline to full screen (Shortcut: Esc to exit)">⛶ Enlarge Chords</button>
+            </div>
+          </div>
+
+          <div class="yt-now-next-row">
+            <div id="yt-now-chord" class="yt-chord-display">
+              <span class="yt-cd-label">NOW</span>
+              <strong class="yt-cd-sym">—</strong>
+              <span class="yt-cd-tones">Waiting for track</span>
+            </div>
+            <div id="yt-next-chord" class="yt-chord-display yt-next">
+              <span class="yt-cd-label">NEXT</span>
+              <strong class="yt-cd-sym">—</strong>
+              <span class="yt-cd-tones">—</span>
+            </div>
+          </div>
+
+          <div class="yt-ribbon-shell">
+            <div id="yt-mod-toast" class="yt-mod-toast" hidden aria-live="polite"></div>
+            <div id="yt-timeline" class="yt-timeline yt-ribbon" aria-label="Detected Chord Timeline">
+              <span class="yt-timeline-empty">Detected color-coded chords will appear here after analysis — click any chord to seek &amp; solo over it.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary YouTube Video & Studio Deck Section (Stacked Below Chords) -->
         <div class="yt-player-col">
           <div id="yt-player-frame" class="yt-player-frame">
             <div class="yt-frame-rail">
@@ -295,17 +503,24 @@
               <audio id="yt-fallback-audio" preload="metadata" hidden></audio>
               <div id="yt-deck-controls" class="yt-deck-controls" aria-label="Studio Deck Playback and Volume Controls">
                 <button type="button" id="btn-deck-play" class="deck-icon-btn" title="Play / Pause track" aria-label="Play or pause track">▶</button>
-                <input type="range" id="input-deck-seek" class="deck-seek-slider" min="0" max="100" step="0.5" value="0" aria-label="Seek track position" />
+                <input type="range" id="input-deck-seek" class="deck-seek-slider" min="0" max="100" step="0.05" value="0" aria-label="Seek track position" />
                 <button type="button" id="btn-deck-mute" class="deck-icon-btn" aria-pressed="false" title="Mute / Unmute player" aria-label="Mute or unmute player">🔊</button>
                 <input type="range" id="input-deck-volume" class="deck-vol-slider" min="0" max="100" step="1" value="85" aria-label="Player volume" />
                 <span id="deck-vol-val" class="deck-vol-val">85%</span>
               </div>
               <div class="yt-deck-practice-row" aria-label="Playback Speed and A-B Section Loop">
                 <select id="select-deck-speed" class="studio-select deck-speed-select" aria-label="Track playback speed">
-                  <option value="0.5">0.5× Slow</option>
-                  <option value="0.75">0.75× Practice</option>
-                  <option value="0.9">0.9×</option>
-                  <option value="1" selected>1.0× Normal</option>
+                  <option value="1" selected>1.00× Normal</option>
+                  <option value="0.95">0.95×</option>
+                  <option value="0.9">0.90×</option>
+                  <option value="0.85">0.85×</option>
+                  <option value="0.8">0.80×</option>
+                  <option value="0.75">0.75×</option>
+                  <option value="0.7">0.70×</option>
+                  <option value="0.65">0.65×</option>
+                  <option value="0.6">0.60×</option>
+                  <option value="0.55">0.55×</option>
+                  <option value="0.5">0.50× Half</option>
                 </select>
                 <button type="button" id="btn-deck-loop-a" class="btn-mini" title="Set A-B loop start point">Set A</button>
                 <button type="button" id="btn-deck-loop-b" class="btn-mini" title="Set A-B loop end point and loop">Set B</button>
@@ -313,29 +528,22 @@
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="yt-chords-col">
-          <div class="yt-now-next-row">
-            <div id="yt-now-chord" class="yt-chord-display">
-              <span class="yt-cd-label">NOW</span>
-              <strong class="yt-cd-sym">—</strong>
-              <span class="yt-cd-tones">Waiting for track</span>
+          <!-- Diagnostics Options Drawer (Closed by Default — Testing Only) -->
+          <details id="yt-diagnostics-drawer" class="yt-diagnostics-drawer">
+            <summary class="yt-diagnostics-summary">⚙ Audio Detection Options &amp; 12-Pitch Spectrum (Testing)</summary>
+            <div class="yt-diagnostics-body">
+              <div class="yt-vocal-control-row">
+                <label class="yt-vocal-toggle-label" title="Suppresses dead-center vocals/lyrics (250–2200 Hz) via stereo Side/Mid masking while preserving bass &amp; stereo backing instruments. Auto-falls back on mono recordings.">
+                  <input type="checkbox" id="chk-yt-vocal-suppress" checked />
+                  <span><strong>Composition Focus (Reject Vocals / Lyrics)</strong> — listen to instruments, not singing</span>
+                </label>
+                <span id="yt-vocal-status-badge" class="yt-vocal-status-badge" aria-live="polite">Composition Focus: Ready</span>
+              </div>
+              <p class="yt-diagnostics-note">Diagnostic meter showing accompaniment pitch energy across all 12 chromatic notes (for testing audio capture — not needed while playing).</p>
+              <div id="yt-chroma-bars" class="yt-chroma-bars" aria-label="12-bin pitch class spectrum"></div>
             </div>
-            <div id="yt-next-chord" class="yt-chord-display yt-next">
-              <span class="yt-cd-label">NEXT</span>
-              <strong class="yt-cd-sym">—</strong>
-              <span class="yt-cd-tones">—</span>
-            </div>
-            <div id="yt-chroma-bars" class="yt-chroma-bars" aria-label="12-bin pitch class spectrum"></div>
-          </div>
-
-          <div class="yt-ribbon-shell">
-            <div id="yt-mod-toast" class="yt-mod-toast" hidden aria-live="polite"></div>
-            <div id="yt-timeline" class="yt-timeline yt-ribbon" aria-label="Detected Chord Timeline">
-              <span class="yt-timeline-empty">Detected color-coded chords will appear here after analysis — click any chord to seek &amp; solo over it.</span>
-            </div>
-          </div>
+          </details>
         </div>
       </div>
     </section>
@@ -355,6 +563,8 @@
         </label>
 
         <button type="button" id="btn-loop" class="tool-btn" aria-pressed="false">Loop</button>
+
+        <button type="button" id="btn-count-in" class="tool-btn count-in-btn" aria-pressed="false" title="Play a 4-beat click count-in (1 · 2 · 3 · 4 / 3-2-1) before Jam Loop, Play Scale, or A–B Loop starts">Count-In</button>
 
         <label class="inline-control bpm-control">
           <span>Tempo</span>
@@ -424,6 +634,26 @@
       <span aria-hidden="true">·</span>
       <a href="../improv-practice.html#free-scales">12 Keys PDFs</a>
     </nav>
+
+    <!-- Mobile Quick-Jump Navigation Bar (Portrait Phones <= 640px) -->
+    <nav id="mobile-quick-nav" class="mobile-quick-nav" aria-label="Mobile Quick Navigation">
+      <button type="button" class="mqn-btn is-active" data-mobile-jump="chords">
+        <span aria-hidden="true">🎸</span>
+        <span>Chords</span>
+      </button>
+      <button type="button" class="mqn-btn" data-mobile-jump="fretboard">
+        <span aria-hidden="true">🎼</span>
+        <span>Fretboard</span>
+      </button>
+      <button type="button" class="mqn-btn" data-mobile-jump="jam">
+        <span aria-hidden="true">🎹</span>
+        <span>Jam &amp; Sheet</span>
+      </button>
+      <button type="button" class="mqn-btn" data-mobile-jump="audio">
+        <span aria-hidden="true">🥁</span>
+        <span>Drums &amp; Tone</span>
+      </button>
+    </nav>
   </div>
 
   <!-- Google Flow Nano Banana 3 Assets & Fret Calibrator Modal -->
@@ -473,9 +703,97 @@
     </div>
   </dialog>
 
+  <!-- Live Tab Audio Pre-Flight Reminder Modal (TODO #12) -->
+  <dialog id="tab-audio-dialog" class="flow-dialog tab-audio-dialog" aria-labelledby="tab-audio-dialog-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="tab-audio-dialog-title">Before You Click Share: Turn On Tab Audio</h2>
+        <p class="dialog-sub">Browser security hides audio sharing behind one easy-to-miss switch.</p>
+      </div>
+      <button type="button" id="btn-close-tab-audio-dialog" class="tool-btn" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <ol class="tab-audio-steps">
+        <li>In the next browser popup, pick <strong>This Tab</strong> (Chrome / Edge tab playing YouTube).</li>
+        <li><strong>Turn ON “Also share tab audio”</strong> (the toggle at the bottom-left of the popup). Without it, no sound reaches the chord detector.</li>
+        <li>Click <strong>Share</strong>, then hit Play on the video.</li>
+      </ol>
+      <label class="tab-audio-skip-row">
+        <input type="checkbox" id="chk-skip-tab-audio-tip" />
+        <span>Don’t show this reminder again</span>
+      </label>
+      <div class="tab-audio-actions">
+        <button type="button" id="btn-cancel-tab-audio" class="tool-btn">Cancel</button>
+        <button type="button" id="btn-confirm-tab-audio" class="jam-btn">Continue to Share Tab Audio</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Guided 5-Step Tutorial Pop-Up Card (TODO #25) -->
+  <aside id="studio-tutorial-card" class="studio-tutorial-card" hidden role="dialog" aria-modal="false" aria-labelledby="tutorial-step-title">
+    <div class="tutorial-head">
+      <span id="tutorial-step-badge" class="tutorial-step-badge">1 of 5</span>
+      <button type="button" id="btn-tutorial-close" class="btn-mini tutorial-close-btn" aria-label="Close tutorial">✕</button>
+    </div>
+    <h3 id="tutorial-step-title" class="tutorial-title">Welcome to 12 Keys Guitar Studio</h3>
+    <p id="tutorial-step-body" class="tutorial-body"></p>
+    <div id="tutorial-step-dots" class="tutorial-dots" role="tablist" aria-label="Tutorial steps"></div>
+    <label class="tutorial-remember-row">
+      <input type="checkbox" id="chk-tutorial-dont-show" checked />
+      <span>Don’t show automatically next time</span>
+    </label>
+    <div class="tutorial-actions">
+      <button type="button" id="btn-tutorial-skip" class="btn-mini">Skip</button>
+      <div class="tutorial-nav-btns">
+        <button type="button" id="btn-tutorial-prev" class="btn-mini">← Back</button>
+        <button type="button" id="btn-tutorial-next" class="jam-btn">Next →</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Pro Membership & 7-Day Free Trial Upgrade Modal -->
+  <dialog id="pro-paywall-dialog" class="pro-paywall-dialog" aria-labelledby="pro-modal-title">
+    <div class="pro-modal-card">
+      <div class="pro-modal-head">
+        <span class="pro-modal-badge">★ 7-DAY FREE TRIAL</span>
+        <button type="button" id="btn-pro-modal-close" class="btn-mini" aria-label="Close upgrade prompt">✕</button>
+      </div>
+      <h2 id="pro-modal-title" class="pro-modal-title">Unlock 12 Keys Studio Pro</h2>
+      <p id="pro-modal-reason" class="pro-modal-reason">Try every Pro guitar tool free for 7 days via Stripe — cancel anytime before day 7.</p>
+      <ul class="pro-modal-perks">
+        <li><strong>Smart Guitar Capo (Frets 1–7):</strong> Auto-transposes chord diagrams &amp; masks frets behind the capo</li>
+        <li><strong>YouTube Slow-Motion Speed (0.50× – 0.95×):</strong> Practice hard riffs in sync with the chord timeline</li>
+        <li><strong>Advanced, Fusion &amp; Poly Pro Tiers:</strong> 3NPS, Jazz Shells, Drop-2, 9/11/13 &amp; altered voicings</li>
+        <li><strong>All 8 Modes &amp; Exotic World Scales:</strong> Dorian, Phrygian, Lydian, Mixolydian, Harmonic Minor, Double Harmonic Major, Pélog, Hirajoshi, Sakura, Insen, Iwato &amp; Yo</li>
+        <li><strong>Octave-Specific Melody Hints (Beta):</strong> Live glowing fretboard hot-zone showing the exact octave of the vocal or lead guitar melody</li>
+      </ul>
+      <p class="pro-modal-free-note">Beginner, Intermediate, Pentatonic, Blues scales, and normal-speed YouTube Play-Along always stay <strong>100% free</strong>.</p>
+      <div class="pro-modal-actions">
+        <a id="btn-pro-modal-cta" class="pro-modal-cta" href="https://buy.stripe.com/00wbJ14b58th5WZ7cP93y00" target="_blank" rel="noopener noreferrer">
+          Start 7-Day Free Trial ($4.99/mo after) →
+        </a>
+        <button type="button" id="btn-pro-modal-later" class="tool-btn">Maybe Later</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Non-blocking Visual Count-In Overlay (4-Beat / 3-2-1 Count-Off) -->
+  <div id="count-in-overlay" class="count-in-overlay" hidden role="status" aria-live="assertive">
+    <div class="count-in-card">
+      <span id="count-in-label" class="count-in-label">Count-In</span>
+      <div id="count-in-number" class="count-in-number">1</div>
+      <div id="count-in-pips" class="count-in-pips" aria-hidden="true"></div>
+      <button type="button" id="btn-count-in-cancel" class="btn-mini count-in-cancel-btn">Cancel</button>
+    </div>
+  </div>
+
   <!-- Dedicated Hidden Print Container for Full 12-Key Landscape PDF Packet -->
   <div id="print-packet" class="print-packet" aria-hidden="true"></div>
 
+  <script>
+    // S3 is static, so YouTube search and shared timelines call the Vercel API.
+    window.STUDIO_TIMELINE_API_BASE = 'https://12-keys-guitar-studio.vercel.app';
+  </script>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
@@ -502,26 +820,37 @@
       }
     })();
   </script>
-  <script type="module" src="./js/app.js?v=16"></script>
+  <script type="module" src="./js/app.js?v=53"></script>
   <script>
   (function () {
     var STRIPE_12KEYS_MEMBERSHIP = {
       enabled: true,
-      /* TEST checkout — swap to live buy.stripe.com URL when identity check is clear */
+      /* LIVE Stripe checkout */
+      /* Master Pro paywall switch: Beginner & Intermediate stay free; Capo, YT speed, Advanced/Fusion/Poly Pro, and Advanced Modes require 7-day free trial / Pro */
+      gateProFeatures: true,
+      /* Flip gateHigherPositions to true if you also want Pos 3-5 gated behind Pro */
+      gateHigherPositions: false,
       priceLabel: '$4.99/month · 7-day free trial',
-      paymentLink: 'https://buy.stripe.com/test_00wbJ14b58th5WZ7cP93y00',
-      paymentLinkId: 'plink_1UnVkII2HDnGpJLW1LrV83Ah',
+      paymentLink: 'https://buy.stripe.com/00wbJ14b58th5WZ7cP93y00',
+      paymentLinkId: 'plink_1UqP9iI2HDnGpJLWBFCmEuMP',
       productId: 'prod_VpA4neR211d1og',
-      priceId: 'price_1UnVkCI2HDnGpJLW1qflLfEb',
+      priceId: 'price_1UqP9PI2HDnGpJLWmSlWF9lH',
       storageKey: 'bs_12keys_member',
       successParam: 'member',
       trialDays: 7,
-      mode: 'test'
+      mode: 'live'
     };
 
     var params = new URLSearchParams(window.location.search);
-    if (params.get(STRIPE_12KEYS_MEMBERSHIP.successParam) === 'true') {
-      try { localStorage.setItem(STRIPE_12KEYS_MEMBERSHIP.storageKey, 'true'); } catch (e) {}
+    var memberParam = params.get(STRIPE_12KEYS_MEMBERSHIP.successParam);
+    if (memberParam === 'true' || memberParam === 'false') {
+      try {
+        if (memberParam === 'true') {
+          localStorage.setItem(STRIPE_12KEYS_MEMBERSHIP.storageKey, 'true');
+        } else {
+          localStorage.removeItem(STRIPE_12KEYS_MEMBERSHIP.storageKey);
+        }
+      } catch (e) {}
       if (window.history && window.history.replaceState) {
         params.delete(STRIPE_12KEYS_MEMBERSHIP.successParam);
         var clean = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
@@ -529,15 +858,25 @@
       }
     }
 
-    if (!STRIPE_12KEYS_MEMBERSHIP.enabled) return;
-    var link = document.getElementById('btn-stripe-subscribe');
-    if (link && STRIPE_12KEYS_MEMBERSHIP.paymentLink) {
-      link.href = STRIPE_12KEYS_MEMBERSHIP.paymentLink;
-      if (STRIPE_12KEYS_MEMBERSHIP.mode === 'test') {
-        link.setAttribute(
-          'data-stripe-mode',
-          'test'
-        );
+    var isMember = false;
+    try { isMember = localStorage.getItem(STRIPE_12KEYS_MEMBERSHIP.storageKey) === 'true'; } catch (e) {}
+
+    if (STRIPE_12KEYS_MEMBERSHIP.enabled) {
+      var link = document.getElementById('btn-stripe-subscribe');
+      var modalCta = document.getElementById('btn-pro-modal-cta');
+      if (link && STRIPE_12KEYS_MEMBERSHIP.paymentLink) {
+        link.href = STRIPE_12KEYS_MEMBERSHIP.paymentLink;
+        if (STRIPE_12KEYS_MEMBERSHIP.mode === 'test') {
+          link.setAttribute('data-stripe-mode', 'test');
+        }
+        if (isMember) {
+          link.textContent = '★ Pro Active';
+          link.classList.add('is-pro-active');
+          link.title = '12 Keys Studio Pro membership active';
+        }
+      }
+      if (modalCta && STRIPE_12KEYS_MEMBERSHIP.paymentLink) {
+        modalCta.href = STRIPE_12KEYS_MEMBERSHIP.paymentLink;
       }
     }
     window.STRIPE_12KEYS_MEMBERSHIP = STRIPE_12KEYS_MEMBERSHIP;

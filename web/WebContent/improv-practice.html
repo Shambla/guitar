@@ -1546,21 +1546,17 @@
 		<button type="button" class="nav-menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav-links">&#9776;</button>
 		<div class="content" id="site-nav-links">
 			<a href="catalog.html">&#128220; CATALOG</a>
-			<!-- 12KEYS_PUBLIC_OFF: uncomment ALL KEYS PRACTICE to advertise the new studio again.
 			<a href="12-keys/index.html" style="font-weight: bold;">&#127912; ALL KEYS PRACTICE</a>
-			-->
 			<a href="improv-practice.html">&#127911; CLASSIC IMPROV</a>
 			<a href="index.html#contact">CONTACT</a>
 		</div>
 	</nav>
 
-	<!-- 12KEYS_PUBLIC_OFF: uncomment this banner to advertise the new studio again.
 	<p class="classic-improv-banner" role="note">
 		Looking for the interactive fretboard?
 		<a href="12-keys/index.html"><strong>Open All Keys Practice</strong></a>
 		(12 Keys Guitar Studio) — this page is the classic key/genre charts and MP3 store.
 	</p>
-	-->
 
 	<section class="improv-screen" aria-label="Classic Improv Practice">
 		<div class="lab-rotate">
@@ -1692,10 +1688,8 @@
 			</p>
 			<div class="mp3-hero-actions">
 				<a class="mp3-btn-outline mp3-btn-outline-accent" href="#mp3-browse">Browse tracks</a>
-				<!-- 12KEYS_PUBLIC_OFF: uncomment these two buttons to advertise the new studio again.
 				<a class="mp3-btn-outline mp3-btn-outline-accent" href="12-keys/index.html">All Keys Practice ↗</a>
 				<a class="mp3-btn-outline" href="#12-keys-studio">Embedded studio ↓</a>
-				-->
 				<a class="mp3-btn-outline" href="#free-scales">12 Keys PDFs ↓</a>
 				<a class="mp3-btn-outline" href="#mp3-license-summary">License summary</a>
 				<a class="mp3-btn-outline" href="#mp3-why">Why buy here</a>
@@ -1846,7 +1840,6 @@
 			</p>
 		</section>
 
-		<!-- 12KEYS_PUBLIC_OFF: uncomment this embed to show the new studio on this page again.
 		<section class="mp3-scales-free mp3-studio-section" id="12-keys-studio" aria-labelledby="12keys-studio-heading">
 			<h2 id="12keys-studio-heading">12 Keys Interactive Guitar Studio</h2>
 			<p>
@@ -1865,7 +1858,6 @@
 				allow="microphone; display-capture; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen">
 			</iframe>
 		</section>
-		-->
 
 		<section class="mp3-scales-free" id="free-scales" aria-labelledby="free-scales-heading">
 			<h2 id="free-scales-heading">Free gift — 12 Keys (Beautiful &amp; Print Friendly)</h2>
@@ -1875,7 +1867,7 @@
 				arrow buttons (or ← → keys), or download it free — no signup.
 			</p>
 
-			<!-- Stripe improv membership — TEST Payment Link until live mode + identity check -->
+			<!-- Stripe improv membership — LIVE Payment Link -->
 			<section class="mp3-membership" id="12keys-membership" aria-labelledby="12keys-membership-heading">
 				<h2 id="12keys-membership-heading">12 Keys Studio — membership</h2>
 				<p>
@@ -1886,16 +1878,15 @@
 				<p>
 					<a class="mp3-btn-primary"
 						id="12keys-stripe-subscribe"
-						href="https://buy.stripe.com/test_00wbJ14b58th5WZ7cP93y00"
+						href="https://buy.stripe.com/00wbJ14b58th5WZ7cP93y00"
 						target="_blank"
 						rel="noopener noreferrer"
-						title="Stripe test checkout — 7-day free trial, then $4.99/mo">
+						title="Start a 7-day free trial for 12 Keys Studio — $4.99/mo after. No card needed up front.">
 						Start 7-day free trial
 					</a>
 				</p>
 				<p class="mp3-stripe-hint">
-					Secure Stripe checkout (test mode for now — no real charges).
-					Live payments need a live-mode Payment Link after the Stripe identity check clears.
+					Secure Stripe checkout. Beginner and Intermediate stay free.
 				</p>
 			</section>
 
@@ -1951,14 +1942,14 @@
 			var STRIPE_12KEYS_MEMBERSHIP = {
 				enabled: true,
 				priceLabel: '$4.99/month · 7-day free trial',
-				paymentLink: 'https://buy.stripe.com/test_00wbJ14b58th5WZ7cP93y00',
-				paymentLinkId: 'plink_1UnVkII2HDnGpJLW1LrV83Ah',
+				paymentLink: 'https://buy.stripe.com/00wbJ14b58th5WZ7cP93y00',
+				paymentLinkId: 'plink_1UqP9iI2HDnGpJLWBFCmEuMP',
 				productId: 'prod_VpA4neR211d1og',
-				priceId: 'price_1UnVkCI2HDnGpJLW1qflLfEb',
+				priceId: 'price_1UqP9PI2HDnGpJLWmSlWF9lH',
 				storageKey: 'bs_12keys_member',
 				successParam: 'member',
 				trialDays: 7,
-				mode: 'test'
+				mode: 'live'
 			};
 
 			var params = new URLSearchParams(window.location.search);

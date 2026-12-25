@@ -4,7 +4,7 @@
  * Features:
  *   - Sample-accurate Web Audio lookahead clock (25ms tick / 100ms lookahead)
  *   - 2 synthesized drum kits: 'acoustic' (punchy live kit) and 'lofi' (warm mellow kit)
- *   - 8 guitar-improv grooves with realistic velocity dynamics & swing feel
+ *   - 9 guitar-improv grooves (+ off) with realistic velocity dynamics & swing feel
  *   - Supports both standalone "Drums Only" practice and Jam-Loop chord synchronization
  */
 
@@ -165,8 +165,6 @@ export const DRUM_GROOVES = {
   },
 };
 
-export const DRUM_GROOVE_LIST = Object.values(DRUM_GROOVES);
-
 export class DrumEngine {
   constructor(guitarAudioEngine) {
     this.guitarAudio = guitarAudioEngine;
@@ -239,7 +237,22 @@ export class DrumEngine {
   }
 
   setBpm(bpm) {
-    this.bpm = Math.max(40, Math.min(220, Number(bpm) || 96));
+    const prevBpm = this.bpm;
+    const raw = Number(bpm);
+    const parsed = bpm === '' || bpm === null || bpm === undefined || Number.isNaN(raw) ? 96 : raw;
+    const nextBpm = Math.max(40, Math.min(220, parsed));
+    if (this.isRunning && this.drumGain && nextBpm !== prevBpm) {
+      const now = this.drumGain.context.currentTime;
+      const minNext = Math.max(now + 0.005, (this.lastScheduledTime || now) + 0.01);
+      const remaining = this.nextStepTime - now;
+      if (remaining < 0 || remaining > 0.5) {
+        this.nextStepTime = minNext;
+      } else {
+        const scaled = now + remaining * (prevBpm / nextBpm);
+        this.nextStepTime = Math.max(minNext, scaled);
+      }
+    }
+    this.bpm = nextBpm;
   }
 
   start({ bpm, onBeat } = {}) {
@@ -250,9 +263,14 @@ export class DrumEngine {
     const bus = this.ensureBus();
     if (!bus) return false;
 
+    if (bus.ctx.state === 'suspended') {
+      bus.ctx.resume().catch(() => {});
+    }
+
     this.isRunning = true;
     this.currentStep = 0;
     this.currentBar = 0;
+    this.lastScheduledTime = bus.ctx.currentTime;
     this.nextStepTime = bus.ctx.currentTime + 0.04;
 
     const lookaheadSec = 0.11;
@@ -260,7 +278,15 @@ export class DrumEngine {
 
     const schedule = () => {
       if (!this.isRunning) return;
+      if (bus.ctx.state === 'suspended') {
+        bus.ctx.resume().catch(() => {});
+        return;
+      }
       const now = bus.ctx.currentTime;
+      // Tab-sleep catch-up clamp prevents bursts of missed drum hits after backgrounding
+      if (now - this.nextStepTime > 0.25) {
+        this.nextStepTime = now + 0.02;
+      }
       while (this.nextStepTime < now + lookaheadSec) {
         this.scheduleStep(this.currentBar, this.currentStep, this.nextStepTime);
         this.advanceStep();
@@ -274,6 +300,7 @@ export class DrumEngine {
 
   stop() {
     this.isRunning = false;
+    this.lastScheduledTime = 0;
     if (this.timerId) {
       clearInterval(this.timerId);
       this.timerId = null;
@@ -302,6 +329,7 @@ export class DrumEngine {
     } else if (groove.swing > 0 && step % 2 === 1) {
       swungTime = baseTime + sixteenthSec * (groove.swing * 0.4);
     }
+    this.lastScheduledTime = Math.max(this.lastScheduledTime || 0, baseTime, swungTime);
 
     // Fire quarter-note beat callback for Jam Loop chords & beat LEDs
     if (step % 4 === 0 && this.onBeatCallback) {
@@ -473,6 +501,72 @@ export class DrumEngine {
       pg.connect(out);
       ping.start(time);
       ping.stop(time + 0.16);
+      return;
     }
+
+    if (voice === 'woodblock') {
+      this.playCountInClick(time, velocity >= 0.85, velocity);
+    }
+  }
+
+  /**
+   * Synthesize a crisp studio woodblock/clave count-in click on the dry master bus.
+   * Returns a handle with stop() so mid-count-in cancellation can silence queued hits immediately.
+   */
+  playCountInClick(time = null, accent = false, velocity = 0.85) {
+    const bus = this.ensureBus();
+    if (!bus || this.guitarAudio?.muted) return null;
+    const { ctx, out } = bus;
+    const startAt = Number.isFinite(time) ? Math.max(ctx.currentTime, time) : ctx.currentTime + 0.005;
+    const lofi = this.kit === 'lofi';
+
+    // Ensure count-in click stays clearly audible even if drum volume is turned low
+    const clickLevel = Math.max(0.42, Math.min(0.95, velocity * (accent ? 0.92 : 0.68)));
+    const mainFreq = accent ? (lofi ? 1040 : 1240) : (lofi ? 760 : 880);
+    const overtoneFreq = mainFreq * 2.18;
+
+    const osc1 = ctx.createOscillator();
+    osc1.type = 'triangle';
+    osc1.frequency.setValueAtTime(mainFreq, startAt);
+    osc1.frequency.exponentialRampToValueAtTime(mainFreq * 0.86, startAt + 0.036);
+
+    const osc2 = ctx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(overtoneFreq, startAt);
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = mainFreq * 1.15;
+    bp.Q.value = 2.8;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.linearRampToValueAtTime(clickLevel * 0.65, startAt + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0008, startAt + 0.044);
+
+    // Connect straight to dry destination so count-in works even when drumGain is muted/low
+    const dest = this.guitarAudio?.compressor || this.guitarAudio?.masterGain || out;
+    osc1.connect(bp);
+    osc2.connect(bp);
+    bp.connect(gain);
+    gain.connect(dest);
+
+    osc1.start(startAt);
+    osc2.start(startAt);
+    osc1.stop(startAt + 0.052);
+    osc2.stop(startAt + 0.052);
+
+    return {
+      stop: () => {
+        try {
+          gain.gain.cancelScheduledValues(ctx.currentTime);
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          osc1.stop(ctx.currentTime + 0.002);
+          osc2.stop(ctx.currentTime + 0.002);
+        } catch {
+          // already ended
+        }
+      },
+    };
   }
 }

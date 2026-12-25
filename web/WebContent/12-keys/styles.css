@@ -1072,14 +1072,6 @@ body.has-flow-bg .stage-bg-procedural {
   fill: #be123c;
 }
 
-.fretboard-svg.has-flow-neck .fret-note-text {
-  font-size: 13px;
-}
-
-.fretboard-svg.has-flow-neck .fret-note-text.is-compact {
-  font-size: 11px;
-}
-
 .fretboard-svg.is-tall-neck .fret-note-text {
   font-size: 15px;
 }
@@ -1175,14 +1167,9 @@ body.has-flow-bg .stage-bg-procedural {
 }
 
 .fret-note-text {
-  font-size: 13.5px;
   font-weight: 800;
   user-select: none;
   pointer-events: none;
-}
-
-.fret-note-text.is-compact {
-  font-size: 11.8px;
 }
 
 .fret-root-halo {
@@ -2172,7 +2159,6 @@ kbd {
   opacity: 1;
 }
 
-.fret-note.is-borrowed-target .fret-note-shape,
 .fret-note.is-borrowed-target .fret-note-badge {
   stroke: #fbbf24;
   stroke-width: 2.6;
@@ -2183,14 +2169,12 @@ kbd {
   filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.85));
 }
 
-[data-theme="print"] .fret-note.is-borrowed-target .fret-note-shape,
 [data-theme="print"] .fret-note.is-borrowed-target .fret-note-badge {
   stroke: #92400e;
   stroke-width: 2.5;
   stroke-dasharray: 3.5 2.5;
 }
 
-[data-theme="print"][data-ink="bw"] .fret-note.is-borrowed-target .fret-note-shape,
 [data-theme="print"][data-ink="bw"] .fret-note.is-borrowed-target .fret-note-badge {
   stroke: #111111;
   stroke-dasharray: 3 2;
@@ -2380,15 +2364,6 @@ kbd {
   flex-wrap: wrap;
 }
 
-.yt-autosync-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.76rem;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
 .yt-playhead-time {
   font-family: var(--font-mono);
   font-size: 0.76rem;
@@ -2412,13 +2387,6 @@ kbd {
   color: var(--text-primary);
   font-family: inherit;
   font-size: 0.82rem;
-}
-
-.yt-tos-note {
-  margin: 0.15rem 0 0;
-  font-size: 0.78rem;
-  line-height: 1.35;
-  color: var(--text-muted, var(--text-secondary));
 }
 
 .yt-help {
@@ -2484,21 +2452,18 @@ kbd {
 
 .yt-workspace {
   display: grid;
-  grid-template-columns: minmax(280px, 360px) 1fr;
-  gap: 12px;
+  grid-template-columns: 1fr;
+  gap: 14px;
   align-items: start;
-}
-
-@media (max-width: 920px) {
-  .yt-workspace {
-    grid-template-columns: 1fr;
-  }
 }
 
 .yt-player-col {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
 }
 
 /* Custom Neon Studio Bezel matching the Streckfus guitar neck rim-lighting */
@@ -2717,14 +2682,48 @@ kbd {
 .yt-chords-col {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
+}
+
+.yt-stage-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.yt-stage-toolbar-left,
+.yt-stage-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.yt-stage-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.yt-stage-meta {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.yt-enlarge-btn {
+  border-color: rgba(56, 189, 248, 0.45);
 }
 
 .yt-now-next-row {
   display: grid;
-  grid-template-columns: 140px 115px 1fr;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 14px;
   align-items: stretch;
 }
 
@@ -2733,45 +2732,342 @@ kbd {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 6px 8px;
-  border-radius: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
   background: var(--surface-elevated);
-  border: 1.5px solid var(--border-subtle);
+  border: 2px solid var(--border-subtle);
   text-align: center;
 }
 
-.yt-chord-display.func-tonic { border-color: var(--tonic-stroke); box-shadow: 0 0 12px var(--tonic-glow); }
-.yt-chord-display.func-predominant { border-color: var(--predom-stroke); box-shadow: 0 0 12px var(--predom-glow); }
-.yt-chord-display.func-dominant { border-color: var(--dom-stroke); box-shadow: 0 0 12px var(--dom-glow); }
-.yt-chord-display.yt-next { opacity: 0.82; box-shadow: none; }
+.yt-chord-display.func-tonic { border-color: var(--tonic-stroke); box-shadow: 0 0 16px var(--tonic-glow); }
+.yt-chord-display.func-predominant { border-color: var(--predom-stroke); box-shadow: 0 0 16px var(--predom-glow); }
+.yt-chord-display.func-dominant { border-color: var(--dom-stroke); box-shadow: 0 0 16px var(--dom-glow); }
+.yt-chord-display.yt-next { opacity: 0.92; box-shadow: none; }
 
 .yt-cd-label {
-  font-size: 0.65rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   color: var(--text-muted);
 }
 
 .yt-cd-sym {
-  font-size: 1.3rem;
-  line-height: 1.15;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  line-height: 1.08;
   color: var(--text-primary);
 }
 
+.yt-chord-display.yt-next .yt-cd-sym {
+  font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+}
+
 .yt-cd-tones {
-  font-size: 0.7rem;
+  font-size: 0.92rem;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
 .yt-cd-diagram {
-  margin-top: 4px;
+  margin-top: 8px;
   display: flex;
   justify-content: center;
+  width: 100%;
 }
 
 .yt-cd-diagram .mini-chord-svg {
-  width: 72px;
+  width: 184px;
+  max-width: 100%;
   height: auto;
+}
+
+.yt-chord-display.yt-next .yt-cd-diagram .mini-chord-svg {
+  width: 152px;
+}
+
+/* Full-Screen "Enlarge Chords" Stage Mode (TODO #23) */
+body.has-chords-fullscreen {
+  overflow: hidden;
+}
+
+.yt-chords-col.is-chords-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  padding: 20px 28px 24px;
+  background: var(--bg-canvas, #080d1a);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.yt-chords-col.is-chords-fullscreen .yt-now-next-row {
+  flex: 1;
+  min-height: 0;
+  gap: 20px;
+}
+
+.yt-chords-col.is-chords-fullscreen .yt-chord-display {
+  padding: 22px 24px;
+  border-radius: 18px;
+}
+
+.yt-chords-col.is-chords-fullscreen .yt-cd-label {
+  font-size: 1rem;
+}
+
+.yt-chords-col.is-chords-fullscreen .yt-cd-sym {
+  font-size: clamp(3rem, 6.2vw, 5rem);
+}
+
+.yt-chords-col.is-chords-fullscreen .yt-chord-display.yt-next .yt-cd-sym {
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+}
+
+.yt-chords-col.is-chords-fullscreen .yt-cd-tones {
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+}
+
+.yt-chords-col.is-chords-fullscreen .yt-cd-diagram .mini-chord-svg {
+  width: min(340px, 38vh);
+}
+
+.yt-chords-col.is-chords-fullscreen .yt-chord-display.yt-next .yt-cd-diagram .mini-chord-svg {
+  width: min(260px, 30vh);
+}
+
+.yt-chords-col.is-chords-fullscreen .yt-timeline.yt-ribbon {
+  height: 64px;
+}
+
+.yt-chords-col.is-chords-fullscreen .yt-ribbon-block {
+  height: 50px;
+  font-size: 1rem;
+}
+
+/* Diagnostics Options Drawer (12-pitch spectrum tucked away for testing — TODO #23 & #33) */
+.yt-diagnostics-drawer {
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface-elevated);
+  padding: 6px 10px;
+}
+
+.yt-diagnostics-summary {
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  user-select: none;
+  list-style: none;
+}
+
+.yt-diagnostics-summary::-webkit-details-marker {
+  display: none;
+}
+
+.yt-diagnostics-drawer[open] .yt-diagnostics-summary {
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.yt-diagnostics-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.yt-diagnostics-note {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.yt-vocal-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.yt-vocal-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.yt-vocal-status-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
+}
+
+.yt-vocal-status-badge.is-off {
+  background: rgba(148, 163, 184, 0.16);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: var(--text-secondary);
+}
+
+[data-theme="print"] .yt-vocal-control-row {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+[data-theme="print"] .yt-vocal-status-badge {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+
+/* Hideable Inline ? Tooltips & 5-Step Guided Studio Tutorial (TODO #25) */
+html[data-show-tips="false"] .studio-inline-tip {
+  display: none !important;
+}
+
+.is-tutorial-target {
+  outline: 2.5px solid #38bdf8 !important;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.22), 0 0 28px rgba(56, 189, 248, 0.28) !important;
+  border-radius: 14px;
+  transition: box-shadow 0.2s ease, outline-color 0.2s ease;
+}
+
+.studio-tutorial-card {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 980;
+  width: min(400px, calc(100vw - 28px));
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--surface-card, rgba(13, 20, 40, 0.97));
+  border: 1.5px solid rgba(56, 189, 248, 0.72);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 0 24px rgba(56, 189, 248, 0.22);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.studio-tutorial-card[hidden] {
+  display: none;
+}
+
+.tutorial-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tutorial-step-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #38bdf8;
+}
+
+.tutorial-title {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.tutorial-body {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+.tutorial-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tutorial-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--border-subtle, rgba(148, 163, 184, 0.35));
+  cursor: pointer;
+}
+
+.tutorial-dot.is-active {
+  width: 22px;
+  background: #38bdf8;
+}
+
+.tutorial-remember-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.tutorial-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.tutorial-nav-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .studio-tutorial-card {
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .yt-now-next-row {
+    gap: 8px;
+  }
+  .yt-cd-diagram .mini-chord-svg {
+    width: 136px;
+  }
+  .yt-chord-display.yt-next .yt-cd-diagram .mini-chord-svg {
+    width: 118px;
+  }
+  .yt-chords-col.is-chords-fullscreen {
+    padding: 12px 14px 16px;
+  }
+  .yt-chords-col.is-chords-fullscreen .yt-now-next-row {
+    grid-template-columns: 1fr;
+  }
+  .yt-chords-col.is-chords-fullscreen .yt-cd-diagram .mini-chord-svg {
+    width: min(220px, 24vh);
+  }
 }
 
 .yt-chroma-bars {
@@ -2789,8 +3085,8 @@ kbd {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  height: 54px;
+  gap: 4px;
+  height: 112px;
 }
 
 .chroma-bar-track {
@@ -3070,6 +3366,10 @@ kbd {
   display: none;
 }
 
+[data-show-library="false"] .library-studio-card {
+  display: none;
+}
+
 /* Auto-enlarge the Guitar Neck when Sheet Music & Chords are toggled off (and even larger when solo) */
 [data-show-notation="false"][data-show-chords="false"] .studio-app {
   max-width: 1640px;
@@ -3147,6 +3447,140 @@ kbd {
   color: #92400e;
 }
 
+/* Capo Clamp Visual & Blocked Fretboard Zone (TODO #29) */
+.capo-blocked-zone {
+  fill: rgba(4, 7, 18, 0.72);
+  stroke: rgba(251, 191, 36, 0.22);
+  stroke-width: 1;
+}
+
+.capo-blocked-label {
+  fill: rgba(248, 250, 252, 0.34);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  pointer-events: none;
+}
+
+.capo-clamp-lug {
+  fill: #b45309;
+  stroke: #fde68a;
+  stroke-width: 1.4;
+}
+
+.capo-clamp-bar {
+  fill: #f59e0b;
+  stroke: #fef3c7;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.55));
+}
+
+.capo-clamp-sheen {
+  fill: rgba(255, 251, 235, 0.62);
+  pointer-events: none;
+}
+
+.capo-badge-bg {
+  fill: #f59e0b;
+  stroke: #fef3c7;
+  stroke-width: 1.4;
+}
+
+.capo-badge-text {
+  fill: #111827;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+.fret-number.is-behind-capo {
+  opacity: 0.22;
+}
+
+.fret-number.is-capo-fret {
+  fill: #fbbf24;
+  font-weight: 900;
+}
+
+.fret-note.is-capo-open .fret-note-badge {
+  stroke: #fde68a;
+  stroke-width: 2.8;
+}
+
+/* Blues Scale Blue Note (♭3 Major Blues / ♭5 Minor Blues) */
+.fret-note.is-blue-note .shape-blue-note {
+  fill: #6366f1;
+  stroke: #c4b5fd;
+  stroke-width: 2.4;
+  stroke-dasharray: 4 2;
+  filter: drop-shadow(0 0 8px rgba(129, 140, 248, 0.72));
+}
+
+.fret-note.is-blue-note .is-blue-note-text {
+  fill: #ffffff;
+  font-weight: 900;
+}
+
+[data-theme="print"] .fret-note.is-blue-note .shape-blue-note {
+  fill: #e0e7ff;
+  stroke: #4338ca;
+  stroke-width: 2.2;
+  stroke-dasharray: 4 2;
+  filter: none;
+}
+
+[data-theme="print"] .fret-note.is-blue-note .is-blue-note-text {
+  fill: #312e81;
+}
+
+.mc-nut.is-capo-nut {
+  stroke: #f59e0b;
+  stroke-width: 3.6;
+}
+
+.mc-capo-badge {
+  fill: #fbbf24;
+  font-size: 8.5px;
+  font-weight: 800;
+}
+
+.chord-capo-sounding {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fbbf24;
+  margin-top: -2px;
+  margin-bottom: 2px;
+  opacity: 0.9;
+}
+
+[data-theme="print"] .capo-blocked-zone {
+  fill: rgba(148, 163, 184, 0.45);
+  stroke: #94a3b8;
+}
+
+[data-theme="print"] .capo-blocked-label {
+  fill: rgba(15, 23, 42, 0.52);
+}
+
+[data-theme="print"] .capo-clamp-bar,
+[data-theme="print"] .capo-badge-bg {
+  fill: #d97706;
+  stroke: #78350f;
+  filter: none;
+}
+
+[data-theme="print"] .capo-badge-text {
+  fill: #ffffff;
+}
+
+[data-theme="print"] .fret-number.is-capo-fret,
+[data-theme="print"] .mc-capo-badge,
+[data-theme="print"] .chord-capo-sounding {
+  fill: #b45309;
+  color: #b45309;
+}
+
 .print-mini-diagram {
   width: 62px;
   height: 52px;
@@ -3165,6 +3599,224 @@ kbd {
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 6px;
+}
+
+/* YouTube Search Results Dropdown (TODO #30) */
+.yt-search-results {
+  margin-top: 8px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 12px;
+  background: rgba(11, 16, 36, 0.96);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.yt-search-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.yt-search-results-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 6px;
+  padding: 8px;
+}
+
+.yt-search-result-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.yt-search-result-item:hover,
+.yt-search-result-item:focus-visible {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.55);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.yt-sr-thumb {
+  width: 72px;
+  height: 42px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #0f172a;
+}
+
+.yt-sr-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.yt-sr-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yt-sr-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yt-sr-cached-badge {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.18);
+  border: 1px solid rgba(34, 197, 94, 0.48);
+  color: #86efac;
+}
+
+.yt-search-results-foot {
+  padding: 7px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.78rem;
+}
+
+.yt-sr-ext-link {
+  color: #38bdf8;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.yt-sr-ext-link:hover {
+  text-decoration: underline;
+}
+
+[data-theme="print"] .yt-search-results {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="print"] .yt-search-result-item {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+[data-theme="print"] .yt-search-result-item:hover {
+  background: #eff6ff;
+  border-color: #3b82f6;
+}
+
+[data-theme="print"] .yt-sr-cached-badge {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+
+[data-theme="print"] .yt-sr-ext-link {
+  color: #1d4ed8;
+}
+
+/* Prominent Live Tab Audio Prompt Banner (auto-shown on uncached YouTube videos) */
+.yt-live-audio-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(250, 204, 21, 0.58);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(56, 189, 248, 0.12));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.yt-live-audio-prompt[hidden] {
+  display: none;
+}
+
+.yt-lap-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.yt-lap-icon {
+  font-size: 1.4rem;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.yt-lap-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.yt-lap-text strong {
+  color: #fde047;
+  font-size: 0.92rem;
+}
+
+.yt-lap-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.yt-lap-cta {
+  font-weight: 800;
+}
+
+#btn-yt-tab-capture.is-needs-scan {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.22);
+  color: #fef08a;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.28);
+}
+
+[data-theme="print"] .yt-live-audio-prompt {
+  background: #fefce8;
+  border-color: #d97706;
+  box-shadow: none;
+}
+
+[data-theme="print"] .yt-lap-text strong {
+  color: #92400e;
+}
+
+[data-theme="print"] #btn-yt-tab-capture.is-needs-scan {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
 }
 
 .deck-speed-select {
@@ -3302,6 +3954,23 @@ kbd {
     gap: 8px;
   }
 
+  .improv-filters-left,
+  .improv-filters-right {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .improv-filter-bar .segmented {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .improv-filter-bar .seg-btn {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+  }
+
   .yt-input {
     min-width: 100%;
   }
@@ -3322,6 +3991,133 @@ kbd {
   }
 }
 
+/* Mobile Portrait Rotate Tip & Orientation-Aware Layouts (TODO #24 & #34) */
+.mobile-rotate-banner {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(14, 165, 233, 0.12);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.mobile-rotate-icon {
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.mobile-rotate-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.mobile-rotate-dismiss {
+  flex-shrink: 0;
+  padding: 2px 7px;
+}
+
+[data-theme="print"] .mobile-rotate-banner {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #0f172a;
+}
+
+/* Portrait Phones: show rotate tip for 12-fret neck + keep chord diagrams tall & vertical */
+@media (max-width: 768px) and (orientation: portrait) {
+  .mobile-rotate-banner:not([hidden]) {
+    display: flex;
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .yt-now-next-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  #yt-now-chord.yt-chord-display {
+    padding: 14px 12px;
+  }
+
+  #yt-now-chord .yt-cd-sym {
+    font-size: 2.5rem;
+  }
+
+  #yt-now-chord .yt-cd-diagram svg {
+    width: 196px;
+    height: 148px;
+  }
+
+  #yt-next-chord.yt-chord-display {
+    padding: 10px 12px;
+  }
+
+  #yt-next-chord .yt-cd-sym {
+    font-size: 1.7rem;
+  }
+
+  #yt-next-chord .yt-cd-diagram svg {
+    width: 136px;
+    height: 102px;
+  }
+
+  #yt-chords-stage.is-chords-fullscreen .yt-now-next-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  #yt-chords-stage.is-chords-fullscreen #yt-now-chord .yt-cd-diagram svg {
+    width: min(260px, 68vw);
+    height: auto;
+  }
+
+  #yt-chords-stage.is-chords-fullscreen #yt-next-chord .yt-cd-diagram svg {
+    width: min(170px, 46vw);
+    height: auto;
+  }
+}
+
+/* Landscape Phones: full 12-fret scale neck fits edge-to-edge without scrolling */
+@media (max-height: 520px) and (orientation: landscape) {
+  .mobile-rotate-banner {
+    display: none !important;
+  }
+
+  .studio-app {
+    padding: 6px 10px 12px;
+    gap: 8px;
+  }
+
+  .studio-topbar {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .key-header-bar {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .fretboard-stage {
+    overflow-x: visible;
+  }
+
+  .fretboard-mount,
+  .flow-neck-underlay {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .yt-now-next-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media print {
   .yt-studio-card,
   .mic-btn,
@@ -3335,6 +4131,2421 @@ kbd {
   body.print-mode-single .notation-card,
   body.print-mode-single .chord-studio-card {
     display: block !important;
+  }
+}
+
+/* TODO #10: Circle-of-Fifths ±1 accidental / modal vetting chips */
+.yt-key-alternates {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.yt-alt-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.yt-key-alt-chip {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.yt-key-alt-chip:hover,
+.yt-key-alt-chip.is-active {
+  border-color: var(--tonic-stroke);
+  color: var(--text-primary);
+  background: var(--tonic-fill);
+}
+
+.yt-key-alt-chip.is-active {
+  box-shadow: 0 0 0 1px var(--tonic-stroke);
+}
+
+/* TODO #12: Live Tab Audio pre-flight modal */
+.tab-audio-dialog {
+  max-width: 480px;
+}
+
+.tab-audio-steps {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.tab-audio-skip-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+  cursor: pointer;
+}
+
+.tab-audio-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* TODO #13: Optional paywall badge styling for higher neck positions */
+.seg-btn.is-pro-locked {
+  opacity: 0.68;
+  border-style: dashed;
+}
+
+.seg-btn.is-pro-locked::after {
+  content: ' 🔒';
+  font-size: 0.72em;
+}
+
+.tool-btn.is-cta-pulse {
+  animation: cta-pulse 0.7s ease-in-out 2;
+}
+
+@keyframes cta-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+/* TODO #14: Mic chord/scale trail badge & optional Web MIDI In button */
+.mic-chord-hint {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  white-space: nowrap;
+}
+
+[data-theme="print"] .mic-chord-hint {
+  color: #78350f;
+  background: #fef3c7;
+  border-color: #d97706;
+}
+
+.midi-btn.is-active {
+  border-color: var(--tonic-stroke);
+  background: var(--tonic-fill);
+  color: var(--tonic-ink);
+}
+
+.fret-note.is-midi-live .fret-note-badge {
+  stroke: #34d399;
+  stroke-width: 3.4;
+  filter: brightness(1.28) drop-shadow(0 0 12px rgba(52, 211, 153, 0.9));
+}
+
+/* Guide-Tone & Beat Improv Coach pill */
+.coach-btn.is-active {
+  border-color: #fbbf24;
+  background: rgba(245, 158, 11, 0.22);
+  color: #fde68a;
+}
+
+[data-theme="print"] .coach-btn.is-active {
+  color: #78350f;
+  background: #fef3c7;
+  border-color: #d97706;
+}
+
+.coach-stats-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  white-space: nowrap;
+}
+
+.coach-stats-pill.is-guide {
+  color: #fef08a;
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.65);
+}
+
+.coach-stats-pill.is-outside {
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.6);
+}
+
+[data-theme="print"] .coach-stats-pill {
+  color: #065f46;
+  background: #d1fae5;
+  border-color: #059669;
+}
+
+[data-theme="print"] .coach-stats-pill.is-guide {
+  color: #78350f;
+  background: #fef3c7;
+  border-color: #d97706;
+}
+
+[data-theme="print"] .coach-stats-pill.is-outside {
+  color: #7f1d1d;
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+
+/* ==========================================================================
+   What's New One-Time Banner (Dec 21 Update)
+   ========================================================================== */
+.whats-new-banner {
+  padding: 12px 16px;
+  border-color: rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, rgba(14, 24, 52, 0.92), rgba(20, 32, 62, 0.88));
+}
+
+[data-theme="print"] .whats-new-banner {
+  background: #f8fafc;
+  border-color: #93c5fd;
+}
+
+.whats-new-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.whats-new-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.whats-new-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
+[data-theme="print"] .whats-new-pill {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #60a5fa;
+}
+
+.whats-new-heading {
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.whats-new-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--text-secondary);
+}
+
+.whats-new-list strong {
+  color: var(--text-primary);
+}
+
+.whats-new-list code {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+@media (max-width: 780px) {
+  .whats-new-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .whats-new-banner,
+  .notation-card-header {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Sheet Music Header & Rhythmic Multi-Bar ClipV1 Notation
+   ========================================================================== */
+.notation-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.notation-card-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.notation-rhythm-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.clip-time-sig-num {
+  font-size: 1.28rem;
+  font-weight: 800;
+  fill: var(--text-primary);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.clip-bar-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  fill: var(--text-muted);
+}
+
+.clip-bar-chord {
+  font-size: 0.86rem;
+  font-weight: 800;
+  fill: var(--text-primary);
+}
+
+.clip-bar-chord.func-tonic {
+  fill: var(--tonic-stroke);
+}
+
+.clip-bar-chord.func-predominant {
+  fill: var(--predom-stroke);
+}
+
+.clip-bar-chord.func-dominant {
+  fill: var(--dom-stroke);
+}
+
+.barline-final {
+  stroke-width: 3.2;
+}
+
+.clip-note-group {
+  cursor: pointer;
+  transition: opacity 0.12s ease;
+}
+
+.clip-notehead {
+  stroke-width: 1.8;
+}
+
+.clip-notehead.func-tonic {
+  fill: var(--tonic-fill);
+  stroke: var(--tonic-stroke);
+}
+
+.clip-notehead.func-predominant {
+  fill: var(--predom-fill);
+  stroke: var(--predom-stroke);
+}
+
+.clip-notehead.func-dominant {
+  fill: var(--dom-fill);
+  stroke: var(--dom-stroke);
+}
+
+.clip-notehead.is-open {
+  fill: var(--notehead-hole);
+  stroke-width: 2.4;
+}
+
+.clip-stem {
+  stroke: var(--text-primary);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+}
+
+.clip-beam {
+  stroke: var(--text-primary);
+  stroke-width: 4.4;
+  stroke-linecap: butt;
+}
+
+.clip-beam-sub {
+  stroke-width: 3.2;
+}
+
+.clip-flag {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+
+.clip-aug-dot {
+  fill: var(--text-primary);
+}
+
+.clip-tie-arc {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.clip-accidental {
+  font-size: 1rem;
+  font-weight: 700;
+  fill: var(--text-primary);
+}
+
+.clip-note-group.is-playing-beat .clip-notehead {
+  stroke: #fbbf24;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.85));
+}
+
+.clip-note-group.is-playing-beat .clip-stem {
+  stroke: #fbbf24;
+  stroke-width: 2.2;
+}
+
+/* ==========================================================================
+   Pro Paywall Modal & Subtle Lock Indicators (7-Day Free Trial via Stripe)
+   ========================================================================== */
+.seg-btn.is-pro-locked::before,
+.tool-btn.is-pro-locked::before {
+  content: '🔒 ';
+  font-size: 0.72em;
+  opacity: 0.85;
+}
+
+.seg-btn.is-pro-locked,
+.tool-btn.is-pro-locked {
+  opacity: 0.82;
+}
+
+/* Octave-Specific Melody Hints (Beta Pro) */
+.melody-btn.is-active {
+  background: rgba(232, 121, 249, 0.2);
+  border-color: rgba(232, 121, 249, 0.72);
+  color: #f5d0fe;
+}
+
+.melody-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: rgba(232, 121, 249, 0.16);
+  border: 1px solid rgba(232, 121, 249, 0.52);
+  color: #f5d0fe;
+}
+
+.melody-hint-ring {
+  fill: none;
+  stroke: #e879f9;
+  stroke-width: 3.4;
+  filter: drop-shadow(0 0 8px rgba(232, 121, 249, 0.85));
+}
+
+.melody-hint-ring.is-trail {
+  stroke: rgba(232, 121, 249, 0.45);
+  stroke-width: 2.2;
+  stroke-dasharray: 4 3;
+  filter: none;
+}
+
+.melody-hint-tag-bg {
+  fill: #a21caf;
+  stroke: #f5d0fe;
+  stroke-width: 1.4;
+}
+
+.melody-hint-tag-text {
+  fill: #ffffff;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+[data-theme="print"] .melody-hint-pill {
+  background: #fae8ff;
+  border-color: #c026d3;
+  color: #86198f;
+}
+
+[data-theme="print"] .melody-hint-ring {
+  stroke: #a21caf;
+  filter: none;
+}
+
+#btn-stripe-subscribe.is-pro-active {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.24), rgba(16, 185, 129, 0.16));
+  border-color: rgba(34, 197, 94, 0.65);
+  color: #86efac;
+}
+
+.pro-paywall-dialog {
+  padding: 0;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 16px;
+  background: #0d1329;
+  color: var(--text-primary);
+  max-width: 460px;
+  width: calc(100vw - 28px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.pro-paywall-dialog::backdrop {
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.pro-modal-card {
+  padding: 20px 22px 22px;
+}
+
+.pro-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.pro-modal-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #fde047;
+}
+
+.pro-modal-title {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.pro-modal-reason {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.pro-modal-perks {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.pro-modal-free-note {
+  margin: 0 0 16px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+}
+
+.pro-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pro-modal-cta {
+  flex: 1;
+  text-align: center;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: #111827;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+}
+
+.pro-modal-cta:hover {
+  filter: brightness(1.06);
+}
+
+[data-theme="print"] .pro-paywall-dialog {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #d97706;
+}
+
+[data-theme="print"] .pro-modal-badge {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+[data-theme="print"] .pro-modal-free-note {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1e293b;
+}
+
+[data-theme="print"] #btn-stripe-subscribe.is-pro-active {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+
+/* ==========================================================================
+   Streamlined Stitch UI Refresh (feat/ui-dev)
+   Slim Topbar Popovers · Collapsible Key Drawer · Side-by-Side Play-Along ·
+   Upgraded Fullscreen Chords & Modals · Mobile Quick-Jump Dock
+   ========================================================================== */
+
+[data-theme="neon"] {
+  --bg-page: #070914;
+  --surface-card: rgba(12, 16, 34, 0.84);
+  --surface-elevated: rgba(21, 27, 54, 0.92);
+  --border-subtle: rgba(112, 148, 255, 0.22);
+  --border-strong: rgba(125, 180, 255, 0.48);
+}
+
+[data-theme="print"] {
+  --bg-page: #f8f7f3;
+  --surface-card: #ffffff;
+  --surface-elevated: #f3f0e8;
+  --border-subtle: #d6d3cb;
+  --border-strong: #a8a29e;
+}
+
+.studio-app {
+  max-width: 1420px;
+  gap: 10px;
+  padding: 10px 18px 18px;
+}
+
+.studio-card {
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="print"] .studio-card {
+  box-shadow: 0 2px 10px rgba(24, 24, 27, 0.05);
+}
+
+/* Slim Topbar & Center Workspace Switcher */
+.studio-topbar {
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  position: relative;
+  z-index: 60;
+}
+
+[data-theme="print"] .studio-topbar {
+  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.05);
+}
+
+.topbar-center-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.topbar-center-nav .panel-toggle-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 6px 13px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.topbar-center-nav .panel-toggle-btn:hover {
+  color: var(--text-primary);
+}
+
+.topbar-center-nav .panel-toggle-btn.is-active {
+  background: var(--tonic-fill);
+  color: var(--tonic-ink);
+  border-color: var(--tonic-stroke);
+  box-shadow: 0 0 14px var(--tonic-glow);
+}
+
+/* Popover Menus (Print / PDF, Studio Settings, YouTube More) */
+.topbar-menu {
+  position: relative;
+}
+
+.topbar-menu > summary {
+  list-style: none;
+}
+
+.topbar-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.topbar-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.topbar-menu[open] > .topbar-menu-trigger {
+  border-color: var(--tonic-stroke);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
+
+.topbar-menu-trigger .caret {
+  font-size: 0.72rem;
+  opacity: 0.8;
+  transition: transform 0.16s ease;
+}
+
+.topbar-menu[open] > .topbar-menu-trigger .caret {
+  transform: rotate(180deg);
+}
+
+.topbar-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 224px;
+  padding: 8px;
+  border-radius: 13px;
+  background: #0d1328;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 95;
+}
+
+.topbar-popover-wide {
+  min-width: 256px;
+}
+
+[data-theme="print"] .topbar-popover {
+  background: #ffffff;
+  border-color: #a8a29e;
+  box-shadow: 0 14px 36px rgba(24, 24, 27, 0.16);
+}
+
+.popover-section-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 4px 8px 2px;
+}
+
+.popover-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 4px 2px;
+}
+
+.popover-theme-seg {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.popover-theme-seg .seg-btn {
+  text-align: center;
+  justify-content: center;
+}
+
+.popover-item {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.popover-item:hover {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+.popover-item.is-active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--tonic-stroke);
+}
+
+.popover-item small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.popover-check-item {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+[data-theme="print"] .popover-item:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+/* Unified Key & Theory Command Strip + Collapsible Piano/Fifths Drawer */
+.seg-btn.is-pro-locked::after {
+  content: none;
+}
+
+.melody-hint-pill[hidden] {
+  display: none !important;
+}
+
+.studio-command-bar {
+  padding: 7px 12px;
+  gap: 8px;
+  border-radius: 13px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+}
+
+.studio-command-bar .theory-switches {
+  gap: 6px;
+}
+
+.studio-command-bar .seg-btn {
+  padding: 5px 8px;
+  font-size: 0.78rem;
+}
+
+.studio-command-bar .studio-select {
+  padding: 5px 8px;
+  font-size: 0.78rem;
+}
+
+.key-trigger-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 9px;
+  border-radius: 11px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.key-trigger-btn:hover {
+  border-color: var(--tonic-stroke);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
+}
+
+.key-trigger-btn[aria-expanded="true"] {
+  border-color: var(--tonic-stroke);
+  background: rgba(2, 132, 199, 0.16);
+}
+
+[data-theme="print"] .key-trigger-btn[aria-expanded="true"] {
+  background: #eff6ff;
+}
+
+.key-trigger-btn .active-key-title {
+  font-size: clamp(1rem, 1.35vw, 1.18rem);
+  line-height: 1.15;
+}
+
+.key-trigger-icon {
+  font-size: 1rem;
+}
+
+.key-trigger-caret {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  transition: transform 0.18s ease;
+}
+
+.key-trigger-btn[aria-expanded="true"] .key-trigger-caret {
+  transform: rotate(180deg);
+}
+
+.key-rail-wrap.is-collapsed {
+  display: none;
+}
+
+.key-rail-toolbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Tighter Legend Strip */
+.legend-strip {
+  padding: 5px 12px;
+  font-size: 0.8rem;
+}
+
+/* Streamlined YouTube Play-Along Header & Desktop Split Stage */
+.yt-tab-cta {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.52);
+  color: #bae6fd;
+  font-weight: 700;
+}
+
+.yt-tab-cta:hover {
+  background: rgba(56, 189, 248, 0.26);
+}
+
+[data-theme="print"] .yt-tab-cta {
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #1e40af;
+}
+
+.yt-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yt-status-row .yt-status {
+  margin: 0;
+  font-size: 0.77rem;
+}
+
+@media (min-width: 1080px) {
+  .yt-workspace {
+    grid-template-columns: minmax(0, 1.58fr) minmax(320px, 0.92fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .yt-player-col {
+    max-width: none;
+    margin: 0;
+  }
+}
+
+/* Upgraded Fullscreen Enlarged Chords Stage (Stitch Stage Mode) */
+#yt-chords-stage.is-chords-fullscreen {
+  background:
+    radial-gradient(ellipse 55% 45% at 22% 24%, rgba(56, 189, 248, 0.14), transparent 68%),
+    radial-gradient(ellipse 48% 40% at 82% 28%, rgba(250, 204, 21, 0.1), transparent 68%),
+    #060914;
+  padding: 20px 28px 26px;
+  gap: 18px;
+}
+
+[data-theme="print"] #yt-chords-stage.is-chords-fullscreen {
+  background: #f8f7f3;
+}
+
+#yt-chords-stage.is-chords-fullscreen .yt-stage-toolbar {
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(12, 16, 34, 0.86);
+  border: 1px solid rgba(112, 148, 255, 0.28);
+}
+
+[data-theme="print"] #yt-chords-stage.is-chords-fullscreen .yt-stage-toolbar {
+  background: #ffffff;
+  border-color: #d6d3cb;
+}
+
+#yt-chords-stage.is-chords-fullscreen .yt-ribbon {
+  height: 64px;
+}
+
+/* Upgraded Pro Trial & Live Tab Audio Onboarding Modals (Stitch Screen #8) */
+.pro-paywall-dialog {
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: linear-gradient(180deg, #101733 0%, #0b1024 100%);
+  max-width: 500px;
+}
+
+.pro-paywall-dialog::before {
+  content: '';
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, #38bdf8, #fde047, #fb7185);
+}
+
+.tab-audio-dialog {
+  max-width: 540px;
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.tab-audio-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  counter-reset: tabstep;
+}
+
+.tab-audio-steps li {
+  counter-increment: tabstep;
+  position: relative;
+  padding: 10px 12px 10px 42px;
+  border-radius: 10px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.85rem;
+  line-height: 1.42;
+}
+
+.tab-audio-steps li::before {
+  content: counter(tabstep);
+  position: absolute;
+  left: 11px;
+  top: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: var(--tonic-fill);
+  color: var(--tonic-ink);
+}
+
+.tab-audio-steps li:nth-child(2) {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(14, 165, 233, 0.14);
+}
+
+[data-theme="print"] .tab-audio-steps li:nth-child(2) {
+  background: #eff6ff;
+  border-color: #2563eb;
+}
+
+/* Slim Bottom Studio Audio Dock */
+.transport-bar {
+  padding: 8px 14px;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+/* Mobile Quick-Jump Dock (Portrait Phones <= 640px) */
+.mobile-quick-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .topbar-center-nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .topbar-center-nav .panel-toggle-btn {
+    flex: 1;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+  }
+
+  .topbar-popover {
+    right: 0;
+    left: auto;
+    max-width: calc(100vw - 24px);
+  }
+
+  .key-trigger-btn {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 640px) {
+  .studio-app {
+    padding-bottom: 78px;
+  }
+
+  .topbar-menu-label {
+    display: none;
+  }
+
+  .mobile-quick-nav {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 75;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 5px;
+    border-radius: 15px;
+    background: rgba(10, 14, 30, 0.94);
+    border: 1px solid rgba(112, 148, 255, 0.34);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(16px);
+  }
+
+  [data-theme="print"] .mobile-quick-nav {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: #d6d3cb;
+    box-shadow: 0 8px 24px rgba(24, 24, 27, 0.14);
+  }
+
+  .mqn-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 6px 4px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+  }
+
+  .mqn-btn.is-active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.48);
+    color: var(--text-primary);
+  }
+
+  [data-theme="print"] .mqn-btn.is-active {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1d4ed8;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .mobile-quick-nav {
+    display: none !important;
+  }
+
+  .studio-app {
+    padding-bottom: 12px;
+  }
+}
+
+@media print {
+  .mobile-quick-nav,
+  .topbar-menu,
+  .layout-mode-seg,
+  .key-trigger-icon,
+  .key-trigger-caret {
+    display: none !important;
+  }
+
+  .key-trigger-btn {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .studio-command-bar {
+    border: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+}
+
+/* ==========================================================================
+   Layout Mode Toggle: Modern UI (feat/ui-dev) vs Classic (testing)
+   ========================================================================== */
+.layout-mode-seg .seg-btn {
+  padding: 5px 9px;
+  font-size: 0.76rem;
+}
+
+.exotic-select.is-exotic-active {
+  border-color: rgba(232, 121, 249, 0.7);
+  background: rgba(232, 121, 249, 0.14);
+  color: #f5d0fe;
+}
+
+[data-theme="print"] .exotic-select.is-exotic-active {
+  border-color: #a21caf;
+  background: #fae8ff;
+  color: #701a75;
+}
+
+html[data-ui-layout="classic"] .studio-app {
+  gap: 14px;
+  padding: 16px 20px 24px;
+}
+
+html[data-ui-layout="classic"] .studio-card {
+  padding: 16px 18px;
+}
+
+html[data-ui-layout="classic"] .key-rail-wrap,
+html[data-ui-layout="classic"] .key-rail-wrap.is-collapsed {
+  display: block !important;
+}
+
+html[data-ui-layout="classic"] #btn-close-key-rail,
+html[data-ui-layout="classic"] .key-trigger-icon,
+html[data-ui-layout="classic"] .key-trigger-caret {
+  display: none;
+}
+
+html[data-ui-layout="classic"] .key-trigger-btn {
+  border-color: transparent;
+  background: transparent;
+  padding-left: 0;
+  cursor: default;
+  box-shadow: none;
+}
+
+html[data-ui-layout="classic"] .yt-workspace {
+  grid-template-columns: 1fr !important;
+  gap: 16px;
+}
+
+html[data-ui-layout="classic"] .yt-player-col {
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+html[data-ui-layout="classic"] .mobile-quick-nav {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  html[data-ui-layout="classic"] .studio-app {
+    padding-bottom: 20px;
+  }
+}
+
+/* ============================================================================
+   4-String Bass Mode — Realistic Wound Strings & Solid-Root / Dashed-Tone Diagrams
+   ============================================================================ */
+html[data-instrument="bass"] .flow-neck-img,
+html[data-instrument="mandolin"] .flow-neck-img,
+html[data-instrument="banjo"] .flow-neck-img,
+html[data-instrument="ukulele"] .flow-neck-img {
+  display: none !important;
+}
+
+.popover-select {
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.ukulele-string-nylon {
+  stroke: #fef9c3;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+[data-theme="print"] .ukulele-string-nylon {
+  stroke: #64748b;
+}
+
+.banjo-drone-peg {
+  fill: #cbd5e1;
+  stroke: #475569;
+  stroke-width: 1.6;
+}
+
+.banjo-drone-pip {
+  fill: #f8fafc;
+  stroke: #334155;
+  stroke-width: 1;
+}
+
+.mandolin-string-pair {
+  stroke: #e2e8f0;
+  stroke-linecap: round;
+  opacity: 0.92;
+}
+
+.mandolin-string-pair.is-wound-course {
+  stroke: #eab308;
+  opacity: 0.88;
+}
+
+[data-theme="print"] .mandolin-string-pair {
+  stroke: #475569;
+}
+
+[data-theme="print"] .mandolin-string-pair.is-wound-course {
+  stroke: #92400e;
+}
+
+.mini-chord-svg.is-mandolin-chord .mc-mandolin-course {
+  stroke-width: 0.72;
+  opacity: 0.72;
+}
+
+.bass-string-shadow {
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.bass-string-core {
+  stroke: url(#bassStringGrad) !important;
+  stroke-linecap: round;
+}
+
+.bass-string-winding {
+  stroke: rgba(255, 255, 255, 0.44);
+  stroke-linecap: butt;
+  pointer-events: none;
+}
+
+[data-theme="print"] .bass-string-core {
+  stroke: #475569 !important;
+}
+
+[data-theme="print"] .bass-string-winding {
+  stroke: rgba(255, 255, 255, 0.55);
+}
+
+/* 4-String Bass Chord Diagrams: Solid Root Circle + Dashed Chord-Tone Circles */
+.mini-chord-svg.is-bass-chord .mc-bass-string {
+  opacity: 0.72;
+}
+
+.mini-chord-svg.is-bass-chord .mc-dot.is-bass-root {
+  stroke: #ffffff;
+  stroke-width: 1.45;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35));
+}
+
+[data-theme="print"] .mini-chord-svg.is-bass-chord .mc-dot.is-bass-root {
+  stroke: #0f172a;
+  filter: none;
+}
+
+.mini-chord-svg.is-bass-chord .mc-dot.is-bass-tone {
+  fill-opacity: 0.22;
+  stroke: currentColor;
+  stroke-width: 1.65;
+}
+
+.mini-chord-svg.is-bass-chord.func-tonic .mc-dot.is-bass-tone {
+  stroke: var(--tonic);
+  fill: var(--tonic);
+}
+
+.mini-chord-svg.is-bass-chord.func-predominant .mc-dot.is-bass-tone {
+  stroke: var(--predominant);
+  fill: var(--predominant);
+}
+
+.mini-chord-svg.is-bass-chord.func-dominant .mc-dot.is-bass-tone {
+  stroke: var(--dominant);
+  fill: var(--dominant);
+}
+
+.mini-chord-svg.is-bass-chord .mc-open.is-bass-root {
+  stroke-width: 2;
+}
+
+.mini-chord-svg.is-bass-chord .mc-open.is-bass-tone {
+  stroke-width: 1.5;
+  opacity: 0.88;
+}
+
+/* ==========================================================================
+   4-Beat Bar Rails on #yt-timeline (TODO #5 + Pillar 1)
+   ========================================================================== */
+.yt-timeline.has-bar-rails {
+  height: 64px;
+  min-height: 64px;
+}
+
+.yt-chords-col.is-chords-fullscreen .yt-timeline.yt-ribbon.has-bar-rails,
+#yt-chords-stage.is-chords-fullscreen .yt-ribbon.has-bar-rails {
+  height: 92px;
+  min-height: 92px;
+}
+
+.yt-timeline.has-bar-rails .yt-ribbon-track {
+  padding: 18px 0 4px 0;
+}
+
+.yt-bar-rails {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.yt-bar-rails::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: rgba(15, 23, 42, 0.72);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+[data-theme="print"] .yt-bar-rails::before {
+  background: rgba(241, 245, 249, 0.92);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.2);
+}
+
+.yt-bar-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: rgba(248, 250, 252, 0.45);
+  box-shadow: 0 0 4px rgba(56, 189, 248, 0.35);
+}
+
+[data-theme="print"] .yt-bar-line {
+  background: rgba(15, 23, 42, 0.48);
+  box-shadow: none;
+}
+
+.yt-bar-num {
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  color: #e2e8f0;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+[data-theme="print"] .yt-bar-num {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+.yt-beat-tick {
+  position: absolute;
+  top: 7px;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    rgba(148, 163, 184, 0.55) 0,
+    rgba(148, 163, 184, 0.55) 9px,
+    rgba(148, 163, 184, 0.14) 9px,
+    rgba(148, 163, 184, 0.14) 100%
+  );
+}
+
+[data-theme="print"] .yt-beat-tick {
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 23, 42, 0.38) 0,
+    rgba(15, 23, 42, 0.38) 9px,
+    rgba(15, 23, 42, 0.1) 9px,
+    rgba(15, 23, 42, 0.1) 100%
+  );
+}
+
+/* ==========================================================================
+   Optional 3-2-1 / 4-Beat Count-In Toggle & Visual Overlay
+   ========================================================================== */
+.count-in-btn.is-active {
+  border-color: rgba(45, 212, 191, 0.72);
+  color: #99f6e4;
+  background: rgba(20, 184, 166, 0.22);
+  box-shadow: 0 0 12px rgba(45, 212, 191, 0.28);
+}
+
+[data-theme="print"] .count-in-btn.is-active {
+  border-color: #0f766e;
+  color: #0f766e;
+  background: rgba(20, 184, 166, 0.14);
+  box-shadow: none;
+}
+
+.count-in-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: rgba(7, 10, 22, 0.36);
+  backdrop-filter: blur(2px);
+}
+
+.count-in-overlay[hidden] {
+  display: none !important;
+}
+
+.count-in-card {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 196px;
+  padding: 18px 28px 16px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55), 0 0 28px rgba(56, 189, 248, 0.32);
+  text-align: center;
+}
+
+[data-theme="print"] .count-in-card {
+  background: #ffffff;
+  border-color: #0f172a;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+}
+
+.count-in-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+[data-theme="print"] .count-in-label {
+  color: #0369a1;
+}
+
+.count-in-number {
+  font-size: 3.6rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #f8fafc;
+  text-shadow: 0 0 22px rgba(56, 189, 248, 0.72);
+}
+
+[data-theme="print"] .count-in-number {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+.count-in-number.is-pop {
+  animation: countInPop 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes countInPop {
+  0% { transform: scale(1.38); opacity: 0.55; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.count-in-pips {
+  display: flex;
+  gap: 8px;
+  margin: 2px 0 4px;
+}
+
+.count-in-pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.28);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.count-in-pip.is-lit {
+  background: #38bdf8;
+  border-color: #bae6fd;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+}
+
+.count-in-pip.is-current {
+  transform: scale(1.25);
+  background: #2dd4bf;
+  border-color: #ccfbf1;
+}
+
+[data-theme="print"] .count-in-pip.is-lit {
+  background: #0284c7;
+  border-color: #0369a1;
+  box-shadow: none;
+}
+
+[data-theme="print"] .count-in-pip.is-current {
+  background: #0f766e;
+  border-color: #115e59;
+}
+
+.count-in-cancel-btn {
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   Brian's Half-Step Modal Color Rule & Modal Color Tone Halo
+   ========================================================================== */
+.legend-rule-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+}
+
+[data-theme="print"] .legend-rule-badge {
+  color: #92400e;
+  background: #fef3c7;
+  border-color: #b45309;
+}
+
+.swatch-modal-color {
+  background: linear-gradient(135deg, #2dd4bf, #c084fc);
+  border: 1.5px solid #f0abfc;
+  box-shadow: 0 0 8px rgba(192, 132, 252, 0.55);
+}
+
+[data-theme="print"] .swatch-modal-color {
+  background: #7c3aed;
+  border-color: #4c1d95;
+  box-shadow: none;
+}
+
+.fret-modal-color-halo {
+  fill: none;
+  stroke: #2dd4bf;
+  stroke-width: 2.7;
+  stroke-dasharray: 4 2.5;
+  opacity: 0.96;
+  filter: drop-shadow(0 0 6px rgba(45, 212, 191, 0.85));
+  pointer-events: none;
+}
+
+[data-theme="print"] .fret-modal-color-halo {
+  stroke: #7c3aed;
+  stroke-width: 2.5;
+  filter: none;
+}
+
+.staff-modal-color-halo {
+  fill: none;
+  stroke: #2dd4bf;
+  stroke-width: 2.3;
+  stroke-dasharray: 3.5 2;
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+[data-theme="print"] .staff-modal-color-halo {
+  stroke: #7c3aed;
+}
+
+.chord-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chord-modal-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #5eead4;
+  background: rgba(20, 184, 166, 0.18);
+  border: 1px solid rgba(45, 212, 191, 0.55);
+  line-height: 1.25;
+}
+
+[data-theme="print"] .chord-modal-badge {
+  color: #6d28d9;
+  background: #ede9fe;
+  border-color: #8b5cf6;
+}
+
+.chord-card.has-modal-color-tone {
+  box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.35);
+}
+
+[data-theme="print"] .chord-card.has-modal-color-tone {
+  box-shadow: inset 0 0 0 1.5px rgba(124, 58, 237, 0.35);
+}
+
+/* ============================================================================
+   Interactive Chord & Scale Library + Reverse Fretboard Identifier
+   ============================================================================ */
+.active-target-clear {
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  cursor: pointer;
+  opacity: 0.78;
+}
+
+.active-target-clear:hover {
+  opacity: 1;
+}
+
+.library-studio-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.library-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lib-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lib-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lib-mode-pill {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+}
+
+.lib-tabs {
+  flex-wrap: wrap;
+}
+
+.lib-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lib-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lib-search-input {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-family: var(--font-ui);
+}
+
+.lib-search-input:focus {
+  outline: 2px solid var(--tonic-stroke);
+  outline-offset: 1px;
+}
+
+.lib-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lib-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.lib-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.lib-pill.is-active {
+  background: var(--tonic-fill);
+  border-color: var(--tonic-stroke);
+  color: var(--tonic-ink);
+}
+
+.lib-pill.lib-pill-key {
+  border-style: dashed;
+}
+
+.lib-pill.lib-pill-key.is-key-sync {
+  border-color: var(--predom-stroke);
+  color: var(--text-primary);
+}
+
+.lib-count-row {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.lib-empty {
+  padding: 18px;
+  text-align: center;
+  border-radius: 12px;
+  border: 1px dashed var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+/* Chord Grid */
+.lib-chord-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 10px;
+}
+
+.lib-chord-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.lib-chord-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+}
+
+.lib-chord-card.func-tonic {
+  border-top: 3px solid var(--tonic-stroke);
+}
+
+.lib-chord-card.func-predominant {
+  border-top: 3px solid var(--predom-stroke);
+}
+
+.lib-chord-card.func-dominant {
+  border-top: 3px solid var(--dom-stroke);
+}
+
+.lib-chord-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.lib-chord-sym-group {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.lib-chord-symbol {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.lib-capo-sub {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.lib-chord-name {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lib-chord-diagram {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 0;
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.28);
+  cursor: pointer;
+}
+
+[data-theme="print"] .lib-chord-diagram {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+}
+
+.lib-chord-diagram .mini-chord-svg {
+  width: 112px;
+  height: auto;
+}
+
+.lib-chord-formula {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.lib-chord-notes {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.lib-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.lib-card-actions .btn-mini {
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 0.72rem;
+  padding: 4px 7px;
+}
+
+.lib-pos-btn {
+  flex-basis: 100% !important;
+}
+
+.lib-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+/* Scale Grid */
+.lib-scale-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 10px;
+}
+
+.lib-scale-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+}
+
+.lib-scale-card.is-active-studio {
+  border-color: var(--tonic-stroke);
+  box-shadow: 0 0 0 1px var(--tonic-stroke);
+}
+
+.lib-scale-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lib-scale-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.lib-scale-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.lib-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text-secondary);
+}
+
+.lib-tag.is-exotic {
+  border-color: rgba(232, 121, 249, 0.55);
+  background: rgba(232, 121, 249, 0.14);
+  color: #f0abfc;
+}
+
+[data-theme="print"] .lib-tag.is-exotic {
+  border-color: #a21caf;
+  background: #fae8ff;
+  color: #701a75;
+}
+
+.lib-tag.is-pro {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+}
+
+[data-theme="print"] .lib-tag.is-pro {
+  border-color: #b45309;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.lib-tag.is-live {
+  border-color: var(--tonic-stroke);
+  background: var(--tonic-fill);
+  color: var(--tonic-ink);
+}
+
+.lib-scale-formula {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+.lib-scale-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.lib-note-chip {
+  font-size: 0.74rem;
+  font-weight: 700;
+  min-width: 26px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  text-align: center;
+}
+
+.lib-note-chip.func-tonic {
+  background: var(--tonic-fill);
+  color: var(--tonic-ink);
+}
+
+.lib-note-chip.func-predominant {
+  background: var(--predom-fill);
+  color: var(--predom-ink);
+}
+
+.lib-note-chip.func-dominant {
+  background: var(--dom-fill);
+  color: var(--dom-ink);
+}
+
+.lib-scale-feel {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* Reverse Fretboard Identifier */
+.lib-reverse-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lib-reverse-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lib-reverse-prompt strong {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.lib-reverse-prompt span {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.lib-reverse-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lib-preset-row {
+  align-items: center;
+}
+
+.lib-preset-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
+.lib-mini-neck-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 2px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(6, 10, 24, 0.55);
+}
+
+[data-theme="print"] .lib-mini-neck-wrap {
+  background: #f5f2eb;
+}
+
+.lib-mini-neck-svg {
+  display: block;
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+  user-select: none;
+}
+
+.lib-neck-slab {
+  fill: rgba(18, 25, 48, 0.92);
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+}
+
+[data-theme="print"] .lib-neck-slab {
+  fill: #e7dcc8;
+  stroke: #8c6239;
+}
+
+.lib-neck-inlay {
+  fill: rgba(196, 214, 255, 0.25);
+}
+
+[data-theme="print"] .lib-neck-inlay {
+  fill: rgba(92, 64, 51, 0.28);
+}
+
+.lib-neck-capo-mask {
+  fill: rgba(2, 6, 23, 0.56);
+}
+
+.lib-neck-capo-bar {
+  stroke: var(--predom-stroke);
+  stroke-width: 4;
+}
+
+.lib-neck-nut {
+  stroke: var(--nut-fill);
+  stroke-width: 5;
+}
+
+.lib-neck-fret {
+  stroke: var(--fret-wire);
+  stroke-width: 1.6;
+}
+
+.lib-neck-fret.is-fret-12 {
+  stroke: var(--fret-wire-12);
+  stroke-width: 2.6;
+}
+
+.lib-neck-string {
+  stroke: var(--string-color);
+  pointer-events: none;
+}
+
+.lib-neck-fret-num,
+.lib-neck-str-lbl {
+  fill: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-ui);
+}
+
+.lib-neck-str-lbl.is-active {
+  fill: var(--tonic-stroke);
+}
+
+.lib-neck-hit {
+  cursor: pointer;
+}
+
+.lib-neck-hit:focus {
+  outline: none;
+}
+
+.lib-neck-hit-rect {
+  fill: transparent;
+}
+
+.lib-neck-ghost {
+  fill: var(--tonic-stroke);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  pointer-events: none;
+}
+
+.lib-neck-hit:hover .lib-neck-ghost,
+.lib-neck-hit:focus .lib-neck-ghost {
+  opacity: 0.38;
+}
+
+.lib-neck-dot {
+  fill: var(--tonic-fill);
+  stroke: var(--tonic-stroke);
+  stroke-width: 2;
+}
+
+.lib-neck-dot-text {
+  fill: var(--tonic-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.lib-selected-notes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+}
+
+.lib-selected-empty,
+.lib-selected-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.lib-tapped-chip {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--tonic-fill);
+  color: var(--tonic-ink);
+  cursor: pointer;
+}
+
+.lib-tapped-chip.is-bass {
+  background: var(--predom-fill);
+  color: var(--predom-ink);
+}
+
+.lib-reverse-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lib-result-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lib-result-heading {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.lib-result-empty {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--border-subtle);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.lib-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lib-match-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+}
+
+.lib-match-card.is-top-match {
+  border-color: var(--tonic-stroke);
+  box-shadow: 0 0 0 1px var(--tonic-stroke);
+}
+
+.lib-match-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lib-match-sym {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.lib-match-sub {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.lib-match-meta {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 820px) {
+  .lib-reverse-results {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .lib-chord-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .lib-scale-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lib-root-row,
+  .lib-family-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .lib-pill {
+    flex-shrink: 0;
+  }
+}
+
+@media print {
+  .library-studio-card {
+    display: none !important;
   }
 }
 

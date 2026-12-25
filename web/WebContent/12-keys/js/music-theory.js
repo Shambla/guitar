@@ -10,9 +10,9 @@
  *   String 6 (Low E):  E2 = 40
  *
  * Functional Harmony / Tendency Tone Mapping:
- *   - Tonic (Blue):        degrees {1, 3, 6} in Major; {1, b3, b6} in Relative Minor
- *   - Pre-dominant (Yellow): degrees {2, 4} (tendency pull 4 -> 3 / 4 -> b3)
- *   - Dominant (Red):      degrees {5, 7} in Major; {5, b7} in Relative Minor (pull 7 -> 1)
+ *   - Tonic (Blue):            degrees {1, 6} in Major; {1} in Natural & Harmonic Minor
+ *   - Context / Bridge (Yellow): degrees {2, 3, 5} in Major; {2, ♭3, 5, ♭7} in Natural Minor; {2, ♭3, 5} in Harmonic Minor
+ *   - Tendency Pull (Red):     degrees {4, 7} in Major (4 → 3, 7 → 1); {4, ♭6} in Natural Minor; {4, ♭6, 7} in Harmonic Minor
  */
 
 export const STRINGS = [
@@ -24,10 +24,61 @@ export const STRINGS = [
   { number: 6, name: 'E', openMidi: 40, gauge: 3.45 },
 ];
 
+// Standard 4-string bass tuning (1 octave below guitar's low 4 strings): G2, D2, A1, E1
+export const BASS_STRINGS = [
+  { number: 1, name: 'G', openMidi: 43, gauge: 1.9 },
+  { number: 2, name: 'D', openMidi: 38, gauge: 2.7 },
+  { number: 3, name: 'A', openMidi: 33, gauge: 3.6 },
+  { number: 4, name: 'E', openMidi: 28, gauge: 4.7 },
+];
+
+// Standard 4-course (8-string paired) mandolin tuning in 5ths (same as violin): E5, A4, D4, G3
+export const MANDOLIN_STRINGS = [
+  { number: 1, name: 'E', openMidi: 76, gauge: 0.95 },
+  { number: 2, name: 'A', openMidi: 69, gauge: 1.25 },
+  { number: 3, name: 'D', openMidi: 62, gauge: 1.65 },
+  { number: 4, name: 'G', openMidi: 55, gauge: 2.15 },
+];
+
+// Standard 5-string Open-G Banjo tuning: D4, B3, G3, D3, and short 5th drone string g4 (starts at fret 5!)
+export const BANJO_STRINGS = [
+  { number: 1, name: 'D', openMidi: 62, gauge: 1.0 },
+  { number: 2, name: 'B', openMidi: 59, gauge: 1.25 },
+  { number: 3, name: 'G', openMidi: 55, gauge: 1.6 },
+  { number: 4, name: 'D', openMidi: 50, gauge: 2.2 },
+  { number: 5, name: 'g', openMidi: 67, gauge: 1.0, startFret: 5 },
+];
+
+// Standard High-G Re-entrant Ukulele tuning: A4, E4, C4, G4
+export const UKULELE_STRINGS = [
+  { number: 1, name: 'A', openMidi: 69, gauge: 1.15 },
+  { number: 2, name: 'E', openMidi: 64, gauge: 1.4 },
+  { number: 3, name: 'C', openMidi: 60, gauge: 1.75 },
+  { number: 4, name: 'G', openMidi: 67, gauge: 1.25 },
+];
+
+export function getInstrumentStrings(instrument = 'guitar') {
+  if (instrument === 'bass') return BASS_STRINGS;
+  if (instrument === 'mandolin') return MANDOLIN_STRINGS;
+  if (instrument === 'banjo') return BANJO_STRINGS;
+  if (instrument === 'ukulele') return UKULELE_STRINGS;
+  return STRINGS;
+}
+
+export function getStringFretMidi(stringSpec, fret) {
+  const startFret = stringSpec.startFret || 0;
+  return stringSpec.openMidi + (fret - startFret);
+}
+
 export const FRET_COUNT = 12;
 
 export const LETTER_TO_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 export const LETTER_TO_DIATONIC = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+
+// Canonical chromatic pitch-class display tables (single source of truth across all modules)
+export const SHARP_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+export const FLAT_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+export const NEUTRAL_PC_LABELS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 
 export const FUNCTION_META = {
   tonic: {
@@ -87,6 +138,11 @@ export function raiseNoteSemitone(noteName) {
   return `${noteName}#`;
 }
 
+export function lowerNoteSemitone(noteName) {
+  if (noteName.endsWith('#')) return noteName.slice(0, -1);
+  return `${noteName}b`;
+}
+
 export function formatDisplayNote(noteName) {
   return noteName
     .replace(/##/g, '𝄪')
@@ -95,14 +151,79 @@ export function formatDisplayNote(noteName) {
     .replace(/b/g, '♭');
 }
 
-export function getMidi(stringNumber, fret) {
-  const s = STRINGS.find((st) => st.number === stringNumber);
+export function getMidi(stringNumber, fret, instrument = 'guitar') {
+  const strings = getInstrumentStrings(instrument);
+  const s = strings.find((st) => st.number === stringNumber);
   if (!s) throw new Error(`Invalid string number: ${stringNumber}`);
-  return s.openMidi + fret;
+  return getStringFretMidi(s, fret);
 }
 
 export function midiToFrequency(midi) {
   return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+/**
+ * Key-aware pitch speller with exact boundary-octave adjustment.
+ * Handles enharmonic boundary crossings (e.g., MIDI 60 in C# major -> B#3, MIDI 59 in Cb major -> Cb4).
+ *
+ * @param {number} midi - Concert MIDI pitch (0..127)
+ * @param {object|string|null} [keyCtxOrId=null] - getKeyContext() object, key ID ('F', 'Cs', 'Cb', etc.), or null
+ * @returns {{ midi: number, pc: number, name: string, display: string, octave: number, full: string }}
+ */
+export function spellPitch(midi, keyCtxOrId = null) {
+  const m = Math.round(Number(midi) || 0);
+  const pc = ((m % 12) + 12) % 12;
+
+  let ctx = null;
+  if (keyCtxOrId && typeof keyCtxOrId === 'object' && keyCtxOrId.pcMap) {
+    ctx = keyCtxOrId;
+  } else if (typeof keyCtxOrId === 'string') {
+    const k = KEYS.find((entry) => entry.id === keyCtxOrId);
+    if (k) ctx = getKeyContext(k.id, 'major');
+  }
+
+  let display = '';
+  let name = '';
+  if (ctx?.pcMap?.has(pc)) {
+    const info = ctx.pcMap.get(pc);
+    display = info.display;
+    name = info.name || info.display;
+  } else if (typeof keyCtxOrId === 'string' && keyCtxOrId === 'Cb') {
+    const cbMap = { 11: 'C♭', 0: 'D𝄫', 1: 'D♭', 3: 'E♭', 4: 'F♭', 6: 'G♭', 8: 'A♭', 10: 'B♭' };
+    display = cbMap[pc] || FLAT_NAMES[pc];
+    name = display;
+  } else if (typeof keyCtxOrId === 'string' && keyCtxOrId === 'Cs') {
+    const csMap = { 0: 'B♯', 1: 'C♯', 3: 'D♯', 5: 'E♯', 6: 'F♯', 8: 'G♯', 10: 'A♯', 11: 'B' };
+    display = csMap[pc] || SHARP_NAMES[pc];
+    name = display;
+  } else if (ctx?.key?.sigType === 'flat') {
+    display = FLAT_NAMES[pc];
+    name = display;
+  } else if (ctx?.key?.sigType === 'sharp') {
+    display = SHARP_NAMES[pc];
+    name = display;
+  } else {
+    display = NEUTRAL_PC_LABELS[pc];
+    name = display;
+  }
+
+  let accOffset = 0;
+  for (let i = 1; i < display.length; i += 1) {
+    const ch = display[i];
+    if (ch === '#' || ch === '♯') accOffset += 1;
+    else if (ch === 'b' || ch === '♭') accOffset -= 1;
+    else if (ch === '𝄪') accOffset += 2;
+    else if (ch === '𝄫') accOffset -= 2;
+  }
+  const octave = Math.floor((m - accOffset) / 12) - 1;
+  return {
+    midi: m,
+    pc,
+    name,
+    display,
+    octave,
+    full: `${display}${octave}`,
+  };
 }
 
 /**
@@ -113,8 +234,11 @@ export function getWrittenStaffStep(concertMidi, noteSpelling) {
   const letter = noteSpelling[0].toUpperCase();
   let accidentalOffset = 0;
   for (let i = 1; i < noteSpelling.length; i += 1) {
-    if (noteSpelling[i] === '#' || noteSpelling[i] === '♯') accidentalOffset += 1;
-    if (noteSpelling[i] === 'b' || noteSpelling[i] === '♭') accidentalOffset -= 1;
+    const ch = noteSpelling[i];
+    if (ch === '#' || ch === '♯') accidentalOffset += 1;
+    else if (ch === 'b' || ch === '♭') accidentalOffset -= 1;
+    else if (ch === '𝄪') accidentalOffset += 2;
+    else if (ch === '𝄫') accidentalOffset -= 2;
   }
   const writtenMidi = concertMidi + 12;
   // Natural MIDI without accidental tells us the exact written octave for this letter
@@ -374,10 +498,6 @@ export const KEYS = [
   },
 ];
 
-const MAJOR_DEGREE_LABELS = ['1', '2', '3', '4', '5', '6', '7'];
-const MINOR_DEGREE_LABELS = ['1', '2', '♭3', '4', '5', '♭6', '♭7'];
-const HARMONIC_MINOR_DEGREE_LABELS = ['1', '2', '♭3', '4', '5', '♭6', '7'];
-
 export const MODE_META = {
   major: {
     id: 'major',
@@ -483,50 +603,463 @@ export const MODE_META = {
       dominant: { deg: '4, ♭6, 7', tend: '4 → ♭3, ♭6 → 5, 7 → 1' },
     },
   },
+  doubleHarmonicMajor: {
+    id: 'doubleHarmonicMajor',
+    label: 'Double Harmonic Major (Byzantine)',
+    shortLabel: 'Double Harmonic Major',
+    rotation: 0,
+    degreeLabels: ['1', '♭2', '3', '4', '5', '♭6', '7'],
+    funcPattern: ['tonic', 'dominant', 'predominant', 'predominant', 'predominant', 'dominant', 'dominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Byzantine major home & resolution' },
+      predominant: { deg: '3, 4, 5', tend: 'Major 3rd & pillar bridge tones' },
+      dominant: { deg: '♭2, ♭6, 7', tend: '♭2 → 1, ♭6 → 5, 7 → 1 half-step pulls' },
+    },
+  },
+  pelog: {
+    id: 'pelog',
+    label: 'Pélog (Javanese Pentatonic)',
+    shortLabel: 'Pélog',
+    rotation: 0,
+    degreeLabels: ['1', '♭2', '♭3', '5', '♭6'],
+    funcPattern: ['tonic', 'dominant', 'predominant', 'predominant', 'dominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Pélog home center' },
+      predominant: { deg: '♭3, 5', tend: 'Minor 3rd & open 5th pillars' },
+      dominant: { deg: '♭2, ♭6', tend: '♭2 → 1, ♭6 → 5 haunting half-step pulls' },
+    },
+  },
+  hirajoshi: {
+    id: 'hirajoshi',
+    label: 'Hirajoshi (Japanese Pentatonic)',
+    shortLabel: 'Hirajoshi',
+    rotation: 0,
+    degreeLabels: ['1', '2', '♭3', '5', '♭6'],
+    funcPattern: ['tonic', 'predominant', 'predominant', 'predominant', 'dominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Hirajoshi koto home center' },
+      predominant: { deg: '2, ♭3, 5', tend: '2 → ♭3 & open 5th bridge tones' },
+      dominant: { deg: '♭6', tend: '♭6 → 5 expressive half-step pull' },
+    },
+  },
+  sakura: {
+    id: 'sakura',
+    label: 'Sakura / Miyako-bushi',
+    shortLabel: 'Sakura',
+    rotation: 0,
+    degreeLabels: ['1', '♭2', '4', '5', '♭6'],
+    funcPattern: ['tonic', 'dominant', 'predominant', 'predominant', 'dominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Sakura home center' },
+      predominant: { deg: '4, 5', tend: 'Suspended 4th & 5th pillars' },
+      dominant: { deg: '♭2, ♭6', tend: '♭2 → 1, ♭6 → 5 cherry-blossom half-step pulls' },
+    },
+  },
+  insen: {
+    id: 'insen',
+    label: 'Insen (Japanese Pentatonic)',
+    shortLabel: 'Insen',
+    rotation: 0,
+    degreeLabels: ['1', '♭2', '4', '5', '♭7'],
+    funcPattern: ['tonic', 'dominant', 'predominant', 'predominant', 'predominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Insen home center' },
+      predominant: { deg: '4, 5, ♭7', tend: 'Open 4th, 5th & dark ♭7 color' },
+      dominant: { deg: '♭2', tend: '♭2 → 1 dramatic half-step pull' },
+    },
+  },
+  iwato: {
+    id: 'iwato',
+    label: 'Iwato (Dark Japanese Pentatonic)',
+    shortLabel: 'Iwato',
+    rotation: 0,
+    degreeLabels: ['1', '♭2', '4', '♭5', '♭7'],
+    funcPattern: ['tonic', 'dominant', 'predominant', 'dominant', 'predominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Iwato dark home center' },
+      predominant: { deg: '4, ♭7', tend: 'Suspended 4th & dark ♭7 bridge' },
+      dominant: { deg: '♭2, ♭5', tend: '♭2 → 1 & ♭5 tritone tension' },
+    },
+  },
+  yo: {
+    id: 'yo',
+    label: 'Yo (Bright Japanese Folk Pentatonic)',
+    shortLabel: 'Yo',
+    rotation: 0,
+    degreeLabels: ['1', '2', '4', '5', '6'],
+    funcPattern: ['tonic', 'predominant', 'predominant', 'predominant', 'tonic'],
+    legend: {
+      tonic: { deg: '1, 6', tend: 'Open bright folk home & warmth' },
+      predominant: { deg: '2, 4, 5', tend: 'No semitones — floating pentatonic motion' },
+      dominant: { deg: '—', tend: 'Pure modal drift without leading-tone pull' },
+    },
+  },
+  ragaZeelaf: {
+    id: 'ragaZeelaf',
+    label: 'Raga Zeelaf (Indian Pentatonic)',
+    shortLabel: 'Raga Zeelaf',
+    rotation: 0,
+    degreeLabels: ['1', '3', '4', '5', '♭6'],
+    funcPattern: ['tonic', 'predominant', 'dominant', 'predominant', 'dominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Raga Zeelaf drone home center' },
+      predominant: { deg: '3, 5', tend: 'Major 3rd & open 5th resonance pillars' },
+      dominant: { deg: '4, ♭6', tend: '4 → 3 & ♭6 → 5 expressive half-step pulls' },
+    },
+  },
 };
 
-export function getDegreeFunction(degreeIndex, focusMode = 'major') {
-  const mode = MODE_META[focusMode] || MODE_META.major;
-  return mode.funcPattern[degreeIndex % 7];
+/* ============================================================================
+ * RESEARCH / DESIGN DRAFT (COMMENTED OUT — NOT YET ACTIVE AT RUNTIME)
+ * Modal Functional Color Coding & Tendency-Tone Strength Map
+ * ----------------------------------------------------------------------------
+ * Theoretical grounding from modal harmony literature:
+ *   - Ron Miller ("Modal Jazz Composition & Harmony", Univ. of Miami Frost):
+ *       Classifies modal degrees/chords into Tonic, Characteristic (Cadential),
+ *       and Avoid (parent-Major tritone traps that collapse the modal center).
+ *   - Vincent Persichetti ("Twentieth-Century Harmony", Juilliard):
+ *       Ranks modes by brightness and distinguishes Primary (Tonic) vs.
+ *       Characteristic color degrees vs. Ionian-pulling secondary tones.
+ *   - Barrie Nettles / Berklee Harmony:
+ *       Maps modal harmony into Tonic (T), Cadential (CAD — carries the mode's
+ *       signature pitch), and Avoid (contains parent Ionian's tritone).
+ *   - Nicole Biamonte ("Triadic Modal & Pentatonic Patterns in Rock Music",
+ *     Music Theory Spectrum 2010) & Ken Stephenson:
+ *       Documents weaker/deceptive modal dominants (e.g., ♭VII → I, IV → i,
+ *       ♭II → i, II → I) in modern rock, folk, and film music.
+ *
+ * Key insight for 12 Keys color coding (Brian's Half-Step vs. Whole-Step Rule):
+ *   1. Every mode MUST re-center degree 1 as Blue (Tonic). (We already do this
+ *      in MODE_META above, so D Dorian makes D = Blue and C = Yellow, NOT
+ *      C = Blue / D = Yellow.)
+ *   2. BRIAN'S CORE RULE — Half-Step = Red, Whole-Step = Yellow:
+ *        - RED (strong tendency pull): Reserved for TRUE HALF-STEP pulls into
+ *          stable chord/pillar tones (1, 3/♭3, 5):
+ *            • Ionian (Major):  4 → 3, 7 → 1  (both half-steps → Red)
+ *            • Lydian (F):      ♯4 → 5 (B → C), 7 → 1 (E → F)  (both Red)
+ *            • Phrygian (E):    ♭2 → 1 (F → E), ♭6 → 5 (C → B) (both Red)
+ *            • Mixolydian (G):  4 → 3 (C → B) is Red; ♭7 → 1 (F → G) is a WHOLE
+ *                               step, so ♭7 moves to Yellow! (Explains why
+ *                               Mixolydian feels looser/groovier than Major.)
+ *            • Dorian (D):      4 → ♭3 (G → F) & ♭7 → 1 (C → D) are WHOLE steps
+ *                               (Yellow!). Half-steps are 2 → ♭3 (E → F) and
+ *                               ♮6 → ♭7 (B → C) — making ♮6 the lone bright
+ *                               modal Red (or optional "Color" accent).
+ *            • Aeolian (Am):    ♭6 → 5 (F → E) is a true half-step (Red);
+ *                               4 → ♭3 (D → C) & ♭7 → 1 (G → A) are whole steps
+ *                               (so 4 could stay Yellow in strict half-step mode,
+ *                               while Harmonic Minor adds 7 → 1 as a 2nd Red!).
+ *            • Locrian (B):     ♭2 → 1 (C → B) & ♭5 → 4 (F → E / tritone) = Red.
+ *        - YELLOW (context / softer pull): Whole-step pulls still have motion
+ *          (like ♭7 → 1 in Mixolydian/Dorian or 4 → ♭3 in Dorian/Aeolian),
+ *          but feel much weaker and more "context/bridge" than half-steps.
+ *        - GRAVITY TRAP (deceptive): The parent Ionian's tritone (4–7 of parent
+ *          Major) can hijack the listener's ear back to the parent Major key if
+ *          emphasized too hard (e.g., F + B in D Dorian pulls toward C Major!).
+ *   3. Future UI idea: Keep Blue / Yellow / Red for simplicity (using the
+ *      strict Half-Step = Red, Whole-Step = Yellow rule above), OR optionally
+ *      add a 4th accent / ring badge ("Modal Color Tone" — e.g. teal/purple
+ *      halo) for each mode's signature note (♮6, ♭2, ♯4, ♭7, ♭5) so players
+ *      instantly see WHICH single note makes the mode sound like that mode.
+ *
+ * const MODAL_COLOR_THEORY_DRAFT = {
+ *   // 1. IONIAN (Major): 1  2  3  4  5  6  7
+ *   //    Baseline classical tonal gravity. Strongest V7 → I tritone (4 + 7).
+ *   major: {
+ *     blue_tonic:       ['1', '6'],        // 1 = primary home; 6 = deceptive/relative home
+ *     yellow_bridge:    ['2', '3', '5'],   // 2, 5 = pillars; 3 = imperfect cadence color
+ *     red_tendency:     ['4', '7'],        // HALF-STEPS: 4 → 3, 7 → 1
+ *     characteristic:   '4 + 7 (tritone resolves inward to 3 + 1)',
+ *     pullProfile:      'Strong classical tonal gravity (two half-step pulls)',
+ *     gravityTrap:      'None — Ionian IS the gravitational center of the diatonic set.',
+ *   },
+ *
+ *   // 2. DORIAN (e.g. D Dorian = D E F G A B C): 1  2  ♭3  4  5  ♮6  ♭7
+ *   //    Half-step rule: 4 → ♭3 (G→F) and ♭7 → 1 (C→D) are WHOLE steps → Yellow!
+ *   dorian: {
+ *     blue_tonic:       ['1'],                  // D is the ONLY true Blue home (C/♭7 is away!)
+ *     yellow_bridge:    ['2', '♭3', '4', '5', '♭7'], // 4 & ♭7 move to Yellow (soft whole-step pulls)
+ *     red_tendency:     ['♮6'],                 // B → C half-step + signature bright Dorian color
+ *     // Note: 2 → ♭3 (E → F) is also a half-step, though 2 usually acts as a Yellow passing bridge.
+ *     characteristic:   '♮6 (the single note that separates Dorian from Natural Minor)',
+ *     pullProfile:      'Groovy & balanced — no half-step into 1 or 5; relies on ♮6 and soft ♭7→1',
+ *     gravityTrap:      '♭3 + ♮6 (F + B in D Dorian) is parent C Major’s tritone (V7→I in C).',
+ *   },
+ *
+ *   // 3. PHRYGIAN (e.g. E Phrygian = E F G A B C D): 1  ♭2  ♭3  4  5  ♭6  ♭7
+ *   //    Half-step rule: F → E (♭2 → 1) and C → B (♭6 → 5) are crisp half-steps → Red!
+ *   phrygian: {
+ *     blue_tonic:       ['1'],                  // E is Blue home
+ *     yellow_bridge:    ['♭3', '4', '5', '♭7'], // Whole-step bridges & drone pillars
+ *     red_tendency:     ['♭2', '♭6'],           // HALF-STEPS: ♭2 → 1 (F→E), ♭6 → 5 (C→B)
+ *     characteristic:   '♭2 (upper leading tone — pulls DOWN a half-step to 1)',
+ *     pullProfile:      'Strong downward gravity (♭2 → 1 is as tense as 7 → 1, just inverted)',
+ *     gravityTrap:      '♭2 + 5 (F + B in E Phrygian) can pull toward C Major or A minor if 5 is voiced as V.',
+ *   },
+ *
+ *   // 4. LYDIAN (e.g. F Lydian = F G A B C D E): 1  2  3  ♯4  5  6  7
+ *   //    Half-step rule: B → C (♯4 → 5) and E → F (7 → 1) are upward half-steps → Red!
+ *   lydian: {
+ *     blue_tonic:       ['1'],                  // Drop 6 from Blue so D doesn't pull back to Dm/C
+ *     yellow_bridge:    ['2', '3', '5', '6'],   // Whole-step bridges & triad pillars
+ *     red_tendency:     ['♯4', '7'],            // HALF-STEPS: ♯4 → 5 (B→C), 7 → 1 (E→F)
+ *     characteristic:   '♯4 (eliminates the 4→3 downward pull; floats upward toward 5)',
+ *     pullProfile:      'Weightless & bright — both half-step pulls lift UPWARD (♯4→5, 7→1)',
+ *     gravityTrap:      '1 + ♯4 (F + B in F Lydian) is parent C Major’s tritone; over-resolving it snaps to C!',
+ *   },
+ *
+ *   // 5. MIXOLYDIAN (e.g. G Mixolydian = G A B C D E F): 1  2  3  4  5  6  ♭7
+ *   //    Half-step rule: C → B (4 → 3) is Red; F → G (♭7 → 1) is a WHOLE step → Yellow!
+ *   mixolydian: {
+ *     blue_tonic:       ['1'],                  // Drop 6 from Blue; only G is home
+ *     yellow_bridge:    ['2', '3', '5', '6', '♭7'], // ♭7 (F) is Yellow (weaker whole-step rock pull → 1)
+ *     red_tendency:     ['4'],                  // HALF-STEP: 4 → 3 (C → B) is the sole Red pull!
+ *     characteristic:   '♭7 (removes the 7→1 half-step leading tone, creating the relaxed ♭VII → I pull)',
+ *     pullProfile:      'Bluesy & open — only 4→3 has half-step bite; ♭7→1 is a softer Yellow pull',
+ *     gravityTrap:      '3 + ♭7 (B + F in G Mixolydian) is literally G7 → wants to resolve to C Major (IV)!',
+ *   },
+ *
+ *   // 6. AEOLIAN / NATURAL MINOR (e.g. A minor = A B C D E F G): 1  2  ♭3  4  5  ♭6  ♭7
+ *   //    Half-step rule: F → E (♭6 → 5) is Red; D → C (4 → ♭3) & G → A (♭7 → 1) are whole steps (Yellow).
+ *   aeolian: {
+ *     blue_tonic:       ['1'],                  // 1 = minor home
+ *     yellow_bridge:    ['2', '♭3', '4', '5', '♭7'], // Strict half-step option moves 4 to Yellow (keep 4 Red if matching traditional Am view)
+ *     red_tendency:     ['♭6'],                 // HALF-STEP: ♭6 → 5 (F → E); Harmonic Minor adds 7 → 1 (G♯ → A)!
+ *     characteristic:   '♭6 + ♭7 (dark subtonic minor without a raised leading tone)',
+ *     pullProfile:      'Melancholic — ♭6→5 is the sole half-step into 1/5; ♭7→1 is a softer whole-step',
+ *     gravityTrap:      '2 + ♭6 (B + F in A minor) can pull toward relative Major (C) if voiced over ♭7 (G).',
+ *   },
+ *
+ *   // 7. LOCRIAN (e.g. B Locrian = B C D E F G A): 1  ♭2  ♭3  4  ♭5  ♭6  ♭7
+ *   //    Half-step rule: C → B (♭2 → 1) and F → E (♭5 → 4) are half-steps → Red!
+ *   locrian: {
+ *     blue_tonic:       ['1'],                  // Fragile tonic — requires pedal/drone to hold Blue status
+ *     yellow_bridge:    ['♭3', '4', '♭6', '♭7'],
+ *     red_tendency:     ['♭2', '♭5'],           // HALF-STEPS: ♭2 → 1 (C→B), ♭5 → 4 (F→E, plus tritone vs 1)
+ *     characteristic:   '♭5 (destroys the stable 1–5 anchor; tritone lives inside the tonic itself)',
+ *     pullProfile:      'Hyper-unstable / ominous — ♭2→1 is the only true cadential anchor',
+ *     gravityTrap:      '1 + ♭5 (B + F) IS the parent Ionian tritone — almost any chord pulls to C Major or A minor.',
+ *   },
+ * };
+ * ============================================================================ */
+
+/**
+ * Brian Streckfus Half-Step Modal Color Rule (opt-in alternative to Classic MODE_META):
+ *   - Blue (tonic):        True modal home (re-centered on degree 1; only Ionian keeps relative 6 as Blue).
+ *   - Red (dominant):      True HALF-STEP tendency pulls into stable chord/pillar tones.
+ *   - Yellow (predominant): Whole-step pulls & context/bridge tones (e.g., Mixolydian ♭7, Dorian 4 & ♭7, Aeolian 4 & ♭7).
+ */
+export const MODAL_COLOR_RULES = Object.freeze({
+  classic: 'classic',
+  halfstep: 'halfstep',
+});
+
+export const HALF_STEP_MODE_META = {
+  major: {
+    funcPattern: ['tonic', 'predominant', 'predominant', 'dominant', 'predominant', 'tonic', 'dominant'],
+    legend: {
+      tonic: { deg: '1, 6', tend: 'Home & relative resolution' },
+      predominant: { deg: '2, 3, 5', tend: 'Whole-step bridge & pillars' },
+      dominant: { deg: '4, 7', tend: 'Half-steps: 4 → 3, 7 → 1' },
+    },
+    gravityTrap: 'None — Ionian is the gravitational center of the diatonic set.',
+  },
+  dorian: {
+    funcPattern: ['tonic', 'predominant', 'predominant', 'predominant', 'predominant', 'dominant', 'predominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Dorian minor home' },
+      predominant: { deg: '2, ♭3, 4, 5, ♭7', tend: 'Whole-step pulls (4 → ♭3, ♭7 → 1) & pillars' },
+      dominant: { deg: '♮6', tend: 'Half-step ♮6 → ♭7 · signature bright Dorian color' },
+    },
+    gravityTrap: '♭3 + ♮6 is parent Major’s tritone — over-voicing it pulls back to parent Major.',
+  },
+  phrygian: {
+    funcPattern: ['tonic', 'dominant', 'predominant', 'predominant', 'predominant', 'dominant', 'predominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Phrygian home' },
+      predominant: { deg: '♭3, 4, 5, ♭7', tend: 'Whole-step bridges & drone pillars' },
+      dominant: { deg: '♭2, ♭6', tend: 'Half-steps: ♭2 → 1, ♭6 → 5' },
+    },
+    gravityTrap: '♭2 + 5 can pull toward parent Major if voiced as V7.',
+  },
+  lydian: {
+    funcPattern: ['tonic', 'predominant', 'predominant', 'dominant', 'predominant', 'predominant', 'dominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Lydian bright home (6 stays bridge)' },
+      predominant: { deg: '2, 3, 5, 6', tend: 'Whole-step bridges & triad pillars' },
+      dominant: { deg: '♯4, 7', tend: 'Upward half-steps: ♯4 → 5, 7 → 1' },
+    },
+    gravityTrap: '1 + ♯4 is parent Major’s tritone — keep 1 anchored as a drone.',
+  },
+  mixolydian: {
+    funcPattern: ['tonic', 'predominant', 'predominant', 'dominant', 'predominant', 'predominant', 'predominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Mixolydian dominant home' },
+      predominant: { deg: '2, 3, 5, 6, ♭7', tend: 'Whole-step ♭7 → 1 rock pull & pillars' },
+      dominant: { deg: '4', tend: 'Sole half-step pull: 4 → 3' },
+    },
+    gravityTrap: '3 + ♭7 forms I7, which wants to resolve down a 5th to IV (parent Major).',
+  },
+  minor: {
+    funcPattern: ['tonic', 'predominant', 'predominant', 'predominant', 'predominant', 'dominant', 'predominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Aeolian minor home' },
+      predominant: { deg: '2, ♭3, 4, 5, ♭7', tend: 'Whole-step pulls (4 → ♭3, ♭7 → 1) & pillars' },
+      dominant: { deg: '♭6', tend: 'Sole half-step into pillar: ♭6 → 5' },
+    },
+    gravityTrap: '2 + ♭6 over ♭7 pulls toward relative Major.',
+  },
+  locrian: {
+    funcPattern: ['tonic', 'dominant', 'predominant', 'predominant', 'dominant', 'predominant', 'predominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Locrian diminished center' },
+      predominant: { deg: '♭3, 4, ♭6, ♭7', tend: 'Whole-step bridges & context' },
+      dominant: { deg: '♭2, ♭5', tend: 'Half-steps: ♭2 → 1, ♭5 → 4 (tritone)' },
+    },
+    gravityTrap: '1 + ♭5 IS parent Major’s tritone — hold a pedal on 1.',
+  },
+  harmonicMinor: {
+    funcPattern: ['tonic', 'predominant', 'predominant', 'predominant', 'predominant', 'dominant', 'dominant'],
+    legend: {
+      tonic: { deg: '1', tend: 'Harmonic minor home' },
+      predominant: { deg: '2, ♭3, 4, 5', tend: 'Whole-step 4 → ♭3 & triad pillars' },
+      dominant: { deg: '♭6, 7', tend: 'Half-steps: ♭6 → 5, raised 7 → 1' },
+    },
+    gravityTrap: 'Raised 7 creates strong V7 → i minor tonal gravity.',
+  },
+};
+
+/**
+ * Signature single-note "Modal Color Tone" for each mode (used by optional Modal Color Tone Halo).
+ */
+export const MODAL_SIGNATURE_DEGREE = {
+  major: null,
+  minor: null,
+  dorian: { degreeIndex: 5, label: '♮6', description: 'Bright major 6th (separates Dorian from Natural Minor)' },
+  phrygian: { degreeIndex: 1, label: '♭2', description: 'Dark upper leading tone (half-step pull → 1)' },
+  lydian: { degreeIndex: 3, label: '♯4', description: 'Floating raised 4th (lifts upward → 5)' },
+  mixolydian: { degreeIndex: 6, label: '♭7', description: 'Relaxed flat 7th (whole-step rock/blues pull → 1)' },
+  locrian: { degreeIndex: 4, label: '♭5', description: 'Diminished 5th (tritone tension inside tonic)' },
+  harmonicMinor: { degreeIndex: 6, label: '♮7', description: 'Raised leading tone (adds crisp 7 → 1 half-step pull)' },
+};
+
+export function getModeLegend(focusMode = 'major', colorRule = 'classic') {
+  if (colorRule === 'halfstep' && HALF_STEP_MODE_META[focusMode]?.legend) {
+    return HALF_STEP_MODE_META[focusMode].legend;
+  }
+  return (MODE_META[focusMode] || MODE_META.major).legend;
 }
 
-export function getDegreeTendency(degreeIndex, focusMode = 'major') {
+export function getDegreeFunction(degreeIndex, focusMode = 'major', colorRule = 'classic') {
+  if (colorRule === 'halfstep' && HALF_STEP_MODE_META[focusMode]) {
+    const pattern = HALF_STEP_MODE_META[focusMode].funcPattern;
+    return pattern[degreeIndex % pattern.length];
+  }
+  const mode = MODE_META[focusMode] || MODE_META.major;
+  return mode.funcPattern[degreeIndex % mode.funcPattern.length];
+}
+
+export function getDegreeTendency(degreeIndex, focusMode = 'major', colorRule = 'classic') {
   if (degreeIndex === 0) return `${(MODE_META[focusMode] || MODE_META.major).shortLabel} Root (Home)`;
-  if (focusMode === 'dorian' && degreeIndex === 5) return 'Dorian ♮6 (signature bright pull)';
+  const isHalfStep = colorRule === 'halfstep';
+  if (focusMode === 'dorian' && degreeIndex === 5) return isHalfStep ? 'Dorian ♮6 (half-step → ♭7 · signature bright color)' : 'Dorian ♮6 (signature bright pull)';
   if (focusMode === 'phrygian' && degreeIndex === 1) return 'Phrygian ♭2 (half-step pull → 1)';
-  if (focusMode === 'lydian' && degreeIndex === 3) return 'Lydian ♯4 (bright lift → 5)';
-  if (focusMode === 'mixolydian' && degreeIndex === 6) return 'Mixolydian ♭7 (dominant pull)';
-  if (focusMode === 'locrian' && degreeIndex === 4) return 'Locrian ♭5 (tritone tension)';
+  if (focusMode === 'lydian' && degreeIndex === 3) return 'Lydian ♯4 (half-step bright lift → 5)';
+  if (focusMode === 'mixolydian' && degreeIndex === 6) return isHalfStep ? 'Mixolydian ♭7 (whole-step rock/blues pull → 1)' : 'Mixolydian ♭7 (dominant pull)';
+  if (focusMode === 'locrian' && degreeIndex === 4) return 'Locrian ♭5 (half-step → 4 · tritone tension)';
+  if (focusMode === 'doubleHarmonicMajor' && degreeIndex === 1) return 'Double Harmonic ♭2 (half-step pull → 1)';
+  if (focusMode === 'doubleHarmonicMajor' && degreeIndex === 5) return 'Double Harmonic ♭6 (half-step pull → 5)';
+  if (focusMode === 'doubleHarmonicMajor' && degreeIndex === 6) return 'Leading Tone (7 → 1 half-step pull)';
+  if (focusMode === 'pelog') {
+    if (degreeIndex === 1) return 'Pélog ♭2 (half-step pull → 1)';
+    if (degreeIndex === 2) return 'Minor 3rd (gamelan color pillar)';
+    if (degreeIndex === 3) return 'Perfect 5th (open resonance pillar)';
+    if (degreeIndex === 4) return 'Pélog ♭6 (half-step pull → 5)';
+  }
+  if (focusMode === 'hirajoshi') {
+    if (degreeIndex === 1) return 'Major 2nd (pulls → ♭3)';
+    if (degreeIndex === 2) return 'Minor 3rd (koto color pillar)';
+    if (degreeIndex === 3) return 'Perfect 5th (anchor pillar)';
+    if (degreeIndex === 4) return 'Hirajoshi ♭6 (half-step pull → 5)';
+  }
+  if (focusMode === 'sakura') {
+    if (degreeIndex === 1) return 'Sakura ♭2 (half-step pull → 1)';
+    if (degreeIndex === 2) return 'Perfect 4th (suspended pillar)';
+    if (degreeIndex === 3) return 'Perfect 5th (anchor pillar)';
+    if (degreeIndex === 4) return 'Sakura ♭6 (half-step pull → 5)';
+  }
+  if (focusMode === 'insen') {
+    if (degreeIndex === 1) return 'Insen ♭2 (half-step pull → 1)';
+    if (degreeIndex === 2) return 'Perfect 4th (open pillar)';
+    if (degreeIndex === 3) return 'Perfect 5th (anchor pillar)';
+    if (degreeIndex === 4) return 'Minor 7th (dark modal lift)';
+  }
+  if (focusMode === 'iwato') {
+    if (degreeIndex === 1) return 'Iwato ♭2 (half-step pull → 1)';
+    if (degreeIndex === 2) return 'Perfect 4th (suspended pillar)';
+    if (degreeIndex === 3) return 'Iwato ♭5 (tritone tension)';
+    if (degreeIndex === 4) return 'Minor 7th (dark modal bridge)';
+  }
+  if (focusMode === 'yo') {
+    if (degreeIndex === 1) return 'Major 2nd (bright folk step)';
+    if (degreeIndex === 2) return 'Perfect 4th (open folk pillar)';
+    if (degreeIndex === 3) return 'Perfect 5th (open folk pillar)';
+    if (degreeIndex === 4) return 'Major 6th (warm pentatonic lift)';
+  }
+  if (focusMode === 'ragaZeelaf') {
+    if (degreeIndex === 1) return 'Major 3rd (warm raga pillar)';
+    if (degreeIndex === 2) return 'Perfect 4th (half-step pull → 3)';
+    if (degreeIndex === 3) return 'Perfect 5th (drone anchor pillar)';
+    if (degreeIndex === 4) return 'Raga ♭6 (half-step pull → 5)';
+  }
   const isMinorFamily = focusMode === 'minor' || focusMode === 'harmonicMinor' || focusMode === 'dorian' || focusMode === 'phrygian' || focusMode === 'locrian';
   if (degreeIndex === 1) return 'Context bridge (pulls to 1 or 3)';
   if (degreeIndex === 2) return isMinorFamily ? 'Minor 3rd (context / imperfect cadence)' : 'Major 3rd (context / imperfect cadence)';
-  if (degreeIndex === 3) return isMinorFamily ? 'Tendency pull (4 → ♭3)' : 'Tendency pull (4 → 3)';
+  if (degreeIndex === 3) {
+    if (isMinorFamily) {
+      return isHalfStep ? 'Perfect 4th (whole-step bridge → ♭3)' : 'Tendency pull (4 → ♭3)';
+    }
+    return 'Tendency pull (4 → 3 half-step)';
+  }
   if (degreeIndex === 4) return 'Dominant 5th (context pillar)';
-  if (degreeIndex === 5) return isMinorFamily ? 'Tendency pull (♭6 → 5)' : 'Relative Minor Root (Home)';
-  if (focusMode === 'harmonicMinor') return 'Raised Leading Tone (7 → 1 pull)';
-  return isMinorFamily ? 'Subtonic ♭7 (context bridge)' : 'Leading Tone (7 → 1 pull)';
+  if (degreeIndex === 5) {
+    if (isMinorFamily) return 'Tendency pull (♭6 → 5 half-step)';
+    if (isHalfStep && (focusMode === 'lydian' || focusMode === 'mixolydian')) return 'Major 6th (context / bridge)';
+    return 'Relative Minor Root (Home)';
+  }
+  if (focusMode === 'harmonicMinor') return 'Raised Leading Tone (7 → 1 half-step pull)';
+  return isMinorFamily ? 'Subtonic ♭7 (whole-step bridge → 1)' : 'Leading Tone (7 → 1 half-step pull)';
 }
 
 /**
  * Build an idiomatic 1-octave ascending 8-note guitar TAB path on strings 5->1 (frets 0..7)
  * for any rotated modal scale.
  */
-function buildModalTab(activeScale) {
+function buildModalTab(activeScale, instrument = 'guitar') {
+  const isBass = instrument === 'bass';
+  const isMandolin = instrument === 'mandolin';
+  const isBanjo = instrument === 'banjo';
+  const isUkulele = instrument === 'ukulele';
+  const strings = getInstrumentStrings(instrument);
+  const playableStrings = isBanjo ? strings.filter((s) => !s.startFret) : strings;
   const pcs = activeScale.map(noteNameToPitchClass);
   const rootPc = pcs[0];
-  // Choose a comfortable starting root MIDI between A2 (45) and G3 (55)
-  let rootMidi = 45;
-  for (let m = 45; m <= 56; m += 1) {
+  // Choose a comfortable starting root MIDI (Guitar: A2..G3, Bass: E1..D#2, Mandolin: G3..F#4, Banjo: D3..C#4, Uke: C4..B4)
+  const minRoot = isBass ? 28 : (isMandolin ? 55 : (isBanjo ? 50 : (isUkulele ? 60 : 45)));
+  const maxRoot = isBass ? 39 : (isMandolin ? 66 : (isBanjo ? 61 : (isUkulele ? 71 : 56)));
+  let rootMidi = minRoot;
+  for (let m = minRoot; m <= maxRoot; m += 1) {
     if (m % 12 === rootPc) {
       rootMidi = m;
       break;
     }
   }
-  // Build exact ascending 8-note MIDI targets across 1 octave
+  // Build exact ascending 1-octave MIDI targets (N+1 notes: 8 for 7-note scales, 6 for 5-note scales)
+  const scaleLen = Math.max(1, pcs.length);
   const targets = [rootMidi];
   let prev = rootMidi;
-  for (let i = 1; i <= 7; i += 1) {
-    const targetPc = pcs[i % 7];
+  for (let i = 1; i <= scaleLen; i += 1) {
+    const targetPc = pcs[i % scaleLen];
     let next = prev + 1;
     while (next % 12 !== targetPc) next += 1;
     targets.push(next);
@@ -536,10 +1069,11 @@ function buildModalTab(activeScale) {
   // Pick idiomatic [string, fret] (preferring open/first-position frets 0..5, then up to 7)
   return targets.map((midi) => {
     let best = null;
-    for (const s of [...STRINGS].reverse()) { // string 6 -> 1
+    for (const s of [...playableStrings].reverse()) { // low -> high string
       const fret = midi - s.openMidi;
       if (fret >= 0 && fret <= 7) {
-        const penalty = (fret === 0 ? 0 : fret <= 4 ? fret * 0.4 : 4 + fret) + (s.number === 6 ? 6 : 0);
+        const lowPenalty = (!isBass && !isMandolin && !isBanjo && !isUkulele && s.number === 6) ? 6 : 0;
+        const penalty = (fret === 0 ? 0 : fret <= 4 ? fret * 0.4 : 4 + fret) + lowPenalty;
         if (!best || penalty < best.penalty) {
           best = { pair: [s.number, fret], penalty };
         }
@@ -547,7 +1081,7 @@ function buildModalTab(activeScale) {
     }
     if (best) return best.pair;
     // fallback up to fret 12
-    for (const s of STRINGS) {
+    for (const s of playableStrings) {
       const fret = midi - s.openMidi;
       if (fret >= 0 && fret <= 12) return [s.number, fret];
     }
@@ -558,24 +1092,65 @@ function buildModalTab(activeScale) {
 /**
  * Return active scale ordered from modal root (7 notes), pitch-class map, and 8-note TAB sequence.
  */
-export function getKeyContext(keyId, focusMode = 'major') {
+export function getKeyContext(keyId, focusMode = 'major', instrument = 'guitar', options = {}) {
+  const isBass = instrument === 'bass';
+  const isMandolin = instrument === 'mandolin';
+  const isBanjo = instrument === 'banjo';
+  const isUkulele = instrument === 'ukulele';
+  const activeStrings = getInstrumentStrings(instrument);
   const key = KEYS.find((k) => k.id === keyId) || KEYS[0];
   const mode = MODE_META[focusMode] || MODE_META.major;
+  const colorRule = options?.colorRule === 'halfstep' ? 'halfstep' : 'classic';
+  const signatureDegree = MODAL_SIGNATURE_DEGREE[focusMode] || null;
+  const modeLegend = getModeLegend(focusMode, colorRule);
   const isHarmonic = focusMode === 'harmonicMinor';
+  const isDoubleHarmonic = focusMode === 'doubleHarmonicMajor';
+  const isExoticPent = ['pelog', 'hirajoshi', 'sakura', 'insen', 'iwato', 'yo', 'ragaZeelaf'].includes(focusMode);
   const rot = mode.rotation;
 
-  const activeScale = rot === 0
+  let activeScale = rot === 0
     ? [...key.majorScale]
     : [...key.majorScale.slice(rot), ...key.majorScale.slice(0, rot)];
 
-  let raisedSeventhAccidental = '';
+  const explicitAccidentals = new Map();
+  const markExplicit = (idx, sp) => {
+    if (sp.endsWith('bb')) explicitAccidentals.set(idx, '𝄫');
+    else if (sp.endsWith('b')) explicitAccidentals.set(idx, '♭');
+    else if (sp.endsWith('##')) explicitAccidentals.set(idx, '𝄪');
+    else if (sp.endsWith('#')) explicitAccidentals.set(idx, '♯');
+    else explicitAccidentals.set(idx, '♮');
+  };
+
   if (isHarmonic) {
     const orig7 = activeScale[6];
     const raised = raiseNoteSemitone(orig7);
     activeScale[6] = raised;
-    if (raised.endsWith('##')) raisedSeventhAccidental = '𝄪';
-    else if (raised.endsWith('#')) raisedSeventhAccidental = '♯';
-    else raisedSeventhAccidental = '♮';
+    markExplicit(6, raised);
+  } else if (isDoubleHarmonic) {
+    // Lower degrees 2 (idx 1 -> ♭2) and 6 (idx 5 -> ♭6): 1, ♭2, 3, 4, 5, ♭6, 7
+    for (const idx of [1, 5]) {
+      const lowered = lowerNoteSemitone(activeScale[idx]);
+      activeScale[idx] = lowered;
+      markExplicit(idx, lowered);
+    }
+  } else if (isExoticPent) {
+    // Build exact 5-note spellings from parent Major scale degrees [0..6]
+    const ms = key.majorScale;
+    const EXOTIC_SPECS = {
+      pelog:     [[0, 0], [1, -1], [2, -1], [4, 0],  [5, -1]], // 1, ♭2, ♭3, 5, ♭6
+      hirajoshi: [[0, 0], [1, 0],  [2, -1], [4, 0],  [5, -1]], // 1, 2, ♭3, 5, ♭6
+      sakura:    [[0, 0], [1, -1], [3, 0],  [4, 0],  [5, -1]], // 1, ♭2, 4, 5, ♭6
+      insen:     [[0, 0], [1, -1], [3, 0],  [4, 0],  [6, -1]], // 1, ♭2, 4, 5, ♭7
+      iwato:      [[0, 0], [1, -1], [3, 0],  [4, -1], [6, -1]], // 1, ♭2, 4, ♭5, ♭7
+      yo:         [[0, 0], [1, 0],  [3, 0],  [4, 0],  [5, 0]],  // 1, 2, 4, 5, 6
+      ragaZeelaf: [[0, 0], [2, 0],  [3, 0],  [4, 0],  [5, -1]], // 1, 3, 4, 5, ♭6
+    };
+    const spec = EXOTIC_SPECS[focusMode];
+    activeScale = spec.map(([degIdx, alt], outIdx) => {
+      const sp = alt === -1 ? lowerNoteSemitone(ms[degIdx]) : (alt === 1 ? raiseNoteSemitone(ms[degIdx]) : ms[degIdx]);
+      if (alt !== 0) markExplicit(outIdx, sp);
+      return sp;
+    });
   }
 
   const degreeLabels = mode.degreeLabels;
@@ -584,7 +1159,9 @@ export function getKeyContext(keyId, focusMode = 'major') {
 
   activeScale.forEach((spelling, idx) => {
     const pc = noteNameToPitchClass(spelling);
-    const fn = getDegreeFunction(idx, focusMode);
+    const fn = getDegreeFunction(idx, focusMode, colorRule);
+    const hasExplicit = explicitAccidentals.has(idx);
+    const isModalColorTone = Boolean(signatureDegree && idx === signatureDegree.degreeIndex);
     pcMap.set(pc, {
       pc,
       spelling,
@@ -594,26 +1171,34 @@ export function getKeyContext(keyId, focusMode = 'major') {
       func: fn,
       funcShort: FUNCTION_META[fn].short,
       funcLabel: FUNCTION_META[fn].label,
-      tendency: getDegreeTendency(idx, focusMode),
+      tendency: getDegreeTendency(idx, focusMode, colorRule),
       isActiveRoot: idx === 0,
-      isRelativeRoot: rot === 0 ? idx === 5 : idx === relMajorIdx,
-      needsExplicitAccidental: isHarmonic && idx === 6,
-      explicitAccidental: isHarmonic && idx === 6 ? raisedSeventhAccidental : '',
+      isRelativeRoot: (isDoubleHarmonic || isExoticPent) ? false : (rot === 0 ? idx === 5 : idx === relMajorIdx),
+      isModalColorTone,
+      needsExplicitAccidental: hasExplicit,
+      explicitAccidental: hasExplicit ? explicitAccidentals.get(idx) : '',
     });
   });
 
   let rawTab;
-  if (focusMode === 'major') rawTab = key.majorTab;
+  if (isBass) rawTab = buildModalTab(activeScale, 'bass');
+  else if (isMandolin) rawTab = buildModalTab(activeScale, 'mandolin');
+  else if (isBanjo) rawTab = buildModalTab(activeScale, 'banjo');
+  else if (isUkulele) rawTab = buildModalTab(activeScale, 'ukulele');
+  else if (focusMode === 'major') rawTab = key.majorTab;
   else if (focusMode === 'minor') rawTab = key.minorTab;
   else if (focusMode === 'harmonicMinor') rawTab = key.harmonicMinorTab;
-  else rawTab = buildModalTab(activeScale);
+  else rawTab = buildModalTab(activeScale, 'guitar');
 
+  const scaleLen = activeScale.length || 7;
   const scaleSequence = rawTab.map(([stringNumber, fret], seqIdx) => {
-    const midi = getMidi(stringNumber, fret);
+    const midi = getMidi(stringNumber, fret, instrument);
     const pc = midi % 12;
     const info = pcMap.get(pc);
-    const degreeIndex = seqIdx % 7;
-    const fallbackFn = getDegreeFunction(degreeIndex, focusMode);
+    const degreeIndex = seqIdx % scaleLen;
+    const fallbackFn = getDegreeFunction(degreeIndex, focusMode, colorRule);
+    // Guitar sounds 1 octave below written; Bass 2 octaves below; Mandolin & Ukulele sound AT written treble pitch
+    const staffMidi = isBass ? midi + 12 : ((isMandolin || isUkulele) ? midi - 12 : midi);
     return {
       seqIdx,
       stringNumber,
@@ -628,16 +1213,18 @@ export function getKeyContext(keyId, focusMode = 'major') {
       funcShort: info ? info.funcShort : FUNCTION_META[fallbackFn].short,
       isActiveRoot: degreeIndex === 0,
       isRelativeRoot: info ? info.isRelativeRoot : false,
+      isModalColorTone: info ? info.isModalColorTone : Boolean(signatureDegree && degreeIndex === signatureDegree.degreeIndex),
       needsExplicitAccidental: Boolean(info?.needsExplicitAccidental),
       explicitAccidental: info?.explicitAccidental || '',
-      staffStep: getWrittenStaffStep(midi, info ? info.spelling : activeScale[degreeIndex]),
+      staffStep: getWrittenStaffStep(staffMidi, info ? info.spelling : activeScale[degreeIndex]),
     };
   });
 
   const fretboardNotes = [];
-  for (const s of STRINGS) {
-    for (let fret = 0; fret <= FRET_COUNT; fret += 1) {
-      const midi = s.openMidi + fret;
+  for (const s of activeStrings) {
+    const startFret = s.startFret || 0;
+    for (let fret = startFret; fret <= FRET_COUNT; fret += 1) {
+      const midi = getStringFretMidi(s, fret);
       const pc = midi % 12;
       const info = pcMap.get(pc);
       if (info) {
@@ -656,11 +1243,21 @@ export function getKeyContext(keyId, focusMode = 'major') {
   if (focusMode === 'major') headline = `${key.majorName} / ${key.minorName}`;
   else if (focusMode === 'minor') headline = `${key.minorName} / ${key.majorName}`;
   else if (focusMode === 'harmonicMinor') headline = `${key.minorName.replace('minor', 'Harmonic minor')} / ${key.majorName}`;
-  else headline = `${modalRootDisplay} ${mode.shortLabel} (Parent: ${key.majorName})`;
+  else headline = `${modalRootDisplay} ${mode.shortLabel} (${key.majorName} / ${key.minorName})`;
+
+  const signaturePc = signatureDegree && activeScale[signatureDegree.degreeIndex]
+    ? noteNameToPitchClass(activeScale[signatureDegree.degreeIndex])
+    : null;
 
   return {
     key,
     focusMode,
+    colorRule,
+    modeLegend,
+    signatureDegree,
+    signaturePc,
+    instrument: isBass ? 'bass' : (isMandolin ? 'mandolin' : (isBanjo ? 'banjo' : (isUkulele ? 'ukulele' : 'guitar'))),
+    strings: activeStrings,
     modeMeta: mode,
     modalRootDisplay,
     activeScale,
@@ -671,12 +1268,70 @@ export function getKeyContext(keyId, focusMode = 'major') {
   };
 }
 
+/**
+ * Find the unique parent Major KEYS entry whose active modal tonic in `focusMode`
+ * matches `tonicPc` (0..11). Guarantees that selecting F + Lydian yields F Lydian
+ * (parent C Major, 0♯/0♭) and F + Mixolydian yields F Mixolydian (parent B♭ Major, 2♭).
+ */
+export function findParentKeyForModalTonic(tonicPc, focusMode = 'major') {
+  const targetPc = ((Math.round(Number(tonicPc) || 0) % 12) + 12) % 12;
+  for (const k of KEYS) {
+    const ctx = getKeyContext(k.id, focusMode);
+    if (noteNameToPitchClass(ctx.activeScale[0]) === targetPc) {
+      return k;
+    }
+  }
+  return KEYS[0];
+}
+
+/**
+ * Given a sounding key (`keyId`, `focusMode`) and a guitar `capo` fret (0..7),
+ * return the capo-transposed "shape" key context (`soundingTonic - capo` semitones).
+ * Example: F Major + Capo 5 -> C Major shapes (sounding in F Major).
+ */
+export function getCapoKeyContext(keyId, focusMode = 'major', capo = 0, instrument = 'guitar', options = {}) {
+  const safeCapo = Math.max(0, Math.min(7, Math.round(Number(capo) || 0)));
+  const soundingCtx = getKeyContext(keyId, focusMode, instrument, options);
+  if (safeCapo === 0) return soundingCtx;
+  const soundingTonicPc = noteNameToPitchClass(soundingCtx.activeScale[0]);
+  const shapeTonicPc = ((soundingTonicPc - safeCapo) % 12 + 12) % 12;
+  const shapeKey = findParentKeyForModalTonic(shapeTonicPc, focusMode);
+  return getKeyContext(shapeKey.id, focusMode, instrument, options);
+}
+
 export function getPentatonicPitchClasses(ctx) {
-  const isMajorPent = ctx.focusMode === 'major' || ctx.focusMode === 'lydian' || ctx.focusMode === 'mixolydian';
+  if (Array.isArray(ctx.activeScale) && ctx.activeScale.length <= 5) {
+    return new Set(ctx.activeScale.map(noteNameToPitchClass));
+  }
+  const isMajorPent = ctx.focusMode === 'major' || ctx.focusMode === 'lydian' || ctx.focusMode === 'mixolydian' || ctx.focusMode === 'doubleHarmonicMajor';
   const indices = isMajorPent ? [0, 1, 2, 4, 5] : [0, 2, 3, 4, 6];
   const pcs = new Set();
   for (const i of indices) {
     if (ctx.activeScale[i]) pcs.add(noteNameToPitchClass(ctx.activeScale[i]));
   }
   return pcs;
+}
+
+/**
+ * 6-note Blues scale:
+ *   - Major Blues (Major / Lydian / Mixolydian): Major Pentatonic + ♭3 blue note
+ *   - Minor Blues (Minor / Dorian / Phrygian / Locrian / Harmonic Minor): Minor Pentatonic + ♭5 blue note
+ */
+export function getBluesScaleInfo(ctx) {
+  const isMajorBlues = ctx.focusMode === 'major' || ctx.focusMode === 'lydian' || ctx.focusMode === 'mixolydian';
+  const pcs = getPentatonicPitchClasses(ctx);
+  const tonicPc = ctx.activeScale?.[0] ? noteNameToPitchClass(ctx.activeScale[0]) : 0;
+  const blueNotePc = (tonicPc + (isMajorBlues ? 3 : 6)) % 12;
+  pcs.add(blueNotePc);
+  const blueNoteSpelling = FLAT_NAMES[blueNotePc];
+  return {
+    pcs,
+    isMajorBlues,
+    blueNotePc,
+    blueNoteSpelling,
+    blueNoteDisplay: formatDisplayNote(blueNoteSpelling),
+    blueNoteDegree: isMajorBlues ? '♭3' : '♭5',
+    blueNoteSolfege: isMajorBlues ? 'Me' : 'Se',
+    blueNoteFuncLabel: isMajorBlues ? 'Blue Note (♭3)' : 'Blue Note (♭5)',
+  };
 }

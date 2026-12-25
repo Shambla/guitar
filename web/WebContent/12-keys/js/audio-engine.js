@@ -1,12 +1,13 @@
 /**
  * Offline, zero-latency Web Audio API guitar synthesizer.
- * Features 3 genuinely distinct DSP voice architectures + per-(tone, midi) AudioBuffer caching:
- *   - 'acoustic' (Warm Acoustic): woody nylon/steel Karplus-Strong + pick transient + dual body formants
- *   - 'electric' (Clean Electric): glassy single-coil Karplus-Strong + pickup chime + LFO stereo chorus
- *   - 'neon'     (Neon Synth Pluck): pure analog synthwave dual-detuned saw + sub-octave + snapping resonant filter
+ * Features 4 genuinely distinct DSP voice architectures + per-(tone, midi) AudioBuffer caching:
+ *   - 'acoustic'  (Warm Acoustic): woody nylon/steel Karplus-Strong + pick transient + dual body formants
+ *   - 'electric'  (Clean Electric): glassy single-coil Karplus-Strong + pickup chime + LFO stereo chorus
+ *   - 'neon'      (Neon Synth Pluck): pure analog synthwave dual-detuned saw + sub-octave + snapping resonant filter
+ *   - 'overdrive' (Overdrive): tube soft-clipping WaveShaper + tight 4x12 guitar cabinet filter
  */
 
-import { midiToFrequency } from './music-theory.js';
+import { midiToFrequency } from './music-theory.js?v=53';
 
 const PRESETS = {
   acoustic: {
@@ -475,7 +476,8 @@ export class GuitarAudioEngine {
    * Strum a guitar chord voicing low-to-high with realistic inter-string timing.
    */
   playChord(midis, options = {}) {
-    if (!midis || !midis.length) return;
+    if (!midis || !midis.length || this.muted) return;
+    if (!this.ensureContext()) return;
     const strumSec = (options.strumMs ?? 24) / 1000;
     const baseOffset = Math.max(0, options.startOffset ?? 0);
     const duration = options.duration ?? 2.1;
@@ -493,43 +495,7 @@ export class GuitarAudioEngine {
     });
   }
 
-  /**
-   * Subtle rhythmic wood-rim pulse for Jam Loop timing.
-   */
-  playBeatPulse(isDownbeat = false) {
-    if (this.muted) return;
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(isDownbeat ? 190 : 420, now);
-    osc.frequency.exponentialRampToValueAtTime(isDownbeat ? 68 : 180, now + 0.045);
-
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(isDownbeat ? 0.14 : 0.055, now + 0.003);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
-
-    osc.connect(g);
-    g.connect(this.masterGain);
-    osc.start(now);
-    osc.stop(now + 0.06);
-    this.trackNode(osc);
-  }
-
   previewTone(midi) {
     this.playNote(midi, { tone: this.tone, duration: 0.95 });
-  }
-
-  stopAll() {
-    for (const node of this.activeNodes) {
-      try {
-        node.stop();
-      } catch {
-        // already ended
-      }
-    }
-    this.activeNodes.clear();
   }
 }

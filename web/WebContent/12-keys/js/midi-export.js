@@ -1,8 +1,10 @@
 /**
  * Zero-dependency Standard MIDI File (SMF Type 0) exporter for 12 Keys Guitar Studio Jam Loops.
- * Exports the active chord progression + tempo directly to a .mid file compatible with
- * Ableton, Logic, MuseScore, and the companion midi-manipulator/ toolset.
+ * Converts the active chord progression through the shared ClipV1 contract, then encodes a .mid
+ * file compatible with Ableton, Logic, MuseScore, and the companion midi-manipulator/ toolset.
  */
+
+import { jamLoopToClipV1, validateClipV1 } from './clip-contract.js?v=53';
 
 function encodeVarLen(value) {
   let v = Math.max(0, Math.floor(value));
@@ -24,22 +26,34 @@ function uint16BE(n) {
 }
 
 function asciiBytes(str) {
+  const safe = String(str ?? '')
+    .replace(/♯/g, '#')
+    .replace(/♭/g, 'b')
+    .replace(/♮/g, '')
+    .replace(/𝄪/g, '##')
+    .replace(/𝄫/g, 'bb')
+    .replace(/·/g, '-')
+    .replace(/[–—]/g, '-')
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"');
   const out = [];
-  for (let i = 0; i < str.length; i += 1) {
-    out.push(str.charCodeAt(i) & 0x7f);
+  for (let i = 0; i < safe.length; i += 1) {
+    out.push(safe.charCodeAt(i) & 0x7f);
   }
   return out;
 }
 
-export function buildJamLoopMidiBytes({ chords, loopDegrees, bpm = 96, keyLabel = 'C Major', capo = 0 }) {
+export function buildClipMidiBytes(clipInput) {
+  const { valid, errors, clip } = validateClipV1(clipInput);
+  if (!valid || !clip) {
+    throw new Error(`Invalid ClipV1 for MIDI export: ${errors.join('; ')}`);
+  }
   const tpq = 480; // ticks per quarter note
-  const barTicks = tpq * 4;
-  const usPerQuarter = Math.round(60_000_000 / Math.max(40, Math.min(220, bpm)));
-
+  const usPerQuarter = Math.round(60_000_000 / Math.max(20, Math.min(300, clip.bpm)));
   const track = [];
 
   // Track Name meta event (FF 03 len text)
-  const nameBytes = asciiBytes(`12 Keys Studio - ${keyLabel}`);
+  const nameBytes = asciiBytes(clip.name);
   track.push(0x00, 0xff, 0x03, ...encodeVarLen(nameBytes.length), ...nameBytes);
 
   // Set Tempo meta event (FF 51 03 tt tt tt)
@@ -53,34 +67,23 @@ export function buildJamLoopMidiBytes({ chords, loopDegrees, bpm = 96, keyLabel 
   // Program Change: Channel 0 -> Electric Guitar (Clean = 27)
   track.push(0x00, 0xc0, 27);
 
-  // Encode each bar in loopDegrees as a 4-beat sustained guitar voicing
-  loopDegrees.forEach((deg) => {
-    const ch = chords[deg];
-    const midis = (ch?.midis || [])
-      .map((m) => Math.max(0, Math.min(127, m + capo)))
-      .filter((m, i, arr) => arr.indexOf(m) === i);
-
-    if (!midis.length) return;
-
-    // Slight 12-tick strum spread on Note-On for natural guitar feel
-    const strumTicks = 12;
-    let totalOnSpread = 0;
-    midis.forEach((note, idx) => {
-      const delta = idx === 0 ? 0 : strumTicks;
-      totalOnSpread += delta;
-      track.push(...encodeVarLen(delta), 0x90, note, 88);
-    });
-
-    // Note-Off at end of bar
-    const sustainTicks = Math.max(tpq, barTicks - totalOnSpread - 24);
-    midis.forEach((note, idx) => {
-      const delta = idx === 0 ? sustainTicks : 0;
-      track.push(...encodeVarLen(delta), 0x80, note, 0);
-    });
-
-    // Tiny gap before next bar downbeat
-    track.push(...encodeVarLen(24), 0xb0, 123, 0); // All Notes Off safety / timing align
+  // Convert ClipV1 notes to absolute-tick note_on / note_off events (no CC 123 tail cut)
+  const events = [];
+  clip.notes.forEach((n, idx) => {
+    const ch = n.channel & 0x0f;
+    const onTick = Math.max(0, Math.round(n.startBeat * tpq));
+    const offTick = Math.max(onTick + 1, Math.round((n.startBeat + n.durationBeats) * tpq));
+    events.push({ tick: onTick, order: 1, idx, bytes: [0x90 | ch, n.pitch & 0x7f, n.velocity & 0x7f] });
+    events.push({ tick: offTick, order: 0, idx, bytes: [0x80 | ch, n.pitch & 0x7f, 0] });
   });
+  events.sort((a, b) => (a.tick !== b.tick ? a.tick - b.tick : (a.order !== b.order ? a.order - b.order : a.idx - b.idx)));
+
+  let prevTick = 0;
+  for (const ev of events) {
+    const delta = Math.max(0, ev.tick - prevTick);
+    prevTick = ev.tick;
+    track.push(...encodeVarLen(delta), ...ev.bytes);
+  }
 
   // End of Track meta event
   track.push(0x00, 0xff, 0x2f, 0x00);
@@ -102,6 +105,11 @@ export function buildJamLoopMidiBytes({ chords, loopDegrees, bpm = 96, keyLabel 
   ];
 
   return new Uint8Array([...header, ...mtrk]);
+}
+
+export function buildJamLoopMidiBytes({ chords, loopDegrees, bpm = 96, keyLabel = 'C Major', capo = 0 }) {
+  const clip = jamLoopToClipV1({ chords, loopDegrees, bpm, keyLabel, capo });
+  return buildClipMidiBytes(clip);
 }
 
 export function downloadJamLoopMidi({ chords, loopDegrees, bpm, keyLabel, capo = 0 }) {

@@ -6,10 +6,88 @@
  *   - Harmonic Minor: i(Blue), ii°(Yellow), III+(Red), iv(Yellow), V(Red), VI(Blue), vii°(Red)
  */
 
-import { noteNameToPitchClass, formatDisplayNote } from './music-theory.js';
+import {
+  noteNameToPitchClass,
+  formatDisplayNote,
+  spellPitch,
+  SHARP_NAMES,
+  FLAT_NAMES,
+  getCapoKeyContext,
+} from './music-theory.js?v=53';
 
 // Open MIDI pitches ordered Low E (string 6) -> High E (string 1)
 const OPEN_MIDIS_6_TO_1 = [40, 45, 50, 55, 59, 64];
+// Standard 4-string Bass open MIDI pitches ordered Low E (string 4) -> High G (string 1)
+const OPEN_BASS_MIDIS_4_TO_1 = [28, 33, 38, 43];
+// Standard 4-course Mandolin open MIDI pitches ordered Low G (course 4) -> High E (course 1)
+const OPEN_MANDOLIN_MIDIS_4_TO_1 = [55, 62, 69, 76];
+// Standard 5-string Open-G Banjo fretted 4 strings ordered Low D (str 4) -> High D (str 1)
+const OPEN_BANJO_MIDIS_4_TO_1 = [50, 55, 59, 62];
+// Standard High-G Re-entrant Ukulele open MIDI pitches ordered [G4, C4, E4, A4]
+const OPEN_UKULELE_MIDIS_4_TO_1 = [67, 60, 64, 69];
+
+// Authentic open-position 4-string Ukulele voicings [G4, C4, E4, A4]
+const OPEN_UKULELE_VOICINGS = {
+  '0:maj':  [0, 0, 0, 3], // C: G C E C
+  '5:maj':  [2, 0, 1, 0], // F: A C F A
+  '7:maj':  [0, 2, 3, 2], // G: G D G B
+  '9:maj':  [2, 1, 0, 0], // A: A C# E A
+  '2:maj':  [2, 2, 2, 0], // D: A D F# A
+  '4:maj':  [4, 4, 4, 2], // E: B E G# B
+  '10:maj': [3, 2, 1, 1], // Bb: Bb D F Bb
+  '9:min':  [2, 0, 0, 0], // Am: A C E A
+  '2:min':  [2, 2, 1, 0], // Dm: A D F A
+  '4:min':  [0, 4, 3, 2], // Em: G E G B
+  '7:min':  [0, 2, 3, 1], // Gm: G D G Bb
+  '0:min':  [0, 3, 3, 3], // Cm: G Eb G C
+  '7:7':    [0, 2, 1, 2], // G7: G D F B
+  '0:7':    [0, 0, 0, 1], // C7: G C E Bb
+  '5:7':    [2, 3, 1, 0], // F7: A Eb F A
+  '2:7':    [2, 2, 2, 3], // D7: A D F# C
+  '9:7':    [0, 1, 0, 0], // A7: G C# E A
+  '4:7':    [1, 2, 0, 2], // E7: G# D E B
+};
+
+// Authentic Open-G Banjo 4-fretted-string voicings [D3, G3, B3, D4] (5th drone string g4 played open)
+const OPEN_BANJO_VOICINGS = {
+  '7:maj':  [0, 0, 0, 0], // G: D G B D
+  '0:maj':  [2, 0, 1, 2], // C: E G C E
+  '2:maj':  [4, 2, 3, 4], // D: F# A D F#
+  '9:maj':  [2, 2, 2, 2], // A: E A C# E
+  '4:maj':  [2, 1, 0, 2], // E: E G# B E
+  '5:maj':  [3, 2, 1, 3], // F: F A C F
+  '4:min':  [2, 0, 0, 2], // Em: E G B E
+  '9:min':  [2, 2, 1, 2], // Am: E A C E
+  '2:min':  [3, 2, 3, 0], // Dm: F A D D
+  '11:min': [4, 4, 3, 4], // Bm: F# B D F#
+  '7:min':  [5, 3, 3, 5], // Gm: G Bb D G
+  '7:7':    [0, 0, 0, 3], // G7: D G B F
+  '2:7':    [4, 2, 1, 0], // D7: F# A C D
+  '0:7':    [2, 3, 1, 2], // C7: E Bb C E
+  '9:7':    [2, 2, 2, 5], // A7: E A C# G
+  '4:7':    [2, 1, 0, 0], // E7: E G# B D
+};
+
+// Authentic open-position 4-course Mandolin voicings [G, D, A, E]
+const OPEN_MANDOLIN_VOICINGS = {
+  '7:maj': [0, 0, 2, 3],   // G: G D B G
+  '0:maj': [0, 2, 3, 0],   // C: G E C E
+  '2:maj': [2, 0, 0, 2],   // D: A D A F#
+  '9:maj': [2, 2, 4, 5],   // A: A E C# A
+  '4:maj': [1, 2, 2, 0],   // E: G# E B E
+  '5:maj': [5, 3, 0, 1],   // F: C F A F
+  '9:min': [2, 2, 3, 0],   // Am: A E C E
+  '4:min': [0, 2, 2, 0],   // Em: G E B E
+  '2:min': [2, 0, 0, 1],   // Dm: A D A F
+  '7:min': [0, 0, 1, 3],   // Gm: G D Bb G
+  '0:min': [0, 1, 3, 3],   // Cm: G Eb C G
+  '7:7':   [0, 0, 2, 1],   // G7: G D B F
+  '0:7':   [3, 2, 3, 0],   // C7: Bb E C E
+  '2:7':   [2, 0, 3, 2],   // D7: A D C F#
+  '9:7':   [2, 2, 4, 3],   // A7: A E C# G
+  '4:7':   [1, 0, 2, 0],   // E7: G# D B E
+  '9:5':   [2, 2, 0, 0],   // A5: A E A E
+};
 
 export const DIFFICULTY_TIERS = {
   beginner: {
@@ -54,9 +132,7 @@ export const DIFFICULTY_TIERS = {
   },
 };
 
-export const DIFFICULTY_ORDER = ['beginner', 'intermediate', 'advanced', 'fusion', 'poly_pro'];
-
-const CHORD_INTERVALS = {
+export const CHORD_INTERVALS = {
   '5': [0, 7],
   maj: [0, 4, 7],
   min: [0, 3, 7],
@@ -69,22 +145,76 @@ const CHORD_INTERVALS = {
   dim7: [0, 3, 6, 9],
   mMaj7: [0, 3, 7, 11],
   augMaj7: [0, 4, 8, 11],
+  // Suspended, 6th & Extended / Altered Jazz-Fusion qualities (TODO #27)
+  sus2: [0, 2, 7],
+  sus4: [0, 5, 7],
+  '6': [0, 4, 7, 9],
+  m6: [0, 3, 7, 9],
+  add9: [0, 4, 7, 2],
+  mAdd9: [0, 3, 7, 2],
+  maj9: [0, 4, 7, 11, 2],
+  m9: [0, 3, 7, 10, 2],
+  '9': [0, 4, 7, 10, 2],
+  mMaj9: [0, 3, 7, 11, 2],
+  '7s9': [0, 4, 7, 10, 3],
+  '7b9': [0, 4, 7, 10, 1],
+  '7s5': [0, 4, 8, 10],
+  '7b5': [0, 4, 6, 10],
+  '7s11': [0, 4, 7, 10, 6],
+  '7alt': [0, 4, 8, 10, 3],
+  '11': [0, 4, 7, 10, 2, 5],
+  m11: [0, 3, 7, 10, 5],
+  '13': [0, 4, 7, 10, 9],
+  maj13: [0, 4, 7, 11, 9],
 };
 
-const QUALITY_SUFFIX = {
+// Clear, publisher-standard suffixes: Cdim / Caug are self-explanatory; extensions match exact fretboard grips
+export const QUALITY_SUFFIX = {
   '5': '5',
   maj: '',
   min: 'm',
-  dim: '°',
-  aug: '+',
+  dim: 'dim',
+  aug: 'aug',
+  sus2: 'sus2',
+  sus4: 'sus4',
+  '6': '6',
+  m6: 'm6',
   maj7: 'maj7',
   m7: 'm7',
   '7': '7',
   m7b5: 'm7(♭5)',
-  dim7: '°7',
+  dim7: 'dim7',
   mMaj7: 'm(maj7)',
-  augMaj7: '+maj7',
+  augMaj7: 'aug(maj7)',
+  add9: 'add9',
+  mAdd9: 'm(add9)',
+  maj9: 'maj9',
+  m9: 'm9',
+  '9': '9',
+  mMaj9: 'm(maj9)',
+  '7s9': '7(♯9)',
+  '7b9': '7(♭9)',
+  '7s5': '7(♯5)',
+  '7b5': '7(♭5)',
+  '7s11': '7(♯11)',
+  '7alt': '7alt',
+  '11': '11',
+  m11: 'm11',
+  '13': '13',
+  maj13: 'maj13',
 };
+
+/**
+ * Extract the root spelling prefix (e.g. 'B♭', 'F♯', 'C') from a chord symbol string.
+ */
+export function extractRootFromSymbol(symbol, rootPc, useFlats = false) {
+  if (typeof symbol === 'string') {
+    const m = symbol.trim().match(/^([A-G][♯♭#b𝄪𝄫]?)/);
+    if (m) return formatDisplayNote(m[1]);
+  }
+  const pc = ((Number(rootPc) || 0) % 12 + 12) % 12;
+  return useFlats ? FLAT_NAMES[pc] : SHARP_NAMES[pc];
+}
 
 // Brian Streckfus's exact Chord Function Color Coding per mode
 const MODE_CHORD_SPECS = {
@@ -150,6 +280,154 @@ const MODE_CHORD_SPECS = {
       { roman: 'V7', quality: '7' },
       { roman: 'VImaj7', quality: 'maj7' },
       { roman: 'vii°7', quality: 'dim7' },
+    ],
+  },
+  doubleHarmonicMajor: {
+    // 1, ♭2, 3, 4, 5, ♭6, 7 (Byzantine / Misirlou): I, ♭II, iii, iv, V, ♭VI+, vii°
+    funcs: ['tonic', 'dominant', 'predominant', 'predominant', 'dominant', 'predominant', 'dominant'],
+    triads: [
+      { roman: 'I', quality: 'maj' },
+      { roman: '♭II', quality: 'maj' },
+      { roman: 'iii', quality: 'min' },
+      { roman: 'iv', quality: 'min' },
+      { roman: 'V', quality: 'maj' },
+      { roman: '♭VI+', quality: 'aug' },
+      { roman: 'vii°', quality: 'dim' },
+    ],
+    jazz7: [
+      { roman: 'Imaj7', quality: 'maj7' },
+      { roman: '♭IImaj7', quality: 'maj7' },
+      { roman: 'iiim7', quality: 'm7' },
+      { roman: 'ivm(maj7)', quality: 'mMaj7' },
+      { roman: 'V7', quality: '7' },
+      { roman: '♭VI+maj7', quality: 'augMaj7' },
+      { roman: 'vii°7', quality: 'dim7' },
+    ],
+  },
+  pelog: {
+    // 5-note Pélog (1, ♭2, ♭3, 5, ♭6 — e.g. E F G B C): i, ♭II, ♭III, v, ♭VI
+    funcs: ['tonic', 'dominant', 'predominant', 'predominant', 'dominant'],
+    triads: [
+      { roman: 'i', quality: 'min' },
+      { roman: '♭II', quality: 'maj' },
+      { roman: '♭III', quality: 'maj' },
+      { roman: 'v', quality: 'min' },
+      { roman: '♭VI', quality: 'maj' },
+    ],
+    jazz7: [
+      { roman: 'im7', quality: 'm7' },
+      { roman: '♭IImaj7', quality: 'maj7' },
+      { roman: '♭III7', quality: '7' },
+      { roman: 'vm7', quality: 'm7' },
+      { roman: '♭VImaj7', quality: 'maj7' },
+    ],
+  },
+  hirajoshi: {
+    // 1, 2, ♭3, 5, ♭6: i, ii°, ♭III, v, ♭VI
+    funcs: ['tonic', 'predominant', 'predominant', 'predominant', 'dominant'],
+    triads: [
+      { roman: 'i', quality: 'min' },
+      { roman: 'ii°', quality: 'dim' },
+      { roman: '♭III', quality: 'maj' },
+      { roman: 'v', quality: 'min' },
+      { roman: '♭VI', quality: 'maj' },
+    ],
+    jazz7: [
+      { roman: 'im7', quality: 'm7' },
+      { roman: 'iiø7', quality: 'm7b5' },
+      { roman: '♭IIImaj7', quality: 'maj7' },
+      { roman: 'vm7', quality: 'm7' },
+      { roman: '♭VImaj7', quality: 'maj7' },
+    ],
+  },
+  sakura: {
+    // 1, ♭2, 4, 5, ♭6: i, ♭II, iv, v, ♭VI
+    funcs: ['tonic', 'dominant', 'predominant', 'predominant', 'dominant'],
+    triads: [
+      { roman: 'i', quality: 'min' },
+      { roman: '♭II', quality: 'maj' },
+      { roman: 'iv', quality: 'min' },
+      { roman: 'v', quality: 'min' },
+      { roman: '♭VI', quality: 'maj' },
+    ],
+    jazz7: [
+      { roman: 'im7', quality: 'm7' },
+      { roman: '♭IImaj7', quality: 'maj7' },
+      { roman: 'ivm7', quality: 'm7' },
+      { roman: 'vm7', quality: 'm7' },
+      { roman: '♭VImaj7', quality: 'maj7' },
+    ],
+  },
+  insen: {
+    // 1, ♭2, 4, 5, ♭7: i, ♭II, iv, v, ♭VII
+    funcs: ['tonic', 'dominant', 'predominant', 'predominant', 'predominant'],
+    triads: [
+      { roman: 'i', quality: 'min' },
+      { roman: '♭II', quality: 'maj' },
+      { roman: 'iv', quality: 'min' },
+      { roman: 'v', quality: 'min' },
+      { roman: '♭VII', quality: 'maj' },
+    ],
+    jazz7: [
+      { roman: 'im7', quality: 'm7' },
+      { roman: '♭IImaj7', quality: 'maj7' },
+      { roman: 'ivm7', quality: 'm7' },
+      { roman: 'vm7', quality: 'm7' },
+      { roman: '♭VII7', quality: '7' },
+    ],
+  },
+  iwato: {
+    // 1, ♭2, 4, ♭5, ♭7: i°, ♭II, iv, ♭V, ♭VII
+    funcs: ['tonic', 'dominant', 'predominant', 'dominant', 'predominant'],
+    triads: [
+      { roman: 'i°', quality: 'dim' },
+      { roman: '♭II', quality: 'maj' },
+      { roman: 'iv', quality: 'min' },
+      { roman: '♭V', quality: 'maj' },
+      { roman: '♭VII', quality: 'maj' },
+    ],
+    jazz7: [
+      { roman: 'iø7', quality: 'm7b5' },
+      { roman: '♭IImaj7', quality: 'maj7' },
+      { roman: 'ivm7', quality: 'm7' },
+      { roman: '♭Vmaj7', quality: 'maj7' },
+      { roman: '♭VII7', quality: '7' },
+    ],
+  },
+  yo: {
+    // 1, 2, 4, 5, 6: I, ii, IV, V, vi
+    funcs: ['tonic', 'predominant', 'predominant', 'predominant', 'tonic'],
+    triads: [
+      { roman: 'I', quality: 'maj' },
+      { roman: 'ii', quality: 'min' },
+      { roman: 'IV', quality: 'maj' },
+      { roman: 'V', quality: 'maj' },
+      { roman: 'vi', quality: 'min' },
+    ],
+    jazz7: [
+      { roman: 'Imaj7', quality: 'maj7' },
+      { roman: 'iim7', quality: 'm7' },
+      { roman: 'IVmaj7', quality: 'maj7' },
+      { roman: 'V7', quality: '7' },
+      { roman: 'vim7', quality: 'm7' },
+    ],
+  },
+  ragaZeelaf: {
+    // 1, 3, 4, 5, ♭6: I, iii, iv, V, ♭VI+
+    funcs: ['tonic', 'predominant', 'dominant', 'predominant', 'dominant'],
+    triads: [
+      { roman: 'I', quality: 'maj' },
+      { roman: 'iii', quality: 'min' },
+      { roman: 'iv', quality: 'min' },
+      { roman: 'V', quality: 'maj' },
+      { roman: '♭VI+', quality: 'aug' },
+    ],
+    jazz7: [
+      { roman: 'Imaj7', quality: 'maj7' },
+      { roman: 'iiim7', quality: 'm7' },
+      { roman: 'ivm7', quality: 'm7' },
+      { roman: 'V7', quality: '7' },
+      { roman: '♭VI+maj7', quality: 'augMaj7' },
     ],
   },
   // Pages 8-12 of Brian Streckfus's Modal Chord Progression Generators:
@@ -260,27 +538,56 @@ const MODE_CHORD_SPECS = {
   },
 };
 
+// Half-Step Rule chord-function mapping (opt-in counterpart to Classic MODE_CHORD_SPECS):
+// Blue = true modal tonic, Red = chords carrying strong half-step tendency tones, Yellow = whole-step / context bridges.
+export const HALF_STEP_CHORD_FUNCS = {
+  major: ['tonic', 'predominant', 'tonic', 'predominant', 'dominant', 'tonic', 'dominant'],
+  dorian: ['tonic', 'predominant', 'predominant', 'dominant', 'predominant', 'dominant', 'predominant'],
+  phrygian: ['tonic', 'dominant', 'predominant', 'predominant', 'dominant', 'dominant', 'predominant'],
+  lydian: ['tonic', 'dominant', 'predominant', 'dominant', 'dominant', 'predominant', 'dominant'],
+  mixolydian: ['tonic', 'predominant', 'predominant', 'dominant', 'predominant', 'predominant', 'predominant'],
+  minor: ['tonic', 'dominant', 'predominant', 'predominant', 'predominant', 'dominant', 'predominant'],
+  locrian: ['tonic', 'dominant', 'predominant', 'predominant', 'dominant', 'predominant', 'predominant'],
+  harmonicMinor: ['tonic', 'predominant', 'dominant', 'predominant', 'dominant', 'dominant', 'dominant'],
+};
+
 // Authentic open-position guitar voicings [s6, s5, s4, s3, s2, s1] matching Brian's PDF
 const OPEN_VOICINGS = {
   '0:maj': [-1, 3, 2, 0, 1, 0],     // C
+  '0:add9': [-1, 3, 2, 0, 3, 0],    // Cadd9
+  '0:6': [-1, 3, 2, 2, 1, 0],       // C6
   '0:maj7': [-1, 3, 2, 0, 0, 0],    // Cmaj7
   '0:augMaj7': [-1, 3, 2, 1, 0, 0], // C+maj7
   '0:aug': [-1, 3, 2, 1, 1, -1],    // C+
   '2:maj': [-1, -1, 0, 2, 3, 2],    // D
   '2:min': [-1, -1, 0, 2, 3, 1],    // Dm
+  '2:sus2': [-1, -1, 0, 2, 3, 0],   // Dsus2
+  '2:sus4': [-1, -1, 0, 2, 3, 3],   // Dsus4
+  '2:m6': [-1, -1, 0, 2, 0, 1],     // Dm6
   '2:m7': [-1, -1, 0, 2, 1, 1],     // Dm7
   '2:7': [-1, -1, 0, 2, 1, 2],      // D7
   '2:maj7': [-1, -1, 0, 2, 2, 2],   // Dmaj7
   '4:maj': [0, 2, 2, 1, 0, 0],      // E
   '4:min': [0, 2, 2, 0, 0, 0],      // Em
+  '4:sus4': [0, 2, 2, 2, 0, 0],     // Esus4
+  '4:6': [0, 2, 2, 1, 2, 0],        // E6
+  '4:m6': [0, 2, 2, 0, 2, 0],       // Em6
   '4:m7': [0, 2, 0, 0, 0, 0],       // Em7
+  '4:m9': [0, 2, 0, 0, 0, 2],       // Em9
   '4:7': [0, 2, 0, 1, 0, 0],        // E7
+  '4:9': [0, 2, 0, 1, 0, 2],        // E9
   '5:maj': [1, 3, 3, 2, 1, 1],      // F
   '5:maj7': [-1, -1, 3, 2, 1, 0],   // Fmaj7
   '7:maj': [3, 2, 0, 0, 0, 3],      // G
+  '7:add9': [3, 2, 0, 2, 0, 3],     // Gadd9
+  '7:6': [3, 2, 0, 0, 0, 0],        // G6
   '7:7': [3, 2, 0, 0, 0, 1],        // G7
   '9:maj': [-1, 0, 2, 2, 2, 0],     // A
   '9:min': [-1, 0, 2, 2, 1, 0],     // Am
+  '9:sus2': [-1, 0, 2, 2, 0, 0],    // Asus2
+  '9:sus4': [-1, 0, 2, 2, 3, 0],    // Asus4
+  '9:6': [-1, 0, 2, 2, 2, 2],       // A6
+  '9:m6': [-1, 0, 2, 2, 1, 2],      // Am6
   '9:m7': [-1, 0, 2, 0, 1, 0],      // Am7
   '9:7': [-1, 0, 2, 0, 2, 0],       // A7
   '9:mMaj7': [-1, 0, 2, 1, 1, 0],   // Am(maj7)
@@ -295,6 +602,10 @@ const MOVABLE_S5 = {
   min: [-1, 0, 2, 2, 1, 0],
   dim: [-1, 0, 1, 2, 1, -1],
   aug: [-1, 0, 3, 2, 2, -1],
+  sus2: [-1, 0, 2, 2, 0, 0],
+  sus4: [-1, 0, 2, 2, 3, 0],
+  '6': [-1, 0, 2, 2, 2, 2],
+  m6: [-1, 0, 2, 2, 1, 2],
   maj7: [-1, 0, 2, 1, 2, 0],
   m7: [-1, 0, 2, 0, 1, 0],
   '7': [-1, 0, 2, 0, 2, 0],
@@ -309,6 +620,7 @@ const MOVABLE_S6 = {
   min: [0, 2, 2, 0, 0, 0],
   dim: [0, 1, 2, 0, -1, -1],
   aug: [0, -1, 2, 1, 1, -1],
+  sus4: [0, 2, 2, 2, 0, 0],
   maj7: [0, -1, 1, 1, 0, -1],
   m7: [0, -1, 0, 0, 0, -1],
   '7': [0, -1, 0, 1, 0, -1],
@@ -360,9 +672,12 @@ const MOVABLE_DROP2_S4 = {
   augMaj7: [null, null, 0, 3, 2, 2],
   maj: [null, null, 0, 2, 3, 2],
   min: [null, null, 0, 2, 3, 1],
+  sus2: [null, null, 0, 2, 3, 0],
 };
 
-// Fusion / Poly Pro: Extended 9th / 11th / 13th & Neo-Soul color grips (null = muted)
+// Fusion / Poly Pro: Extended 9th / 11th / 13th & Altered Dominant color grips (null = muted)
+// NOTE: Altered dominants (7♯9, 7♭9, 7♯5, 7♭5, 7♯11, 7alt) are ONLY surfaced in Fusion / Poly Pro
+// and are NEVER added to chord-detector.js templates so everyday songs stay clean.
 const MOVABLE_FUSION_S5 = {
   maj7: [null, 0, -1, 1, 0, null],   // Maj9 (R-3-7-9)
   m7: [null, 0, -2, 0, 0, null],     // m9 (R-b3-b7-9)
@@ -371,12 +686,49 @@ const MOVABLE_FUSION_S5 = {
   mMaj7: [null, 0, -2, 1, 0, null],  // m(maj9)
   maj: [null, 0, -1, 2, 0, null],    // add9
   min: [null, 0, -2, 2, 0, null],    // m(add9)
+  '7s9': [null, 0, -1, 0, 1, null],  // 7(#9) Hendrix
+  '7b9': [null, 0, -1, 0, -1, null], // 7(b9)
+  '7s5': [null, 0, -1, 0, null, 1],  // 7(#5) (R-3-b7-#5)
+  '7b5': [null, 0, 1, 0, 2, null],   // 7(b5) (R-b5-b7-3)
+  '7s11': [null, 0, 1, 0, 2, null],  // 7(#11) Lydian Dom (R-#11-b7-3)
+  '7alt': [null, 0, -1, 0, 1, 1],    // 7alt (R-3-b7-#9-#5)
+  m6: [null, 0, -2, -1, -2, null],   // m6 jazz grip
+  // Direct extended qualities for Library & explicit chord rendering
+  add9: [null, 0, -1, 2, 0, null],   // add9 (R-3-R-9)
+  mAdd9: [null, 0, -2, 2, 0, null],  // m(add9) (R-b3-R-9)
+  maj9: [null, 0, -1, 1, 0, null],   // Maj9 (R-3-7-9)
+  m9: [null, 0, -2, 0, 0, null],     // m9 (R-b3-b7-9)
+  '9': [null, 0, -1, 0, 0, 0],       // Dom9 (R-3-b7-9-5)
+  mMaj9: [null, 0, -2, 1, 0, null],  // m(maj9) (R-b3-7-9)
+  '11': [null, 0, 0, 0, 0, 0],       // Dom11 / 9sus4 (R-11-b7-9-5)
+  m11: [null, 0, 0, 0, 1, null],     // m11 (R-11-b7-b3)
+  '13': [null, 0, -1, 0, 2, 2],      // Dom13 (R-3-b7-3-13)
+  maj13: [null, 0, -1, 1, 2, 2],     // Maj13 (R-3-7-3-13)
 };
 
 const MOVABLE_FUSION_S6 = {
   '7': [0, null, 0, 1, 2, null],     // Dom13 (R-b7-3-13)
   m7: [0, null, 0, 0, -2, null],     // m11 (R-b7-b3-11)
   maj7: [0, null, 1, 1, 2, null],    // Maj13 (R-7-3-13)
+  '6': [0, null, -1, 1, 0, null],    // Maj6 jazz grip (R-6-3-5)
+  m6: [0, null, -1, 0, 0, null],     // m6 gypsy-jazz grip (R-6-b3-5)
+  '7s9': [0, null, 0, 1, null, 3],   // 7(#9) (R-b7-3-#9)
+  '7b9': [0, null, 0, 1, null, 1],   // 7(b9) (R-b7-3-b9)
+  '7s5': [0, null, 0, 1, 1, null],   // 7(#5) (R-b7-3-#5)
+  '7b5': [0, null, 0, 1, -1, null],  // 7(b5) (R-b7-3-b5)
+  '7s11': [0, null, 0, 1, -1, 0],    // 7(#11) (R-b7-3-#11-R)
+  '7alt': [0, null, 0, 1, 1, 3],     // 7alt (R-b7-3-#5-#9)
+  // Direct extended qualities (covers roots where S5 negative offset falls below open nut)
+  add9: [0, 2, null, 1, 0, 2],       // add9 (R-5-3-5-9)
+  mAdd9: [0, 2, null, 0, 0, 2],      // m(add9) (R-5-b3-5-9)
+  maj9: [0, null, 1, 1, 0, 2],       // Maj9 (R-7-3-5-9)
+  m9: [0, null, 0, 0, 0, 2],         // m9 (R-b7-b3-5-9)
+  '9': [0, null, 0, 1, 0, 2],        // Dom9 (R-b7-3-5-9)
+  mMaj9: [0, null, 1, 0, 0, 2],      // m(maj9) (R-7-b3-5-9)
+  '11': [0, null, 0, 2, 0, 2],       // Dom11 (R-b7-11-5-9)
+  m11: [0, null, 0, 0, -2, null],    // m11 (R-b7-b3-11)
+  '13': [0, null, 0, 1, 2, null],    // Dom13 (R-b7-3-13)
+  maj13: [0, null, 1, 1, 2, null],   // Maj13 (R-7-3-13)
 };
 
 function applyShape(shape, rootFret) {
@@ -410,7 +762,7 @@ function applyLegacyShape(shape, rootFret) {
   return out;
 }
 
-function finalizeVoicing(frets, rootPc, quality, label, extraIntervals = []) {
+function finalizeVoicing(frets, rootPc, quality, label, extraIntervals = [], voicingSuffix = null) {
   if (!frets) return null;
   for (let i = 0; i < frets.length; i += 1) {
     if (frets[i] < -1 || frets[i] > 12) return null;
@@ -441,22 +793,75 @@ function finalizeVoicing(frets, rootPc, quality, label, extraIntervals = []) {
     chordPcs,
     rootPc,
     positionLabel: label,
+    voicingSuffix: voicingSuffix !== null ? voicingSuffix : (QUALITY_SUFFIX[quality] ?? ''),
   };
 }
+
+// Exact Fusion / Poly Pro extension metadata for each 5th-string & 6th-string color grip
+const FUSION_S5_META = {
+  maj7: { label: 'Maj9', extra: [2], suffix: 'maj9' },
+  m7: { label: 'm9', extra: [2], suffix: 'm9' },
+  '7': { label: 'Dom9', extra: [2], suffix: '9' },
+  m7b5: { label: 'm7(♭5)', extra: [], suffix: 'm7(♭5)' },
+  mMaj7: { label: 'm(maj9)', extra: [2], suffix: 'm(maj9)' },
+  maj: { label: 'add9', extra: [2], suffix: 'add9' },
+  min: { label: 'm(add9)', extra: [2], suffix: 'm(add9)' },
+  '7s9': { label: 'Alt ♯9', extra: [], suffix: '7(♯9)' },
+  '7b9': { label: 'Alt ♭9', extra: [], suffix: '7(♭9)' },
+  '7s5': { label: '7(♯5)', extra: [], suffix: '7(♯5)' },
+  '7b5': { label: '7(♭5)', extra: [], suffix: '7(♭5)' },
+  '7s11': { label: '7(♯11)', extra: [], suffix: '7(♯11)' },
+  '7alt': { label: '7alt', extra: [], suffix: '7alt' },
+  m6: { label: 'm6 Jazz', extra: [], suffix: 'm6' },
+  add9: { label: 'add9', extra: [], suffix: 'add9' },
+  mAdd9: { label: 'm(add9)', extra: [], suffix: 'm(add9)' },
+  maj9: { label: 'Maj9', extra: [], suffix: 'maj9' },
+  m9: { label: 'm9', extra: [], suffix: 'm9' },
+  '9': { label: 'Dom9', extra: [], suffix: '9' },
+  mMaj9: { label: 'm(maj9)', extra: [], suffix: 'm(maj9)' },
+  '11': { label: 'Dom11', extra: [], suffix: '11' },
+  m11: { label: 'm11', extra: [], suffix: 'm11' },
+  '13': { label: 'Dom13', extra: [], suffix: '13' },
+  maj13: { label: 'Maj13', extra: [], suffix: 'maj13' },
+};
+
+const FUSION_S6_META = {
+  '7': { label: 'Dom13', extra: [9], suffix: '13' },
+  m7: { label: 'm11', extra: [5], suffix: 'm11' },
+  maj7: { label: 'Maj13', extra: [9], suffix: 'maj13' },
+  '6': { label: '6th Jazz', extra: [], suffix: '6' },
+  m6: { label: 'm6 Jazz', extra: [], suffix: 'm6' },
+  '7s9': { label: 'Alt ♯9', extra: [], suffix: '7(♯9)' },
+  '7b9': { label: 'Alt ♭9', extra: [], suffix: '7(♭9)' },
+  '7s5': { label: '7(♯5)', extra: [], suffix: '7(♯5)' },
+  '7b5': { label: '7(♭5)', extra: [], suffix: '7(♭5)' },
+  '7s11': { label: '7(♯11)', extra: [], suffix: '7(♯11)' },
+  '7alt': { label: '7alt', extra: [], suffix: '7alt' },
+  add9: { label: 'add9 (6th)', extra: [], suffix: 'add9' },
+  mAdd9: { label: 'm(add9) (6th)', extra: [], suffix: 'm(add9)' },
+  maj9: { label: 'Maj9 (6th)', extra: [], suffix: 'maj9' },
+  m9: { label: 'm9 (6th)', extra: [], suffix: 'm9' },
+  '9': { label: 'Dom9 (6th)', extra: [], suffix: '9' },
+  mMaj9: { label: 'm(maj9) (6th)', extra: [], suffix: 'm(maj9)' },
+  '11': { label: 'Dom11 (6th)', extra: [], suffix: '11' },
+  m11: { label: 'm11 (6th)', extra: [], suffix: 'm11' },
+  '13': { label: 'Dom13 (6th)', extra: [], suffix: '13' },
+  maj13: { label: 'Maj13 (6th)', extra: [], suffix: 'maj13' },
+};
 
 /**
  * Generate all ergonomic, playable guitar voicing positions for (rootPc, quality)
  * ordered appropriately for the selected difficulty tier (beginner -> poly_pro).
  */
-export function buildGuitarVoicings(rootPc, quality, difficulty = 'intermediate') {
+export function buildGuitarVoicings(rootPc, quality, difficulty = 'beginner') {
   const candidates = [];
   const seen = new Set();
 
-  const pushCandidate = (frets, label, extraIntervals = []) => {
+  const pushCandidate = (frets, label, extraIntervals = [], voicingSuffix = null) => {
     if (!frets) return;
     const key = frets.join(',');
     if (seen.has(key)) return;
-    const v = finalizeVoicing(frets, rootPc, quality, label, extraIntervals);
+    const v = finalizeVoicing(frets, rootPc, quality, label, extraIntervals, voicingSuffix);
     if (v) {
       seen.add(key);
       candidates.push(v);
@@ -490,8 +895,14 @@ export function buildGuitarVoicings(rootPc, quality, difficulty = 'intermediate'
       pushCandidate(applyLegacyShape(MOVABLE_S4_DIM7, dimBase + 6), 'Dim7 High');
       return;
     }
-    if (MOVABLE_S6[quality]) pushCandidate(applyLegacyShape(MOVABLE_S6[quality], r6 === 0 ? 12 : r6), 'E-Shape');
-    if (MOVABLE_S5[quality]) pushCandidate(applyLegacyShape(MOVABLE_S5[quality], r5 === 0 ? 12 : r5), 'A-Shape');
+    if (MOVABLE_S6[quality]) {
+      pushCandidate(applyLegacyShape(MOVABLE_S6[quality], r6 === 0 ? 12 : r6), 'E-Shape');
+      if (r6 === 0) pushCandidate(applyLegacyShape(MOVABLE_S6[quality], 0), 'Open E');
+    }
+    if (MOVABLE_S5[quality]) {
+      pushCandidate(applyLegacyShape(MOVABLE_S5[quality], r5 === 0 ? 12 : r5), 'A-Shape');
+      if (r5 === 0) pushCandidate(applyLegacyShape(MOVABLE_S5[quality], 0), 'Open A');
+    }
   };
   const tryShells = () => {
     if (MOVABLE_SHELL_S6[quality]) pushCandidate(applyShape(MOVABLE_SHELL_S6[quality], r6 === 0 ? 12 : r6), 'Shell 6');
@@ -505,11 +916,23 @@ export function buildGuitarVoicings(rootPc, quality, difficulty = 'intermediate'
   };
   const tryFusion = () => {
     if (MOVABLE_FUSION_S5[quality]) {
-      pushCandidate(applyShape(MOVABLE_FUSION_S5[quality], r5), 'Ext 9th', [2]);
+      const meta = FUSION_S5_META[quality] || { label: 'Ext 9th', extra: [2], suffix: QUALITY_SUFFIX[quality] ?? '' };
+      pushCandidate(applyShape(MOVABLE_FUSION_S5[quality], r5), meta.label, meta.extra, meta.suffix);
     }
     if (MOVABLE_FUSION_S6[quality]) {
-      const extInterval = quality === 'm7' ? [5] : [9];
-      pushCandidate(applyShape(MOVABLE_FUSION_S6[quality], r6 === 0 ? 12 : r6), quality === 'm7' ? 'Ext 11th' : 'Ext 13th', extInterval);
+      const meta = FUSION_S6_META[quality] || { label: 'Ext 13th', extra: [9], suffix: QUALITY_SUFFIX[quality] ?? '' };
+      pushCandidate(applyShape(MOVABLE_FUSION_S6[quality], r6 === 0 ? 0 : r6), meta.label, meta.extra, meta.suffix);
+      if (r6 === 0) pushCandidate(applyShape(MOVABLE_FUSION_S6[quality], 12), meta.label, meta.extra, meta.suffix);
+    }
+    // Altered dominant color grips (7♯9, 7♭9, 7♯5, 7♭5, 7♯11, 7alt) — ONLY in Fusion / Poly Pro
+    if (quality === '7') {
+      const s6Root = r6 === 0 ? 12 : r6;
+      pushCandidate(applyShape([null, 0, -1, 0, 1, null], r5), 'Alt ♯9', [3], '7(♯9)');
+      pushCandidate(applyShape([null, 0, -1, 0, -1, null], r5), 'Alt ♭9', [1], '7(♭9)');
+      pushCandidate(applyShape([0, null, 0, 1, 1, null], s6Root), 'Alt ♯5', [8], '7(♯5)');
+      pushCandidate(applyShape([0, null, 0, 1, -1, null], s6Root), 'Alt ♭5', [6], '7(♭5)');
+      pushCandidate(applyShape([0, null, 0, 1, -1, 0], s6Root), 'Lydian ♯11', [6], '7(♯11)');
+      pushCandidate(applyShape([null, 0, -1, 0, 1, 1], r5), '7alt', [3, 8], '7alt');
     }
   };
 
@@ -551,7 +974,13 @@ export function buildGuitarVoicings(rootPc, quality, difficulty = 'intermediate'
     tryOpen(false);
   }
 
-  // Fallback guarantee: always return at least 1 voicing
+  // Fallback guarantee: always return at least 1 voicing (including direct altered/extended/drop-2 lookup)
+  if (!candidates.length) {
+    tryDrop2();
+    tryFusion();
+    tryShells();
+    tryBarres();
+  }
   if (!candidates.length) {
     const fallback = buildGuitarVoicing(rootPc, quality);
     candidates.push({ ...fallback, centerFret: fallback.baseFret, positionLabel: 'Standard' });
@@ -626,13 +1055,430 @@ function buildGuitarVoicing(rootPc, quality) {
   };
 }
 
+/**
+ * Build ergonomic 4-string Bass chord/arpeggio boxes ([E, A, D, G]) anchored on the main Root note
+ * (solid circle) with surrounding chord tones (3rd, 5th, 7th, etc. rendered as dashed circles).
+ */
+export function buildBassVoicings(rootPc, quality) {
+  const intervals = CHORD_INTERVALS[quality] || CHORD_INTERVALS.maj;
+  const chordPcs = new Set(intervals.map((iv) => (rootPc + iv) % 12));
+  const nonRootPcs = intervals.filter((iv) => iv !== 0).map((iv) => (rootPc + iv) % 12);
+  const candidates = [];
+  const seen = new Set();
+
+  const buildAnchored = (rootStringIdx, rootFret, label) => {
+    if (rootFret < 0 || rootFret > 11) return;
+    const winStart = rootFret === 0 ? 0 : Math.max(1, rootFret - 1);
+    const winEnd = Math.min(12, winStart + 3);
+    const frets = [-1, -1, -1, -1];
+    frets[rootStringIdx] = rootFret;
+    const usedPcs = new Set([rootPc]);
+
+    for (let s = rootStringIdx + 1; s < 4; s += 1) {
+      const openMidi = OPEN_BASS_MIDIS_4_TO_1[s];
+      let bestFret = -1;
+      let bestScore = -Infinity;
+      for (let f = winStart; f <= winEnd; f += 1) {
+        const pc = (openMidi + f) % 12;
+        if (!chordPcs.has(pc)) continue;
+        let score = 0;
+        if (nonRootPcs.includes(pc) && !usedPcs.has(pc)) score += 30;
+        else if (pc !== rootPc) score += 15;
+        else if (!usedPcs.has(pc)) score += 10;
+        else score += 4;
+        // Prefer closer frets to the root anchor
+        score -= Math.abs(f - rootFret) * 1.5;
+        if (score > bestScore) {
+          bestScore = score;
+          bestFret = f;
+        }
+      }
+      if (bestFret >= 0) {
+        frets[s] = bestFret;
+        usedPcs.add((openMidi + bestFret) % 12);
+      }
+    }
+
+    const played = frets.filter((f) => f > 0);
+    const minFret = played.length ? Math.min(...played) : 0;
+    const maxFret = played.length ? Math.max(...played) : 0;
+    if (played.length && maxFret - minFret > 4) return;
+    const midis = [];
+    frets.forEach((f, idx) => {
+      if (f >= 0) midis.push(OPEN_BASS_MIDIS_4_TO_1[idx] + f);
+    });
+    if (midis.length < 2) return;
+    const key = frets.join(',');
+    if (seen.has(key)) return;
+    seen.add(key);
+
+    candidates.push({
+      frets,
+      baseFret: maxFret <= 4 ? 1 : minFret,
+      centerFret: played.length ? (minFret + maxFret) / 2 : 0,
+      midis,
+      chordPcs,
+      rootPc,
+      shapeRootPc: rootPc,
+      isBass: true,
+      stringCount: 4,
+      positionLabel: label,
+      voicingSuffix: QUALITY_SUFFIX[quality] ?? '',
+    });
+  };
+
+  const rE = (rootPc - 4 + 12) % 12;
+  const rA = (rootPc - 9 + 12) % 12;
+  // Prefer lower, punchier bass root position first (E-string vs A-string)
+  if (rE <= 5 || rE <= rA) {
+    buildAnchored(0, rE, 'Bass E-Root');
+    buildAnchored(1, rA, 'Bass A-Root');
+  } else {
+    buildAnchored(1, rA, 'Bass A-Root');
+    buildAnchored(0, rE, 'Bass E-Root');
+  }
+  if (!candidates.length) {
+    buildAnchored(0, rE === 0 ? 0 : Math.min(9, rE), 'Bass Root');
+  }
+  return candidates;
+}
+
+/**
+ * Build ergonomic 4-course Mandolin voicings ([G, D, A, E]) using authentic open chords
+ * plus a movable 4-course chord/chop solver across all 12 keys & 32 chord qualities.
+ */
+export function buildMandolinVoicings(rootPc, quality) {
+  const intervals = CHORD_INTERVALS[quality] || CHORD_INTERVALS.maj;
+  const chordPcs = new Set(intervals.map((iv) => (rootPc + iv) % 12));
+  const candidates = [];
+  const seen = new Set();
+
+  const pushMando = (frets, label) => {
+    if (!frets || frets.length !== 4) return;
+    const played = frets.filter((f) => f > 0);
+    const minFret = played.length ? Math.min(...played) : 0;
+    const maxFret = played.length ? Math.max(...played) : 0;
+    if (played.length && maxFret - minFret > 5) return;
+    const midis = [];
+    const coveredPcs = new Set();
+    for (let i = 0; i < 4; i += 1) {
+      const f = frets[i];
+      if (f < -1 || f > 12) return;
+      if (f >= 0) {
+        const m = OPEN_MANDOLIN_MIDIS_4_TO_1[i] + f;
+        const pc = m % 12;
+        if (!chordPcs.has(pc)) return;
+        midis.push(m);
+        coveredPcs.add(pc);
+      }
+    }
+    if (midis.length < 3 || !coveredPcs.has(rootPc)) return;
+    const key = frets.join(',');
+    if (seen.has(key)) return;
+    seen.add(key);
+
+    candidates.push({
+      frets: [...frets],
+      baseFret: maxFret <= 4 ? 1 : minFret,
+      centerFret: played.length ? (minFret + maxFret) / 2 : 0,
+      midis,
+      chordPcs,
+      rootPc,
+      shapeRootPc: rootPc,
+      isBass: false,
+      isMandolin: true,
+      stringCount: 4,
+      positionLabel: label,
+      voicingSuffix: QUALITY_SUFFIX[quality] ?? '',
+    });
+  };
+
+  // 1. Check authentic open mandolin chords first
+  const openKey = `${rootPc}:${quality}`;
+  if (OPEN_MANDOLIN_VOICINGS[openKey]) {
+    pushMando(OPEN_MANDOLIN_VOICINGS[openKey], 'Mando Open');
+  }
+
+  // 2. Search ergonomic 4-fret windows (and 5-fret chop windows) for full 4-course grips
+  const essentialPcs = intervals.slice(0, 4).map((iv) => (rootPc + iv) % 12);
+  const scored = [];
+  for (let winStart = 0; winStart <= 8; winStart += 1) {
+    const winEnd = Math.min(12, winStart + 4);
+    const perCourse = OPEN_MANDOLIN_MIDIS_4_TO_1.map((openMidi) => {
+      const opts = [];
+      // Always allow open course 0 in low window
+      if (winStart === 0 && chordPcs.has(openMidi % 12)) opts.push(0);
+      for (let f = Math.max(1, winStart); f <= winEnd; f += 1) {
+        if (chordPcs.has((openMidi + f) % 12)) opts.push(f);
+      }
+      if (!opts.length) opts.push(-1);
+      return opts;
+    });
+
+    for (const f0 of perCourse[0]) {
+      for (const f1 of perCourse[1]) {
+        for (const f2 of perCourse[2]) {
+          for (const f3 of perCourse[3]) {
+            const frets = [f0, f1, f2, f3];
+            const activeCount = frets.filter((f) => f >= 0).length;
+            if (activeCount < 3) continue;
+            const played = frets.filter((f) => f > 0);
+            const span = played.length ? Math.max(...played) - Math.min(...played) : 0;
+            if (span > 4) continue;
+            const pcs = new Set();
+            frets.forEach((f, i) => {
+              if (f >= 0) pcs.add((OPEN_MANDOLIN_MIDIS_4_TO_1[i] + f) % 12);
+            });
+            if (!pcs.has(rootPc)) continue;
+            const essentialHits = essentialPcs.filter((pc) => pcs.has(pc)).length;
+            const avgFret = played.length ? played.reduce((a, b) => a + b, 0) / played.length : 0;
+            const rootInBass = (f0 >= 0 && (OPEN_MANDOLIN_MIDIS_4_TO_1[0] + f0) % 12 === rootPc) ? 1 : 0;
+            const score = essentialHits * 25 + activeCount * 8 + rootInBass * 5 - span * 3 - avgFret * 1.4;
+            scored.push({ frets, score, isOpen: frets.includes(0) });
+          }
+        }
+      }
+    }
+  }
+  scored.sort((a, b) => b.score - a.score);
+  for (const item of scored) {
+    if (candidates.length >= 3) break;
+    pushMando(item.frets, item.isOpen ? 'Mando Open' : 'Mando Chop');
+  }
+
+  return candidates;
+}
+
+/**
+ * Build ergonomic Open-G Banjo 4-fretted-string voicings ([D3, G3, B3, D4]) using authentic
+ * bluegrass/clawhammer shapes + a movable 4-string chord solver across all 12 keys & 32 qualities.
+ */
+export function buildBanjoVoicings(rootPc, quality) {
+  const intervals = CHORD_INTERVALS[quality] || CHORD_INTERVALS.maj;
+  const chordPcs = new Set(intervals.map((iv) => (rootPc + iv) % 12));
+  const candidates = [];
+  const seen = new Set();
+
+  const pushBanjo = (frets, label) => {
+    if (!frets || frets.length !== 4) return;
+    const played = frets.filter((f) => f > 0);
+    const minFret = played.length ? Math.min(...played) : 0;
+    const maxFret = played.length ? Math.max(...played) : 0;
+    if (played.length && maxFret - minFret > 4) return;
+    const midis = [];
+    const coveredPcs = new Set();
+    for (let i = 0; i < 4; i += 1) {
+      const f = frets[i];
+      if (f < -1 || f > 12) return;
+      if (f >= 0) {
+        const m = OPEN_BANJO_MIDIS_4_TO_1[i] + f;
+        const pc = m % 12;
+        if (!chordPcs.has(pc)) return;
+        midis.push(m);
+        coveredPcs.add(pc);
+      }
+    }
+    if (midis.length < 3 || !coveredPcs.has(rootPc)) return;
+    const key = frets.join(',');
+    if (seen.has(key)) return;
+    seen.add(key);
+
+    candidates.push({
+      frets: [...frets],
+      baseFret: maxFret <= 4 ? 1 : minFret,
+      centerFret: played.length ? (minFret + maxFret) / 2 : 0,
+      midis,
+      chordPcs,
+      rootPc,
+      shapeRootPc: rootPc,
+      isBass: false,
+      isMandolin: false,
+      isBanjo: true,
+      stringCount: 4,
+      positionLabel: label,
+      voicingSuffix: QUALITY_SUFFIX[quality] ?? '',
+    });
+  };
+
+  const openKey = `${rootPc}:${quality}`;
+  if (OPEN_BANJO_VOICINGS[openKey]) {
+    pushBanjo(OPEN_BANJO_VOICINGS[openKey], 'Banjo Open G');
+  }
+
+  const essentialPcs = intervals.slice(0, 4).map((iv) => (rootPc + iv) % 12);
+  const scored = [];
+  for (let winStart = 0; winStart <= 8; winStart += 1) {
+    const winEnd = Math.min(12, winStart + 4);
+    const perString = OPEN_BANJO_MIDIS_4_TO_1.map((openMidi) => {
+      const opts = [];
+      if (winStart === 0 && chordPcs.has(openMidi % 12)) opts.push(0);
+      for (let f = Math.max(1, winStart); f <= winEnd; f += 1) {
+        if (chordPcs.has((openMidi + f) % 12)) opts.push(f);
+      }
+      if (!opts.length) opts.push(-1);
+      return opts;
+    });
+
+    for (const f0 of perString[0]) {
+      for (const f1 of perString[1]) {
+        for (const f2 of perString[2]) {
+          for (const f3 of perString[3]) {
+            const frets = [f0, f1, f2, f3];
+            const activeCount = frets.filter((f) => f >= 0).length;
+            if (activeCount < 3) continue;
+            const played = frets.filter((f) => f > 0);
+            const span = played.length ? Math.max(...played) - Math.min(...played) : 0;
+            if (span > 4) continue;
+            const pcs = new Set();
+            frets.forEach((f, i) => {
+              if (f >= 0) pcs.add((OPEN_BANJO_MIDIS_4_TO_1[i] + f) % 12);
+            });
+            if (!pcs.has(rootPc)) continue;
+            const essentialHits = essentialPcs.filter((pc) => pcs.has(pc)).length;
+            const avgFret = played.length ? played.reduce((a, b) => a + b, 0) / played.length : 0;
+            const rootInBass = (f0 >= 0 && (OPEN_BANJO_MIDIS_4_TO_1[0] + f0) % 12 === rootPc) ? 1 : 0;
+            const score = essentialHits * 25 + activeCount * 8 + rootInBass * 5 - span * 3 - avgFret * 1.4;
+            scored.push({ frets, score, isOpen: frets.includes(0) });
+          }
+        }
+      }
+    }
+  }
+  scored.sort((a, b) => b.score - a.score);
+  for (const item of scored) {
+    if (candidates.length >= 3) break;
+    pushBanjo(item.frets, item.isOpen ? 'Banjo Open' : 'Banjo Movable');
+  }
+
+  return candidates;
+}
+
+/**
+ * Build ergonomic 4-string High-G Ukulele voicings ([G4, C4, E4, A4]) using authentic open chords
+ * plus a movable 4-string chord solver across all 12 keys & 32 chord qualities.
+ */
+export function buildUkuleleVoicings(rootPc, quality) {
+  const intervals = CHORD_INTERVALS[quality] || CHORD_INTERVALS.maj;
+  const chordPcs = new Set(intervals.map((iv) => (rootPc + iv) % 12));
+  const candidates = [];
+  const seen = new Set();
+
+  const pushUke = (frets, label) => {
+    if (!frets || frets.length !== 4) return;
+    const played = frets.filter((f) => f > 0);
+    const minFret = played.length ? Math.min(...played) : 0;
+    const maxFret = played.length ? Math.max(...played) : 0;
+    if (played.length && maxFret - minFret > 4) return;
+    const midis = [];
+    const coveredPcs = new Set();
+    for (let i = 0; i < 4; i += 1) {
+      const f = frets[i];
+      if (f < -1 || f > 12) return;
+      if (f >= 0) {
+        const m = OPEN_UKULELE_MIDIS_4_TO_1[i] + f;
+        const pc = m % 12;
+        if (!chordPcs.has(pc)) return;
+        midis.push(m);
+        coveredPcs.add(pc);
+      }
+    }
+    if (midis.length < 3 || !coveredPcs.has(rootPc)) return;
+    const key = frets.join(',');
+    if (seen.has(key)) return;
+    seen.add(key);
+
+    candidates.push({
+      frets: [...frets],
+      baseFret: maxFret <= 4 ? 1 : minFret,
+      centerFret: played.length ? (minFret + maxFret) / 2 : 0,
+      midis,
+      chordPcs,
+      rootPc,
+      shapeRootPc: rootPc,
+      isBass: false,
+      isMandolin: false,
+      isBanjo: false,
+      isUkulele: true,
+      stringCount: 4,
+      positionLabel: label,
+      voicingSuffix: QUALITY_SUFFIX[quality] ?? '',
+    });
+  };
+
+  const openKey = `${rootPc}:${quality}`;
+  if (OPEN_UKULELE_VOICINGS[openKey]) {
+    pushUke(OPEN_UKULELE_VOICINGS[openKey], 'Uke Open');
+  }
+
+  const essentialPcs = intervals.slice(0, 4).map((iv) => (rootPc + iv) % 12);
+  const scored = [];
+  for (let winStart = 0; winStart <= 8; winStart += 1) {
+    const winEnd = Math.min(12, winStart + 4);
+    const perString = OPEN_UKULELE_MIDIS_4_TO_1.map((openMidi) => {
+      const opts = [];
+      if (winStart === 0 && chordPcs.has(openMidi % 12)) opts.push(0);
+      for (let f = Math.max(1, winStart); f <= winEnd; f += 1) {
+        if (chordPcs.has((openMidi + f) % 12)) opts.push(f);
+      }
+      if (!opts.length) opts.push(-1);
+      return opts;
+    });
+
+    for (const f0 of perString[0]) {
+      for (const f1 of perString[1]) {
+        for (const f2 of perString[2]) {
+          for (const f3 of perString[3]) {
+            const frets = [f0, f1, f2, f3];
+            const activeCount = frets.filter((f) => f >= 0).length;
+            if (activeCount < 3) continue;
+            const played = frets.filter((f) => f > 0);
+            const span = played.length ? Math.max(...played) - Math.min(...played) : 0;
+            if (span > 4) continue;
+            const pcs = new Set();
+            frets.forEach((f, i) => {
+              if (f >= 0) pcs.add((OPEN_UKULELE_MIDIS_4_TO_1[i] + f) % 12);
+            });
+            if (!pcs.has(rootPc)) continue;
+            const essentialHits = essentialPcs.filter((pc) => pcs.has(pc)).length;
+            const avgFret = played.length ? played.reduce((a, b) => a + b, 0) / played.length : 0;
+            const openBonus = frets.filter((f) => f === 0).length * 2.5;
+            const score = essentialHits * 25 + activeCount * 8 + openBonus - span * 3 - avgFret * 1.4;
+            scored.push({ frets, score, isOpen: frets.includes(0) });
+          }
+        }
+      }
+    }
+  }
+  scored.sort((a, b) => b.score - a.score);
+  for (const item of scored) {
+    if (candidates.length >= 3) break;
+    pushUke(item.frets, item.isOpen ? 'Uke Open' : 'Uke Movable');
+  }
+
+  return candidates;
+}
+
 export function getDiatonicChords(ctx, voicingStyle = 'triads', options = {}) {
   const {
-    difficulty = 'intermediate',
+    difficulty = 'beginner',
     positionOverrides = {},
     voiceLeadCenter = null,
+    capo = 0,
   } = options;
+  const instrument = options.instrument || ctx?.instrument || 'guitar';
+  const colorRule = options.colorRule || ctx?.colorRule || 'classic';
+  const isBass = instrument === 'bass';
+  const isMandolin = instrument === 'mandolin';
+  const isBanjo = instrument === 'banjo';
+  const isUkulele = instrument === 'ukulele';
+  const safeCapo = Math.max(0, Math.min(7, Math.round(Number(capo) || 0)));
+  const shapeCtx = (safeCapo > 0 && ctx?.key?.id)
+    ? getCapoKeyContext(ctx.key.id, ctx.focusMode, safeCapo, instrument, { colorRule })
+    : ctx;
   const modeSpec = MODE_CHORD_SPECS[ctx.focusMode] || MODE_CHORD_SPECS.major;
+  const activeFuncs = (colorRule === 'halfstep' && HALF_STEP_CHORD_FUNCS[ctx.focusMode])
+    ? HALF_STEP_CHORD_FUNCS[ctx.focusMode]
+    : modeSpec.funcs;
   const list = voicingStyle === 'jazz7'
     ? modeSpec.jazz7
     : voicingStyle === 'power5'
@@ -640,12 +1486,33 @@ export function getDiatonicChords(ctx, voicingStyle = 'triads', options = {}) {
       : modeSpec.triads;
 
   return list.map((item, idx) => {
-    const rootSpelling = ctx.activeScale[idx];
-    const rootDisplay = formatDisplayNote(rootSpelling);
-    const rootPc = noteNameToPitchClass(rootSpelling);
-    const func = modeSpec.funcs[idx];
-    const symbol = `${rootDisplay}${QUALITY_SUFFIX[item.quality] || ''}`;
-    const voicings = buildGuitarVoicings(rootPc, item.quality, difficulty);
+    const soundingSpelling = ctx.activeScale[idx];
+    const soundingDisplay = formatDisplayNote(soundingSpelling);
+    const soundingRootPc = noteNameToPitchClass(soundingSpelling);
+
+    const shapeSpelling = shapeCtx.activeScale[idx] || soundingSpelling;
+    const shapeDisplay = formatDisplayNote(shapeSpelling);
+    const shapeRootPc = noteNameToPitchClass(shapeSpelling);
+
+    const func = activeFuncs[idx] || modeSpec.funcs[idx];
+    const rawVoicings = isBass
+      ? buildBassVoicings(shapeRootPc, item.quality)
+      : (isMandolin
+        ? buildMandolinVoicings(shapeRootPc, item.quality)
+        : (isBanjo
+          ? buildBanjoVoicings(shapeRootPc, item.quality)
+          : (isUkulele
+            ? buildUkuleleVoicings(shapeRootPc, item.quality)
+            : buildGuitarVoicings(shapeRootPc, item.quality, difficulty))));
+    const voicings = safeCapo > 0
+      ? rawVoicings.map((v) => ({
+        ...v,
+        midis: (v.midis || []).map((m) => m + safeCapo),
+        chordPcs: new Set([...(v.chordPcs || [])].map((pc) => (pc + safeCapo) % 12)),
+        rootPc: soundingRootPc,
+        shapeRootPc,
+      }))
+      : rawVoicings;
 
     let activePosIdx = 0;
     if (typeof positionOverrides[idx] === 'number') {
@@ -655,11 +1522,20 @@ export function getDiatonicChords(ctx, voicingStyle = 'triads', options = {}) {
     }
 
     const voicing = voicings[activePosIdx] || voicings[0];
+    // Name always reflects the ACTUAL fretboard grip (e.g. Fmaj9 / Gm11 / C13 / Bdim / Caug)
+    const activeSuffix = typeof voicing?.voicingSuffix === 'string'
+      ? voicing.voicingSuffix
+      : (QUALITY_SUFFIX[item.quality] || '');
+    const symbol = `${shapeDisplay}${activeSuffix}`;
+    const soundingSymbol = `${soundingDisplay}${activeSuffix}`;
 
-    // Collect readable chord tone names from the active scale
+    // Collect readable sounding chord tone names from the active sounding scale
     const chordToneNames = ctx.activeScale
       .filter((sp) => voicing.chordPcs.has(noteNameToPitchClass(sp)))
       .map(formatDisplayNote);
+
+    const hasModalColorTone = Number.isInteger(ctx?.signaturePc)
+      && Boolean(voicing?.chordPcs?.has(ctx.signaturePc));
 
     return {
       degreeIndex: idx,
@@ -667,12 +1543,18 @@ export function getDiatonicChords(ctx, voicingStyle = 'triads', options = {}) {
       quality: item.quality,
       func,
       symbol,
-      rootSpelling,
-      rootDisplay,
+      soundingSymbol,
+      capo: safeCapo,
+      hasModalColorTone,
+      rootSpelling: shapeSpelling,
+      rootDisplay: shapeDisplay,
+      soundingRootDisplay: soundingDisplay,
+      shapeRootPc,
       chordToneNames,
       voicings,
       activePosIdx,
       ...voicing,
+      rootPc: soundingRootPc,
     };
   });
 }
@@ -726,6 +1608,56 @@ export function getProgressionPresets(focusMode = 'major') {
       { id: 'tension', label: 'Leading Pull (i – V – VI – vii°)', degrees: [0, 4, 5, 6] },
     ];
   }
+  if (focusMode === 'doubleHarmonicMajor') {
+    return [
+      { id: 'misirlou', label: 'Byzantine / Misirlou (I – ♭II – I – ♭II)', degrees: [0, 1, 0, 1] },
+      { id: 'arabicCadence', label: 'Arabic Cadence (I – ♭II – iii – ♭II)', degrees: [0, 1, 2, 1] },
+      { id: 'exoticDrama', label: 'Exotic Drama (I – iv – ♭II – I)', degrees: [0, 3, 1, 0] },
+    ];
+  }
+  if (focusMode === 'pelog') {
+    return [
+      { id: 'gamelanDrift', label: 'Gamelan Drift (i – ♭VI – ♭II – i)', degrees: [0, 4, 1, 0] },
+      { id: 'balinesePulse', label: 'Balinese Pulse (i – ♭II – i – ♭III)', degrees: [0, 1, 0, 2] },
+      { id: 'shadowDrone', label: 'Shadow Drone (i – ♭VI – v – ♭II)', degrees: [0, 4, 3, 1] },
+    ];
+  }
+  if (focusMode === 'hirajoshi') {
+    return [
+      { id: 'kotoEcho', label: 'Koto Echo (i – ♭VI – v – i)', degrees: [0, 4, 3, 0] },
+      { id: 'nightGarden', label: 'Night Garden (i – ♭III – ♭VI – i)', degrees: [0, 2, 4, 0] },
+    ];
+  }
+  if (focusMode === 'sakura') {
+    return [
+      { id: 'sakuraBlossom', label: 'Sakura Blossom (i – ♭II – iv – i)', degrees: [0, 1, 2, 0] },
+      { id: 'miyakoFlow', label: 'Miyako Flow (i – ♭VI – ♭II – i)', degrees: [0, 4, 1, 0] },
+    ];
+  }
+  if (focusMode === 'insen') {
+    return [
+      { id: 'insenMist', label: 'Insen Mist (i – ♭VII – ♭II – i)', degrees: [0, 4, 1, 0] },
+      { id: 'zenPulse', label: 'Zen Pulse (i – iv – ♭II – i)', degrees: [0, 2, 1, 0] },
+    ];
+  }
+  if (focusMode === 'iwato') {
+    return [
+      { id: 'iwatoShadow', label: 'Iwato Shadow (i° – ♭II – iv – i°)', degrees: [0, 1, 2, 0] },
+      { id: 'tritoneMist', label: 'Tritone Mist (i° – ♭V – ♭II – i°)', degrees: [0, 3, 1, 0] },
+    ];
+  }
+  if (focusMode === 'yo') {
+    return [
+      { id: 'yoFestival', label: 'Yo Folk (I – IV – V – I)', degrees: [0, 2, 3, 0] },
+      { id: 'mountainAir', label: 'Mountain Air (I – ii – vi – IV)', degrees: [0, 1, 4, 2] },
+    ];
+  }
+  if (focusMode === 'ragaZeelaf') {
+    return [
+      { id: 'zeelafDrone', label: 'Zeelaf Drone (I – iv – I – ♭VI+)', degrees: [0, 2, 0, 4] },
+      { id: 'hindustaniLift', label: 'Hindustani Lift (I – iv – V – I)', degrees: [0, 2, 3, 0] },
+    ];
+  }
   return [
     { id: 'pop', label: 'Pop Anthem (I – V – vi – IV)', degrees: [0, 4, 5, 3] },
     { id: 'blues12', label: '12-Bar Blues (I – IV – I – V – IV – I)', degrees: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4] },
@@ -747,36 +1679,53 @@ function svgEl(tag, attrs = {}, text = null) {
 }
 
 /**
- * Render a crisp compact 6-string x 4-fret mini chord-box SVG diagram.
+ * Render a crisp compact 6-string (Guitar) or 4-string (Bass) mini chord-box SVG diagram.
+ * In 4-string Bass mode, the main Root note renders as a solid circle and all other chord tones
+ * render as dashed circles.
  */
 export function renderMiniChordSVG(chord) {
-  const w = 88;
+  const isMandolin = Boolean(chord?.isMandolin);
+  const isBanjo = Boolean(chord?.isBanjo);
+  const isUkulele = Boolean(chord?.isUkulele);
+  const isBass = Boolean(chord?.isBass) || (!isMandolin && !isBanjo && !isUkulele && Array.isArray(chord?.frets) && chord.frets.length === 4);
+  const isFourCourse = isBass || isMandolin || isBanjo || isUkulele;
+  const stringCount = isFourCourse ? 4 : 6;
+  const w = 102;
   const h = 76;
-  const left = 18;
+  const left = isFourCourse ? 30 : 31;
   const top = 16;
-  const colGap = 11.5;
+  const colGap = isFourCourse ? 17.5 : 11.5;
   const rowGap = 13;
-  const right = left + colGap * 5;
+  const right = left + colGap * (stringCount - 1);
   const bottom = top + rowGap * 4;
 
   const svg = svgEl('svg', {
-    class: `mini-chord-svg func-${chord.func}`,
+    class: `mini-chord-svg func-${chord.func}${isBass ? ' is-bass-chord' : ''}${isMandolin ? ' is-mandolin-chord' : ''}${isBanjo ? ' is-banjo-chord' : ''}${isUkulele ? ' is-ukulele-chord' : ''}`,
     viewBox: `0 0 ${w} ${h}`,
     'aria-hidden': 'true',
   });
 
   // Top nut or fret indicator
+  const capoFret = Math.max(0, Math.min(7, Math.round(Number(chord.capo) || 0)));
   if (chord.baseFret === 1) {
     svg.appendChild(svgEl('line', {
       x1: left - 0.5,
       y1: top,
       x2: right + 0.5,
       y2: top,
-      class: 'mc-nut',
+      class: capoFret > 0 ? 'mc-nut is-capo-nut' : 'mc-nut',
     }));
+    if (capoFret > 0) {
+      svg.appendChild(svgEl('text', {
+        x: left - 6,
+        y: top + 3.5,
+        class: 'mc-capo-badge',
+        'text-anchor': 'end',
+      }, `C${capoFret}`));
+    }
   } else {
     svg.appendChild(svgEl('text', {
-      x: left - 4,
+      x: left - 7,
       y: top + 10,
       class: 'mc-fret-badge',
       'text-anchor': 'end',
@@ -788,15 +1737,45 @@ export function renderMiniChordSVG(chord) {
     const y = top + r * rowGap;
     svg.appendChild(svgEl('line', { x1: left, y1: y, x2: right, y2: y, class: 'mc-grid' }));
   }
-  // Vertical string lines (s6 left -> s1 right)
-  for (let s = 0; s < 6; s += 1) {
+  // Vertical string lines (Guitar: s6->s1, Bass: E A D G wound, Mandolin: G D A E paired courses)
+  for (let s = 0; s < stringCount; s += 1) {
     const x = left + s * colGap;
-    svg.appendChild(svgEl('line', { x1: x, y1: top, x2: x, y2: bottom, class: 'mc-grid' }));
+    if (isMandolin) {
+      svg.appendChild(svgEl('line', {
+        x1: x - 1.0,
+        y1: top,
+        x2: x - 1.0,
+        y2: bottom,
+        class: 'mc-grid mc-mandolin-course',
+      }));
+      svg.appendChild(svgEl('line', {
+        x1: x + 1.0,
+        y1: top,
+        x2: x + 1.0,
+        y2: bottom,
+        class: 'mc-grid mc-mandolin-course',
+      }));
+    } else {
+      const strokeWidth = isBass ? (2.1 - s * 0.32).toFixed(2) : null;
+      svg.appendChild(svgEl('line', {
+        x1: x,
+        y1: top,
+        x2: x,
+        y2: bottom,
+        class: isBass ? 'mc-grid mc-bass-string' : 'mc-grid',
+        'stroke-width': strokeWidth,
+      }));
+    }
   }
+
+  const shapeRootPc = Number.isFinite(chord.shapeRootPc) ? chord.shapeRootPc : chord.rootPc;
 
   // X / O markers & fretted dots
   chord.frets.forEach((f, idx) => {
     const x = left + idx * colGap;
+    const isBassRoot = isBass && f >= 0 && idx < 4
+      && ((OPEN_BASS_MIDIS_4_TO_1[idx] + f) % 12 === shapeRootPc);
+
     if (f === -1) {
       svg.appendChild(svgEl('text', {
         x,
@@ -808,8 +1787,9 @@ export function renderMiniChordSVG(chord) {
       svg.appendChild(svgEl('circle', {
         cx: x,
         cy: top - 7,
-        r: 3.1,
-        class: 'mc-open',
+        r: isBass ? (isBassRoot ? 3.5 : 3.2) : 3.1,
+        class: isBass ? (isBassRoot ? 'mc-open is-bass-root' : 'mc-open is-bass-tone') : 'mc-open',
+        'stroke-dasharray': (isBass && !isBassRoot) ? '2.2 1.6' : null,
       }));
     } else {
       const rel = f - chord.baseFret + 1;
@@ -818,8 +1798,9 @@ export function renderMiniChordSVG(chord) {
         svg.appendChild(svgEl('circle', {
           cx: x,
           cy,
-          r: 4.1,
-          class: 'mc-dot',
+          r: isBass ? (isBassRoot ? 4.9 : 4.5) : 4.1,
+          class: isBass ? (isBassRoot ? 'mc-dot is-bass-root' : 'mc-dot is-bass-tone') : 'mc-dot',
+          'stroke-dasharray': (isBass && !isBassRoot) ? '3.1 2.1' : null,
         }));
       }
     }
@@ -843,69 +1824,234 @@ export function normalizeChordPcs(rawPcs, rootPc = 0, quality = 'maj') {
   return new Set(intervals.map((iv) => (Number(rootPc) + iv) % 12));
 }
 
+function buildChordToneNames(chordPcs, ctx, useFlats = false) {
+  const pcs = chordPcs instanceof Set ? [...chordPcs] : (Array.isArray(chordPcs) ? chordPcs : []);
+  const names = [];
+  const seen = new Set();
+  for (const rawPc of pcs) {
+    const n = Number(rawPc);
+    if (!Number.isFinite(n)) continue;
+    const pc = ((Math.round(n) % 12) + 12) % 12;
+    if (seen.has(pc)) continue;
+    seen.add(pc);
+    if (ctx?.pcMap?.has(pc)) {
+      names.push(spellPitch(60 + pc, ctx).display);
+    } else if (ctx?.key?.sigType === 'flat' || useFlats) {
+      names.push(FLAT_NAMES[pc]);
+    } else if (ctx?.key?.sigType === 'sharp') {
+      names.push(SHARP_NAMES[pc]);
+    } else {
+      names.push(spellPitch(60 + pc, ctx).display);
+    }
+  }
+  return names;
+}
+
 /**
- * Attach a playable guitar voicing (frets / baseFret / midis / degreeIndex) to a detected chord.
+ * Attach a playable guitar/bass voicing (frets / baseFret / midis / degreeIndex) to a detected chord.
+ * Never mutates the caller's `raw` object; preserves `rawQuality` / `rawSymbol` / `rawChordToneNames`
+ * metadata cleanly and always recomputes `chordToneNames` from the active voicing's `chordPcs`.
  */
 export function ensurePlayableChord(raw, ctx, options = {}) {
   if (!raw) return null;
-  const { difficulty = 'intermediate', voicingStyle = 'triads' } = options;
-  const quality = raw.quality || 'maj';
-  const rootPc = Number.isFinite(raw.rootPc) ? raw.rootPc : 0;
-  const chordPcs = normalizeChordPcs(raw.chordPcs, rootPc, quality);
+  const { difficulty = 'beginner', voicingStyle = 'triads', capo = 0 } = options;
+  const instrument = options.instrument || ctx?.instrument || 'guitar';
+  const isBass = instrument === 'bass';
+  const isMandolin = instrument === 'mandolin';
+  const isBanjo = instrument === 'banjo';
+  const isUkulele = instrument === 'ukulele';
+  const expectedStrings = (isBass || isMandolin || isBanjo || isUkulele) ? 4 : 6;
+  const safeCapo = Math.max(0, Math.min(7, Math.round(Number(capo) || 0)));
+  const rawQuality = raw.rawQuality || raw.quality || 'maj';
+  const quality = rawQuality;
+  const soundingRootPc = Number.isFinite(raw.soundingRootPc)
+    ? raw.soundingRootPc
+    : (Number.isFinite(raw.rootPc) ? raw.rootPc : 0);
+  const shapeRootPc = ((soundingRootPc - safeCapo) % 12 + 12) % 12;
+  const rawSymbol = raw.rawSymbol || raw.soundingSymbol || raw.symbol || '';
+  const useFlats = ctx?.key?.sigType === 'flat'
+    || (ctx?.key?.sigType !== 'sharp' && /[b♭]/.test(String(rawSymbol)));
+  const rawChordPcs = normalizeChordPcs(raw.rawChordPcs ?? raw.chordPcs, soundingRootPc, rawQuality);
+  const rawChordToneNames = Array.isArray(raw.rawChordToneNames) && raw.rawChordToneNames.length
+    ? [...raw.rawChordToneNames]
+    : (Array.isArray(raw.chordToneNames) && raw.chordToneNames.length
+      ? [...raw.chordToneNames]
+      : buildChordToneNames(rawChordPcs, ctx, useFlats));
+  const chordPcs = new Set(rawChordPcs);
+  const soundingRootDisplay = extractRootFromSymbol(rawSymbol, soundingRootPc, useFlats);
+  const shapeCtx = (safeCapo > 0 && ctx?.key?.id)
+    ? getCapoKeyContext(ctx.key.id, ctx.focusMode, safeCapo, instrument)
+    : ctx;
+  const shapeUseFlats = shapeCtx?.key?.sigType === 'flat';
+  const shapeRootDisplay = safeCapo > 0
+    ? (shapeUseFlats ? FLAT_NAMES : SHARP_NAMES)[shapeRootPc]
+    : soundingRootDisplay;
+  const preservedMeta = {
+    rawQuality,
+    rawSymbol,
+    rawChordPcs: [...rawChordPcs],
+    rawChordToneNames: [...rawChordToneNames],
+  };
 
-  if (Array.isArray(raw.frets) && raw.frets.length === 6 && Number.isFinite(raw.baseFret)) {
+  // Only reuse cached frets if they were already voiced for the CURRENT difficulty tier, capo fret, AND instrument
+  if (
+    raw.voicedForDifficulty === difficulty
+    && (raw.voicedForCapo ?? 0) === safeCapo
+    && (raw.voicedForInstrument || 'guitar') === instrument
+    && (raw.voicedForStyle || voicingStyle) === voicingStyle
+    && Array.isArray(raw.frets)
+    && raw.frets.length === expectedStrings
+    && Number.isFinite(raw.baseFret)
+  ) {
+    const activePcs = normalizeChordPcs(raw.chordPcs, soundingRootPc, raw.quality || quality);
     return {
       ...raw,
-      rootPc,
-      quality,
-      chordPcs,
-      frets: raw.frets,
+      ...preservedMeta,
+      rootPc: soundingRootPc,
+      soundingRootPc,
+      shapeRootPc,
+      capo: safeCapo,
+      isBass,
+      isMandolin,
+      isBanjo,
+      isUkulele,
+      stringCount: expectedStrings,
+      quality: raw.quality || quality,
+      chordPcs: new Set(activePcs),
+      chordToneNames: buildChordToneNames(activePcs, ctx, useFlats),
+      frets: [...raw.frets],
+      midis: Array.isArray(raw.midis) ? [...raw.midis] : raw.midis,
       baseFret: raw.baseFret,
     };
   }
 
   if (ctx) {
     const pool = [
-      ...getDiatonicChords(ctx, voicingStyle, { difficulty }),
-      ...(voicingStyle === 'triads' ? getDiatonicChords(ctx, 'jazz7', { difficulty }) : []),
+      ...getDiatonicChords(ctx, voicingStyle, { difficulty, capo: safeCapo, instrument }),
+      ...(voicingStyle === 'triads' ? getDiatonicChords(ctx, 'jazz7', { difficulty, capo: safeCapo, instrument }) : []),
     ];
-    const match = pool.find((ch) => ch.rootPc === rootPc && ch.quality === quality)
-      || pool.find((ch) => ch.rootPc === rootPc && (quality === 'maj' ? ch.quality === 'maj' : ch.quality.startsWith(quality[0])));
+    const qualityAliases = {
+      maj: ['maj', 'maj7'],
+      maj7: ['maj7', 'maj'],
+      min: ['min', 'm7'],
+      m7: ['m7', 'min'],
+      '7': ['7'],
+      dim: ['dim', 'm7b5'],
+      m7b5: ['m7b5', 'dim'],
+    };
+    const aliases = qualityAliases[quality] || [quality];
+    let match = pool.find((ch) => ch.rootPc === soundingRootPc && ch.quality === quality);
+    if (!match) {
+      for (const alias of aliases) {
+        match = pool.find((ch) => ch.rootPc === soundingRootPc && ch.quality === alias);
+        if (match) break;
+      }
+    }
     if (match && Array.isArray(match.frets)) {
+      const suffix = typeof match.voicingSuffix === 'string'
+        ? match.voicingSuffix
+        : (QUALITY_SUFFIX[match.quality] ?? '');
+      const displaySymbol = safeCapo > 0 ? match.symbol : `${soundingRootDisplay}${suffix}`;
+      const soundingSym = `${soundingRootDisplay}${suffix}`;
+      const activeChordPcs = new Set(match.chordPcs || chordPcs);
+      const recomputedToneNames = buildChordToneNames(activeChordPcs, ctx, useFlats);
       return {
         ...raw,
-        rootPc,
+        ...preservedMeta,
+        rootPc: soundingRootPc,
+        soundingRootPc,
+        shapeRootPc,
+        capo: safeCapo,
+        isBass,
+        isMandolin,
+        isBanjo,
+        isUkulele,
+        stringCount: expectedStrings,
         quality: match.quality,
-        chordPcs: match.chordPcs || chordPcs,
-        frets: match.frets,
+        chordPcs: activeChordPcs,
+        frets: [...match.frets],
         baseFret: match.baseFret,
-        midis: match.midis,
+        midis: Array.isArray(match.midis) ? [...match.midis] : match.midis,
         degreeIndex: match.degreeIndex,
         positionLabel: match.positionLabel,
+        voicingSuffix: suffix,
+        voicedForDifficulty: difficulty,
+        voicedForStyle: voicingStyle,
+        voicedForCapo: safeCapo,
+        voicedForInstrument: instrument,
         roman: raw.roman && raw.roman !== 'chr' ? raw.roman : match.roman,
         func: raw.func || match.func,
-        symbol: raw.symbol || match.symbol,
-        chordToneNames: (raw.chordToneNames && raw.chordToneNames.length)
-          ? raw.chordToneNames
-          : match.chordToneNames,
+        symbol: displaySymbol,
+        soundingSymbol: soundingSym,
+        chordToneNames: recomputedToneNames.length ? recomputedToneNames : [...rawChordToneNames],
       };
     }
   }
 
-  const voicings = buildGuitarVoicings(rootPc, quality, difficulty);
+  const voicings = isBass
+    ? buildBassVoicings(shapeRootPc, quality)
+    : (isMandolin
+      ? buildMandolinVoicings(shapeRootPc, quality)
+      : (isBanjo
+        ? buildBanjoVoicings(shapeRootPc, quality)
+        : (isUkulele
+          ? buildUkuleleVoicings(shapeRootPc, quality)
+          : buildGuitarVoicings(shapeRootPc, quality, difficulty))));
   const voicing = voicings[0];
   if (!voicing) {
-    return { ...raw, rootPc, quality, chordPcs };
+    return {
+      ...raw,
+      ...preservedMeta,
+      rootPc: soundingRootPc,
+      soundingRootPc,
+      shapeRootPc,
+      capo: safeCapo,
+      isBass,
+      isMandolin,
+      isBanjo,
+      isUkulele,
+      stringCount: expectedStrings,
+      quality,
+      chordPcs: new Set(chordPcs),
+      chordToneNames: buildChordToneNames(chordPcs, ctx, useFlats),
+    };
   }
+  const suffix = typeof voicing.voicingSuffix === 'string'
+    ? voicing.voicingSuffix
+    : (QUALITY_SUFFIX[quality] ?? '');
+  const soundingPcs = safeCapo > 0
+    ? new Set([...(voicing.chordPcs || [])].map((pc) => (pc + safeCapo) % 12))
+    : new Set(voicing.chordPcs || chordPcs);
+  const soundingMidis = safeCapo > 0
+    ? (voicing.midis || []).map((m) => m + safeCapo)
+    : (Array.isArray(voicing.midis) ? [...voicing.midis] : voicing.midis);
+  const recomputedToneNames = buildChordToneNames(soundingPcs, ctx, useFlats);
   return {
     ...raw,
-    rootPc,
+    ...preservedMeta,
+    rootPc: soundingRootPc,
+    soundingRootPc,
+    shapeRootPc,
+    capo: safeCapo,
+    isBass,
+    isMandolin,
+    isBanjo,
+    isUkulele,
+    stringCount: expectedStrings,
     quality,
-    chordPcs: voicing.chordPcs || chordPcs,
-    frets: voicing.frets,
+    symbol: `${shapeRootDisplay}${suffix}`,
+    soundingSymbol: `${soundingRootDisplay}${suffix}`,
+    chordPcs: soundingPcs,
+    chordToneNames: recomputedToneNames.length ? recomputedToneNames : [...rawChordToneNames],
+    frets: [...voicing.frets],
     baseFret: voicing.baseFret,
-    midis: voicing.midis,
+    midis: soundingMidis,
     positionLabel: voicing.positionLabel,
+    voicingSuffix: suffix,
+    voicedForDifficulty: difficulty,
+    voicedForStyle: voicingStyle,
+    voicedForCapo: safeCapo,
+    voicedForInstrument: instrument,
     centerFret: voicing.centerFret,
   };
 }

@@ -2,29 +2,74 @@
  * Print-Friendly single-key and full 12-key landscape PDF packet builder.
  */
 
-import { KEYS, FUNCTION_META, MODE_META, getKeyContext } from './music-theory.js';
-import { getDiatonicChords, renderMiniChordSVG } from './chord-engine.js?v=8';
-import { renderNotationSVG } from './notation-renderer.js?v=8';
-import { renderFretboardSVG } from './fretboard-renderer.js?v=8';
+import { KEYS, FUNCTION_META, getModeLegend, getKeyContext } from './music-theory.js?v=53';
+import { getDiatonicChords, renderMiniChordSVG } from './chord-engine.js?v=53';
+import { renderNotationSVG } from './notation-renderer.js?v=53';
+import { renderFretboardSVG } from './fretboard-renderer.js?v=53';
 
-function buildPrintPacket(focusMode = 'major', labelMode = 'notes', voicingStyle = 'triads', difficulty = 'intermediate') {
+function normalizePacketOptions(optionsOrCapo = {}, instrumentArg = 'guitar') {
+  if (optionsOrCapo && typeof optionsOrCapo === 'object') {
+    return {
+      capo: optionsOrCapo.capo ?? 0,
+      instrument: optionsOrCapo.instrument ?? 'guitar',
+      colorRule: optionsOrCapo.colorRule ?? 'classic',
+      modalColorHalo: Boolean(optionsOrCapo.modalColorHalo),
+    };
+  }
+  return {
+    capo: optionsOrCapo ?? 0,
+    instrument: instrumentArg ?? 'guitar',
+    colorRule: 'classic',
+    modalColorHalo: false,
+  };
+}
+
+function buildPrintPacket(
+  focusMode = 'major',
+  labelMode = 'notes',
+  voicingStyle = 'triads',
+  difficulty = 'beginner',
+  optionsOrCapo = {},
+  instrumentArg = 'guitar',
+) {
+  const {
+    capo = 0,
+    instrument = 'guitar',
+    colorRule = 'classic',
+    modalColorHalo = false,
+  } = normalizePacketOptions(optionsOrCapo, instrumentArg);
   const mount = document.getElementById('print-packet');
   if (!mount) return;
   mount.innerHTML = '';
 
-  const modeLegend = (MODE_META[focusMode] || MODE_META.major).legend;
+  const activeInstrument = ['bass', 'ukulele', 'mandolin', 'banjo'].includes(instrument) ? instrument : 'guitar';
+  const isBass = activeInstrument === 'bass';
+  const isMandolin = activeInstrument === 'mandolin';
+  const isBanjo = activeInstrument === 'banjo';
+  const isUkulele = activeInstrument === 'ukulele';
+  const safeCapo = Math.max(0, Math.min(7, Math.round(Number(capo) || 0)));
+  const modeLegend = getModeLegend(focusMode, colorRule);
 
   KEYS.forEach((k, idx) => {
-    const ctx = getKeyContext(k.id, focusMode);
+    const ctx = getKeyContext(k.id, focusMode, activeInstrument, { colorRule });
     const page = document.createElement('section');
     page.className = 'print-page';
 
     const header = document.createElement('div');
     header.className = 'print-page-header';
-    const chords = getDiatonicChords(ctx, voicingStyle, { difficulty });
+    const chords = getDiatonicChords(ctx, voicingStyle, {
+      difficulty,
+      capo: safeCapo,
+      instrument: activeInstrument,
+      colorRule,
+    });
+    const metaBadges = [
+      isBass ? '4-String Bass' : (isUkulele ? '4-String Ukulele' : (isMandolin ? '4-Course Mandolin' : (isBanjo ? '5-String Banjo (Open G)' : ''))),
+      safeCapo > 0 ? `Capo ${safeCapo}` : '',
+    ].filter(Boolean).join(' · ');
     header.innerHTML = `
       <div>
-        <h2>${ctx.headline} <span class="print-sig">(${k.sigLabel})</span></h2>
+        <h2>${ctx.headline} <span class="print-sig">(${k.sigLabel}${metaBadges ? ` · ${metaBadges}` : ''})</span></h2>
         ${k.enharmonicSubtitle ? `<p class="print-enharmonic">${k.enharmonicSubtitle}</p>` : ''}
       </div>
       <div class="print-legend-inline">
@@ -38,7 +83,13 @@ function buildPrintPacket(focusMode = 'major', labelMode = 'notes', voicingStyle
 
     const notationWrap = document.createElement('div');
     notationWrap.className = 'print-notation-wrap';
-    notationWrap.appendChild(renderNotationSVG(ctx, { labelMode, interactive: false }));
+    notationWrap.appendChild(renderNotationSVG(ctx, {
+      labelMode,
+      interactive: false,
+      capo: safeCapo,
+      instrument: activeInstrument,
+      modalColorHalo,
+    }));
     page.appendChild(notationWrap);
 
     const chordRow = document.createElement('div');
@@ -57,14 +108,22 @@ function buildPrintPacket(focusMode = 'major', labelMode = 'notes', voicingStyle
 
     const fretWrap = document.createElement('div');
     fretWrap.className = 'print-fret-wrap';
-    fretWrap.appendChild(renderFretboardSVG(ctx, { labelMode, interactive: false, hasFlowNeck: false }));
+    fretWrap.appendChild(renderFretboardSVG(ctx, {
+      labelMode,
+      interactive: false,
+      hasFlowNeck: false,
+      difficulty,
+      capo: safeCapo,
+      instrument: activeInstrument,
+      modalColorHalo,
+    }));
     page.appendChild(fretWrap);
 
     const footer = document.createElement('div');
     footer.className = 'print-page-footer';
     footer.innerHTML = `
-      <span>Key Signature: <strong>${k.sigDescription}</strong></span>
-      <span>12 Keys Interactive Guitar Studio — Verified Functional Harmony Edition</span>
+      <span>Key Signature: <strong>${k.sigDescription}</strong>${safeCapo > 0 ? ` · Capo Fret <strong>${safeCapo}</strong>` : ''}</span>
+      <span>12 Keys Interactive ${isBass ? 'Bass' : (isUkulele ? 'Ukulele' : (isMandolin ? 'Mandolin' : (isBanjo ? 'Banjo' : 'Guitar')))} Studio — Verified Functional Harmony Edition</span>
     `;
     page.appendChild(footer);
 
@@ -87,8 +146,15 @@ export function triggerSingleKeyPrint() {
   window.print();
 }
 
-export function triggerPacketPrint(focusMode, labelMode, voicingStyle = 'triads', difficulty = 'intermediate') {
-  buildPrintPacket(focusMode, labelMode, voicingStyle, difficulty);
+export function triggerPacketPrint(
+  focusMode,
+  labelMode,
+  voicingStyle = 'triads',
+  difficulty = 'beginner',
+  optionsOrCapo = {},
+  instrumentArg = 'guitar',
+) {
+  buildPrintPacket(focusMode, labelMode, voicingStyle, difficulty, optionsOrCapo, instrumentArg);
   document.body.classList.remove('print-mode-single');
   document.body.classList.add('print-mode-packet');
   const prevTheme = document.documentElement.getAttribute('data-theme');
