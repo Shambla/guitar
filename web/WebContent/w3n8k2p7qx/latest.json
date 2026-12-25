@@ -1,17 +1,11 @@
 {
   "action": "buy",
-  "symbol": "NEAR/USD",
+  "symbol": "ETH/USD",
   "quantity": 100.0,
-  "price": 2.2471,
-  "source": "python_crypto_version_one:NEAR/USD",
-  "note": "long 2 bullHalving | long2 cautious ADX|TTM (signalBar2) | branch=long2 | brain=python_crypto_version_one | asset=crypto",
-  "timestamp": "2026-12-24T23:00:00",
-  "received_at": "2026-12-25T00:09:52.043698Z",
-  "id": "2026-12-25T00:09:52.043698Z-NEAR/USD-buy",
-  "branch": "long2",
-  "brain": "python_crypto_version_one",
-  "asset_class": "crypto",
-  "exchange": "futures",
-  "event_id": "71b3c755-c584-47b6-9cb4-9e113c1865c5",
-  "bus_ts": "2026-12-25T00:09:52.018966Z"
+  "price": null,
+  "source": "TradingView JSON",
+  "note": "📩 Raw JSON signal received (may trigger confluence trades)",
+  "timestamp": "2026-12-25T03:00:42.823447Z",
+  "received_at": "2026-12-25T03:00:42.823631Z",
+  "id": "2026-12-25T03:00:42.823631Z-ETH/USD-buy"
 }
