@@ -1,11 +1,16 @@
 {
-  "action": "buy",
-  "symbol": "ETH/USD",
-  "quantity": 0.06381091549520461,
-  "price": 1565.56,
-  "source": "MASTER_BOT_162",
-  "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-  "timestamp": "2026-12-26T09:24:16.837398Z",
-  "received_at": "2026-12-26T09:24:16.837432Z",
-  "id": "2026-12-26T09:24:16.837432Z-ETH/USD-buy"
+  "action": "sell",
+  "symbol": "HYPE/USD",
+  "quantity": 100.0,
+  "price": 69.45,
+  "source": "python_crypto_version_one:HYPE/USD",
+  "note": "TP exit 2 — ADX mega (signalBar4) | trend exit — ADX short + mega-short path / soft PnL (signalBar4); not divergences | branch=close1 | brain=python_crypto_version_one | asset=crypto",
+  "timestamp": "2026-12-26T10:00:00",
+  "received_at": "2026-12-26T11:10:19.678956Z",
+  "id": "2026-12-26T11:10:19.678956Z-HYPE/USD-sell",
+  "branch": "close1",
+  "brain": "python_crypto_version_one",
+  "asset_class": "crypto",
+  "event_id": "0cee9934-fed5-454d-a3a4-9a30b5ce51fe",
+  "bus_ts": "2026-12-26T11:10:19.665150Z"
 }
