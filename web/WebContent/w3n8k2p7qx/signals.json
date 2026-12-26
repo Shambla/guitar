@@ -1,5 +1,31 @@
 [
   {
+    "action": "sell",
+    "symbol": "HEX/DAI",
+    "quantity": 100.0,
+    "price": 0.0012249293844514098,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-26T22:17:12.769556Z",
+    "received_at": "2026-12-26T22:17:12.769724Z",
+    "id": "2026-12-26T22:17:12.769724Z-HEX/DAI-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "HEX/DAI",
+    "quantity": 100.0,
+    "price": 0.0012249293844514098,
+    "source": "python_pulse_hex_dai",
+    "note": "pulse: chart exit_long → PulseChain spot sell → DAI (HEX/DAI) | branch=pulse_long_exit",
+    "timestamp": "2026-12-26T21:00:00",
+    "received_at": "2026-12-26T22:17:12.726977Z",
+    "id": "2026-12-26T22:17:12.726977Z-HEX/DAI-sell",
+    "branch": "pulse_long_exit",
+    "exchange": "pulsechain",
+    "event_id": "6ce2b39d-d955-4f72-afcd-5013e63dba8d",
+    "bus_ts": "2026-12-26T22:17:12.674633Z"
+  },
+  {
     "action": "buy",
     "symbol": "NEAR/USD",
     "quantity": 100.0,

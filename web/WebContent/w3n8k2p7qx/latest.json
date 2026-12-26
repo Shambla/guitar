@@ -1,17 +1,11 @@
 {
-  "action": "buy",
-  "symbol": "NEAR/USD",
+  "action": "sell",
+  "symbol": "HEX/DAI",
   "quantity": 100.0,
-  "price": 2.2352,
-  "source": "python_crypto_version_one:NEAR/USD",
-  "note": "long 2 bullHalving | long2 cautious ADX|TTM (signalBar2) | branch=long2 | brain=python_crypto_version_one | asset=crypto",
-  "timestamp": "2026-12-26T21:00:00",
-  "received_at": "2026-12-26T22:10:10.717110Z",
-  "id": "2026-12-26T22:10:10.717110Z-NEAR/USD-buy",
-  "branch": "long2",
-  "brain": "python_crypto_version_one",
-  "asset_class": "crypto",
-  "exchange": "futures",
-  "event_id": "4c9cc564-65f9-4988-afe2-465cee5d1e1d",
-  "bus_ts": "2026-12-26T22:10:10.689802Z"
+  "price": 0.0012249293844514098,
+  "source": "PulseChain DeFi",
+  "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+  "timestamp": "2026-12-26T22:17:12.769556Z",
+  "received_at": "2026-12-26T22:17:12.769724Z",
+  "id": "2026-12-26T22:17:12.769724Z-HEX/DAI-sell"
 }
