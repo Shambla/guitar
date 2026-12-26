@@ -462,6 +462,139 @@ nav a:hover::after {
 	text-align:		center;
 }
 
+/* Unified Editorial Nav Emblems — larger, crisper icons & tighter spacing across all pages */
+nav:has(img[src*="-nav-"]) {
+	padding:			8px 0px;
+}
+
+nav:has(img[src*="-nav-"]) .content,
+nav:has(img[src*="-nav-"]) .nav-links {
+	display:			flex;
+	flex-wrap:			wrap;
+	align-items:		center;
+	justify-content:	center;
+	gap:				6px;
+	max-width:			1560px;
+	padding:			0 12px;
+	box-sizing:			border-box;
+}
+
+nav a:has(img[src*="-nav-"]) {
+	margin:				0 !important;
+	padding:			0 !important;
+	display:			inline-flex !important;
+	align-items:		center;
+	transition:			transform 0.2s ease;
+}
+
+nav a:has(img[src*="-nav-"])::after {
+	display:			none;
+}
+
+nav a:has(img[src*="-nav-"]):hover {
+	transform:			translateY(-2px) scale(1.03);
+}
+
+/* Subtle pulsing "NEW!" badge on the Improv Practice App nav button across all pages */
+@keyframes improvNewPulse {
+	0%, 70%, 100% {
+		transform:		scale(1);
+		box-shadow:		0 2px 8px rgba(56, 189, 248, 0.45), 0 0 0 0 rgba(56, 189, 248, 0.55);
+	}
+	82% {
+		transform:		scale(1.09);
+		box-shadow:		0 3px 12px rgba(229, 193, 102, 0.7), 0 0 0 6px rgba(56, 189, 248, 0);
+	}
+	92% {
+		transform:		scale(1.02);
+		box-shadow:		0 2px 8px rgba(56, 189, 248, 0.45), 0 0 0 0 rgba(56, 189, 248, 0);
+	}
+}
+
+nav a[href*="12-keys"]:has(img[src*="-nav-"]) {
+	position:			relative;
+	overflow:			visible;
+}
+
+nav a[href*="12-keys"]:has(img[src*="-nav-"])::before {
+	content:			'NEW!';
+	position:			absolute;
+	top:				-7px;
+	right:				-5px;
+	z-index:			5;
+	padding:			2px 6px;
+	border-radius:		999px;
+	background:			linear-gradient(135deg, #38bdf8 0%, #0284c7 60%, #0ea5e9 100%);
+	border:				1px solid rgba(242, 234, 216, 0.85);
+	color:				#ffffff;
+	font-family:		Montserrat, sans-serif;
+	font-size:			9px;
+	font-weight:		800;
+	letter-spacing:		0.08em;
+	line-height:		1.15;
+	pointer-events:		none;
+	animation:			improvNewPulse 3s ease-in-out infinite;
+}
+
+nav a img[src*="-nav-emblem"] {
+	height:				52px !important;
+	width:				auto !important;
+	border-radius:		7px !important;
+	transition:			border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+nav a:hover img[src*="-nav-emblem"] {
+	border-color:		rgba(229, 193, 102, 0.85) !important;
+	box-shadow:			0 4px 16px rgba(212, 175, 90, 0.35) !important;
+}
+
+nav a[href*="notesmith"] {
+	height:				52px !important;
+	padding:			0 14px 0 6px !important;
+	gap:				9px !important;
+	font-size:			16px !important;
+	border-radius:		7px !important;
+	transition:			transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+nav a[href*="notesmith"] img {
+	height:				40px !important;
+	width:				40px !important;
+}
+
+nav a[href*="notesmith"]:hover {
+	border-color:		rgba(229, 193, 102, 0.85) !important;
+	box-shadow:			0 4px 16px rgba(212, 175, 90, 0.35) !important;
+}
+
+@media (max-width: 1280px) {
+	nav a img[src*="-nav-emblem"] {
+		height:			44px !important;
+	}
+	nav a[href*="notesmith"] {
+		height:			44px !important;
+		font-size:		14px !important;
+	}
+	nav a[href*="notesmith"] img {
+		height:			34px !important;
+		width:			34px !important;
+	}
+}
+
+@media (max-width: 768px) {
+	nav a img[src*="-nav-emblem"] {
+		height:			38px !important;
+	}
+	nav a[href*="notesmith"] {
+		height:			38px !important;
+		font-size:		13px !important;
+	}
+	nav a[href*="notesmith"] img {
+		height:			28px !important;
+		width:			28px !important;
+	}
+}
+
 #backing {
 	position:		absolute;
 	top:			0px;
