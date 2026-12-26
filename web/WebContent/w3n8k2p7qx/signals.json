@@ -1,6 +1,22 @@
 [
   {
     "action": "buy",
+    "symbol": "ETH/USD",
+    "quantity": 100.0,
+    "price": 1566.72,
+    "source": "python_crypto_version_one:ETH/USD",
+    "note": "long 2 bullHalving | long2 cautious ADX|TTM (signalBar2) | branch=long2 | brain=python_crypto_version_one | asset=crypto",
+    "timestamp": "2026-12-26T08:00:00",
+    "received_at": "2026-12-26T09:18:12.141678Z",
+    "id": "2026-12-26T09:18:12.141678Z-ETH/USD-buy",
+    "branch": "long2",
+    "brain": "python_crypto_version_one",
+    "asset_class": "crypto",
+    "event_id": "e7c2e15e-5735-4397-83c6-856e79803bc7",
+    "bus_ts": "2026-12-26T09:18:12.124407Z"
+  },
+  {
+    "action": "buy",
     "symbol": "PLSX/DAI",
     "quantity": 100.0,
     "price": 3.4407205014599098e-06,
