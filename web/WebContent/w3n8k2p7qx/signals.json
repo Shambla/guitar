@@ -1,5 +1,31 @@
 [
   {
+    "action": "buy",
+    "symbol": "PRVX/DAI",
+    "quantity": 100.0,
+    "price": 1.00015109156318,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-26T02:15:44.043912Z",
+    "received_at": "2026-12-26T02:15:44.044501Z",
+    "id": "2026-12-26T02:15:44.044501Z-PRVX/DAI-buy"
+  },
+  {
+    "action": "buy",
+    "symbol": "PRVX/DAI",
+    "quantity": 100.0,
+    "price": 1.00015109156318,
+    "source": "python_pulse_prvx_dai",
+    "note": "pulse: chart entry_long → PulseChain spot buy (PRVX/DAI) | branch=pulse_long_entry",
+    "timestamp": "2026-12-26T01:00:00",
+    "received_at": "2026-12-26T02:15:42.672882Z",
+    "id": "2026-12-26T02:15:42.672882Z-PRVX/DAI-buy",
+    "branch": "pulse_long_entry",
+    "exchange": "pulsechain",
+    "event_id": "a5c99dde-2449-4474-b8ff-ca63e450f317",
+    "bus_ts": "2026-12-26T02:15:42.421206Z"
+  },
+  {
     "action": "sell",
     "symbol": "ETH/USD",
     "quantity": 0.03153579,

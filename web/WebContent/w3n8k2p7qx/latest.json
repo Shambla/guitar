@@ -1,11 +1,11 @@
 {
-  "action": "sell",
-  "symbol": "ETH/USD",
-  "quantity": 0.03153579,
-  "price": 1598.88,
-  "source": "MASTER_BOT_162",
-  "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-  "timestamp": "2026-12-25T22:27:54.063790Z",
-  "received_at": "2026-12-25T22:27:54.063821Z",
-  "id": "2026-12-25T22:27:54.063821Z-ETH/USD-sell"
+  "action": "buy",
+  "symbol": "PRVX/DAI",
+  "quantity": 100.0,
+  "price": 1.00015109156318,
+  "source": "PulseChain DeFi",
+  "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+  "timestamp": "2026-12-26T02:15:44.043912Z",
+  "received_at": "2026-12-26T02:15:44.044501Z",
+  "id": "2026-12-26T02:15:44.044501Z-PRVX/DAI-buy"
 }
