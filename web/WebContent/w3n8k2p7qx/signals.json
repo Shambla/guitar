@@ -1,6 +1,22 @@
 [
   {
     "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 100.0,
+    "price": 1559.68,
+    "source": "python_crypto_version_one:ETH/USD",
+    "note": "TP exit 2 — ADX mega (signalBar4) | trend exit — ADX short + mega-short path / soft PnL (signalBar4); not divergences | branch=close1 | brain=python_crypto_version_one | asset=crypto",
+    "timestamp": "2026-12-26T05:00:00",
+    "received_at": "2026-12-26T06:19:15.868284Z",
+    "id": "2026-12-26T06:19:15.868284Z-ETH/USD-sell",
+    "branch": "close1",
+    "brain": "python_crypto_version_one",
+    "asset_class": "crypto",
+    "event_id": "ddcd0764-2b9b-4f9b-a50e-98a3cc69d634",
+    "bus_ts": "2026-12-26T06:19:15.837639Z"
+  },
+  {
+    "action": "sell",
     "symbol": "PRVX/DAI",
     "quantity": 100.0,
     "price": 1.00052611518403,
