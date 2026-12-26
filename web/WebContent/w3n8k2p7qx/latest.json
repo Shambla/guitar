@@ -1,11 +1,16 @@
 {
-  "action": "sell",
-  "symbol": "ETH/USD",
-  "quantity": 0.0,
-  "price": 1557.05,
-  "source": "MASTER_BOT_162",
-  "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-  "timestamp": "2026-12-26T06:57:32.252598Z",
-  "received_at": "2026-12-26T06:57:32.252697Z",
-  "id": "2026-12-26T06:57:32.252697Z-ETH/USD-sell"
+  "action": "buy",
+  "symbol": "HYPE/USD",
+  "quantity": 100.0,
+  "price": 69.08,
+  "source": "python_crypto_version_one:HYPE/USD",
+  "note": "long 2 bullHalving | long2 cautious ADX|TTM (signalBar2) | branch=long2 | brain=python_crypto_version_one | asset=crypto",
+  "timestamp": "2026-12-26T06:00:00",
+  "received_at": "2026-12-26T07:09:52.439325Z",
+  "id": "2026-12-26T07:09:52.439325Z-HYPE/USD-buy",
+  "branch": "long2",
+  "brain": "python_crypto_version_one",
+  "asset_class": "crypto",
+  "event_id": "bd1e48f0-1b5b-4088-8205-047fcf5016e8",
+  "bus_ts": "2026-12-26T07:09:52.422028Z"
 }
