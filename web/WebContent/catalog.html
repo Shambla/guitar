@@ -30,6 +30,9 @@
 			}
 		}
 		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Pinyon+Script&display=swap">
 		<link type="text/css" rel="stylesheet" href="style/montserrat.css">
 		<link type="text/css" rel="stylesheet" href="style/font-awesome.css">
 		<link type="text/css" rel="stylesheet" href="style/index.css">
@@ -103,11 +106,11 @@
 			<div class="catalog-intro-row">
 				<div class="catalog-intro-main">
 					<p>Browse my complete collection of arrangements that span a vast amount of genres. My publications include playable, intuitive and visual music theory. My publications also include visually beautiful and efficient scales and chord diagrams. Each tile pulls a fresh snapshot directly from the live listing, so you can confirm the piece before jumping to Sheet Music Direct. <strong>MP3 purchases include a commercial-use license (YouTube, podcasts, client work, ads, etc.) with proof of purchase + attribution</strong> (details at the bottom of this page).</p>
-					<div style="margin: 8px 0 18px 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-						<a href="improv-practice.html" style="display: inline-block; font-size: 14px; padding: 10px 16px; border-radius: 8px; background: #111; border: 1px solid #111; color: #fff; text-decoration: none; font-weight: 700;">
+					<div class="catalog-intro-actions">
+						<a href="improv-practice.html" class="catalog-mp3-cta">
 							🎧 MP3 Downloads
 						</a>
-						<a href="#mp3-audio-license" style="display: inline-block; font-size: 13px; padding: 8px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.06); border: 1px solid rgba(0, 0, 0, 0.15); color: #111; text-decoration: none;">
+						<a href="#mp3-audio-license" class="catalog-license-link">
 							View MP3 Audio License
 						</a>
 					</div>
@@ -115,10 +118,10 @@
 			</div>
 
 			<!-- Search + Sort - Embedded in prominent box for visibility #TODO last catalog entry was Movable Guitar Chords ID: movable-guitar-chords Price $1.99-->
-			<div style="background: #f9f9f9; border: 2px solid #ddd; border-radius: 8px; padding: 20px; margin: 25px 0; opacity: 1 !important; visibility: visible !important; display: block !important;">
+			<div class="catalog-toolbar">
 				<div class="catalog-controls" style="opacity: 1 !important; visibility: visible !important; display: flex !important; flex-wrap: wrap; gap: 12px; align-items: center;">
 					<div class="search-wrap" style="flex: 1; min-width: 200px;">
-						<input type="text" id="search-bar" placeholder="Search by title, composer, or keyword..." onkeyup="searchCatalog()" style="opacity: 1 !important; visibility: visible !important; display: block !important; width: 100%; padding: 12px 20px; font-size: 16px; border: 2px solid #333; border-radius: 4px; background: #fff; color: #111; box-sizing: border-box;">
+						<input type="text" id="search-bar" placeholder="Search by title, composer, or keyword..." onkeyup="searchCatalog()">
 					</div>
 					<div class="sort-control" style="opacity: 1 !important; visibility: visible !important; display: inline-flex !important; flex-shrink: 0; z-index: 100; position: relative;">
 						<label for="sort-select">Sort:</label>
@@ -136,14 +139,14 @@
 					</div>
 				</div>
 				<!-- Quick category highlight: MP3 Audio -->
-				<div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
-					<button class="filter-btn" onclick="filterBy('mp3', event)" style="font-weight: 700; display: inline-flex; align-items: center; gap: 8px;">
+				<div class="catalog-quick-filters">
+					<button class="filter-btn filter-btn-mp3" onclick="filterBy('mp3', event)">
 						<span aria-hidden="true">🎧</span> MP3 Audio
 					</button>
 				</div>
 				
 				<!-- Filter Options - Inside the same box -->
-				<div class="filters" style="opacity: 1 !important; visibility: visible !important; display: block !important; margin-top: 15px; padding-top: 15px; border-top: 1px solid #ddd;">
+				<div class="filters">
 					<button class="filter-btn active" onclick="filterBy('all', event)">All Pieces</button>
 					<button class="filter-btn" onclick="filterBy('classical', event)">Classical</button>
 					<button class="filter-btn" onclick="filterBy('early', event)">Early</button>
@@ -249,7 +252,7 @@
 		</main>
 
 		<!-- Footer -->
-		<footer style="text-align: center; padding: 40px 20px; margin-top: 60px; background: #f5f5f5;">
+		<footer class="catalog-footer">
 			<p>&copy; 2025 Brian Streckfus. All sheet music available on <a href="https://www.sheetmusicdirect.com/en-US/Search.aspx?query=Brian%2BStreckfus" target="_blank" rel="noopener">Sheet Music Direct</a>.</p>
 			<a href="index.html">Back to Home</a>
 		</footer>

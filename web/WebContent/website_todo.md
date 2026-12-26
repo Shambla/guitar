@@ -2,6 +2,14 @@
 
 1. Watch 3 YouTube videos all the way through, get a free PDF.
 
+## Catalog (`catalog.html`) — Genre images (2026-12-26)
+**TODO:** Create custom artwork / emblem images for each of the catalog genres (Classical, Early, Romantic, Country, Folk, Jazz, Popular, Film Score, World, Traditional, Holiday, Theory, Technique, Ear Training, MP3 Audio, etc.) to match the dark 17th-century Mozart manuscript theme.
+
+## Catalog (`catalog.html`) — Make card elements more clickable (2026-12-26)
+**TODO:** Make more elements on each catalog card interactive:
+- **Clickable thumbnail** (`.preview-screen` / `.live-preview`) that opens the listing on Sheet Music Direct (or the direct purchase page when applicable), matching the card's primary CTA link.
+- **Clickable filter tags & difficulty badges** (`.category-tag` and `.difficulty`) on each card so visitors can click a genre/tag/difficulty while browsing to immediately switch the active catalog filter to that category.
+
 ## NoteSmith live on the site — ask brother (2026-11-29; rebranded 2026-12-18)
 **TODO:** Get help from brother (pro programmer) to put **NoteSmith** (formerly XML MIDI Manipulator) **live** on the public site, not only the downloadable Client zip / LAN Flask on the laptop.
 
