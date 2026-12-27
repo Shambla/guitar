@@ -1,6 +1,34 @@
 [
   {
     "action": "sell",
+    "symbol": "NEAR/USD",
+    "quantity": 100.0,
+    "price": 2.2402,
+    "source": "python_crypto_version_one:NEAR/USD",
+    "note": "TP exit 2 — ADX mega (signalBar4) | trend exit — ADX short + mega-short path / soft PnL (signalBar4); not divergences | branch=close1 | brain=python_crypto_version_one | asset=crypto",
+    "timestamp": "2026-12-27T01:00:00",
+    "received_at": "2026-12-27T02:59:33.349624Z",
+    "id": "2026-12-27T02:59:33.349624Z-NEAR/USD-sell",
+    "branch": "close1",
+    "brain": "python_crypto_version_one",
+    "asset_class": "crypto",
+    "exchange": "futures",
+    "event_id": "4a8ed082-7375-43a7-8249-4b8413c9022d",
+    "bus_ts": "2026-12-27T02:59:33.306882Z"
+  },
+  {
+    "action": "sell",
+    "symbol": "ETH/USD",
+    "quantity": 0.0,
+    "price": 1576.19,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-12-26T23:01:29.119092Z",
+    "received_at": "2026-12-26T23:01:29.119129Z",
+    "id": "2026-12-26T23:01:29.119129Z-ETH/USD-sell"
+  },
+  {
+    "action": "sell",
     "symbol": "ETH/USD",
     "quantity": 100.0,
     "price": null,
@@ -2903,27 +2931,5 @@
     "timestamp": "2026-12-20T14:01:08.157652Z",
     "received_at": "2026-12-20T14:01:08.157806Z",
     "id": "2026-12-20T14:01:08.157806Z-ETH/USD-buy"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 0.0,
-    "price": 1560.04,
-    "source": "MASTER_BOT_162",
-    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-    "timestamp": "2026-12-20T02:01:04.746494Z",
-    "received_at": "2026-12-20T02:01:04.746523Z",
-    "id": "2026-12-20T02:01:04.746523Z-ETH/USD-sell"
-  },
-  {
-    "action": "sell",
-    "symbol": "ETH/USD",
-    "quantity": 100.0,
-    "price": null,
-    "source": "TradingView JSON",
-    "note": "📩 Raw JSON signal received (may trigger confluence trades)",
-    "timestamp": "2026-12-20T02:00:58.483706Z",
-    "received_at": "2026-12-20T02:00:58.484757Z",
-    "id": "2026-12-20T02:00:58.484757Z-ETH/USD-sell"
   }
 ]
