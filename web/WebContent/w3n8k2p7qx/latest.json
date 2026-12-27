@@ -1,17 +1,16 @@
 {
-  "action": "sell",
-  "symbol": "NEAR/USD",
+  "action": "buy",
+  "symbol": "HYPE/USD",
   "quantity": 100.0,
-  "price": 2.2402,
-  "source": "python_crypto_version_one:NEAR/USD",
-  "note": "TP exit 2 — ADX mega (signalBar4) | trend exit — ADX short + mega-short path / soft PnL (signalBar4); not divergences | branch=close1 | brain=python_crypto_version_one | asset=crypto",
-  "timestamp": "2026-12-27T01:00:00",
-  "received_at": "2026-12-27T02:59:33.349624Z",
-  "id": "2026-12-27T02:59:33.349624Z-NEAR/USD-sell",
-  "branch": "close1",
+  "price": 69.24,
+  "source": "python_crypto_version_one:HYPE/USD",
+  "note": "long 2 bullHalving | long2 cautious ADX|TTM (signalBar2) | branch=long2 | brain=python_crypto_version_one | asset=crypto",
+  "timestamp": "2026-12-27T04:00:00",
+  "received_at": "2026-12-27T05:17:13.635031Z",
+  "id": "2026-12-27T05:17:13.635031Z-HYPE/USD-buy",
+  "branch": "long2",
   "brain": "python_crypto_version_one",
   "asset_class": "crypto",
-  "exchange": "futures",
-  "event_id": "4a8ed082-7375-43a7-8249-4b8413c9022d",
-  "bus_ts": "2026-12-27T02:59:33.306882Z"
+  "event_id": "81892a9b-f801-40f7-9e44-ed68882e6353",
+  "bus_ts": "2026-12-27T05:17:13.616851Z"
 }
