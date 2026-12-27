@@ -208,26 +208,52 @@ function normalizeSearchText(str) {
         .trim();
 }
 
+/** Encode each path segment so spaces, +, #, and other reserved characters load on S3/CloudFront. */
+function encodeAssetPath(assetPath) {
+    return String(assetPath || '')
+        .split('/')
+        .map((segment) => encodeURIComponent(segment))
+        .join('/');
+}
+
+function setPreviewCaption(img, text) {
+    if (img && img.nextElementSibling) {
+        img.nextElementSibling.textContent = text;
+    }
+}
+
+function restorePreviewCaption(img) {
+    const src = img.currentSrc || img.src || '';
+    if (src.includes('sheet.png')) {
+        setPreviewCaption(img, 'Preview image not found');
+        return;
+    }
+    setPreviewCaption(img, src.includes('mp3_logo') ? 'MP3 audio file' : 'Preview image');
+}
+
 // Handle image loading errors - try fallback paths
 function handleImageError(img, originalSrc, basePath) {
     img.onerror = null; // Prevent infinite loop
 
     // If we tried previews/, try img/previews/ instead
     if (originalSrc.includes('previews/') && !originalSrc.includes('img/previews/')) {
-        const filename = originalSrc.split('/').pop();
-        img.src = basePath + 'img/previews/' + filename;
+        const filename = decodeURIComponent(originalSrc.split('/').pop() || '');
+        const fallbackPath = 'img/previews/' + filename;
+        img.onload = function () {
+            restorePreviewCaption(img);
+        };
+        img.onerror = function () {
+            handleImageError(img, fallbackPath, basePath);
+        };
+        img.src = basePath + encodeAssetPath(fallbackPath);
     } else if (originalSrc.includes('mp3_logo')) {
         // MP3 logo failed; keep trying same path (no sheet-music fallback for audio items)
-        img.src = basePath + 'img/mp3_logo.png';
-        if (img.nextElementSibling) {
-            img.nextElementSibling.textContent = 'MP3 audio file';
-        }
+        img.src = basePath + encodeAssetPath('img/mp3_logo.png');
+        setPreviewCaption(img, 'MP3 audio file');
     } else {
         // Final fallback for sheet music previews
-        img.src = basePath + 'img/sheet.png';
-        if (img.nextElementSibling) {
-            img.nextElementSibling.textContent = 'Preview image not found';
-        }
+        img.src = basePath + encodeAssetPath('img/sheet.png');
+        setPreviewCaption(img, 'Preview image not found');
         console.error('Failed to load image:', originalSrc);
     }
 }
@@ -362,7 +388,7 @@ function displayCatalog(items) {
             }
 
             if (!previewImageSrc.startsWith('/') && !previewImageSrc.startsWith('http')) {
-                previewImageSrc = basePath + previewImageSrc;
+                previewImageSrc = basePath + encodeAssetPath(previewImageSrc);
             }
 
             const captionText = isMp3Audio ? 'MP3 audio file' : 'Preview image';
@@ -372,6 +398,7 @@ function displayCatalog(items) {
             itemDiv.innerHTML = `
                 <div class="preview-screen">
                     <img class="live-preview" src="${previewImageSrc}" alt="${imgAlt}"
+                         onload="restorePreviewCaption(this);"
                          onerror="handleImageError(this, '${previewImageSrc}', '${basePath}');">
                     <span class="preview-caption">${captionText}</span>
                 </div>
@@ -533,15 +560,7 @@ function searchCatalog() {
     sortCatalog();
 }
 
-// Fallback image handler for live previews
-document.addEventListener('error', function (event) {
-    const target = event.target;
-    if (target.classList && target.classList.contains('live-preview')) {
-        const isMp3 = (target.src || '').includes('mp3_logo');
-        target.src = isMp3 ? 'img/mp3_logo.png' : 'img/sheet.png';
-        if (target.nextElementSibling) {
-            target.nextElementSibling.textContent = isMp3 ? 'MP3 audio file' : 'Preview unavailable (open listing to view score)';
-        }
-    }
-}, true);
+// Image fallbacks are handled by handleImageError / restorePreviewCaption.
+// A capture-phase listener here used to mark cards unavailable as soon as
+// /previews/ missed, even when the later img/previews/ fallback succeeded.
 
