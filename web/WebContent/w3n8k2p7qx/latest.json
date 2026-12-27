@@ -1,16 +1,11 @@
 {
   "action": "buy",
   "symbol": "HYPE/USD",
-  "quantity": 100.0,
-  "price": 69.24,
-  "source": "python_crypto_version_one:HYPE/USD",
-  "note": "long 2 bullHalving | long2 cautious ADX|TTM (signalBar2) | branch=long2 | brain=python_crypto_version_one | asset=crypto",
-  "timestamp": "2026-12-27T04:00:00",
-  "received_at": "2026-12-27T05:17:13.635031Z",
-  "id": "2026-12-27T05:17:13.635031Z-HYPE/USD-buy",
-  "branch": "long2",
-  "brain": "python_crypto_version_one",
-  "asset_class": "crypto",
-  "event_id": "81892a9b-f801-40f7-9e44-ed68882e6353",
-  "bus_ts": "2026-12-27T05:17:13.616851Z"
+  "quantity": 1.4436263894903998,
+  "price": 69.2,
+  "source": "MASTER_BOT_162",
+  "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+  "timestamp": "2026-12-27T05:23:19.513012Z",
+  "received_at": "2026-12-27T05:23:19.513028Z",
+  "id": "2026-12-27T05:23:19.513028Z-HYPE/USD-buy"
 }
