@@ -548,7 +548,7 @@ nav a:hover img[src*="-nav-emblem"] {
 	box-shadow:			0 4px 16px rgba(212, 175, 90, 0.35) !important;
 }
 
-nav a[href*="notesmith"] {
+nav a[href*="notesmith"]:not(:has(img[src*="-nav-emblem"])) {
 	height:				52px !important;
 	padding:			0 14px 0 6px !important;
 	gap:				9px !important;
@@ -557,7 +557,7 @@ nav a[href*="notesmith"] {
 	transition:			transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-nav a[href*="notesmith"] img {
+nav a[href*="notesmith"] img:not([src*="-nav-emblem"]) {
 	height:				40px !important;
 	width:				40px !important;
 }
@@ -571,11 +571,11 @@ nav a[href*="notesmith"]:hover {
 	nav a img[src*="-nav-emblem"] {
 		height:			44px !important;
 	}
-	nav a[href*="notesmith"] {
+	nav a[href*="notesmith"]:not(:has(img[src*="-nav-emblem"])) {
 		height:			44px !important;
 		font-size:		14px !important;
 	}
-	nav a[href*="notesmith"] img {
+	nav a[href*="notesmith"] img:not([src*="-nav-emblem"]) {
 		height:			34px !important;
 		width:			34px !important;
 	}
@@ -585,11 +585,11 @@ nav a[href*="notesmith"]:hover {
 	nav a img[src*="-nav-emblem"] {
 		height:			38px !important;
 	}
-	nav a[href*="notesmith"] {
+	nav a[href*="notesmith"]:not(:has(img[src*="-nav-emblem"])) {
 		height:			38px !important;
 		font-size:		13px !important;
 	}
-	nav a[href*="notesmith"] img {
+	nav a[href*="notesmith"] img:not([src*="-nav-emblem"]) {
 		height:			28px !important;
 		width:			28px !important;
 	}

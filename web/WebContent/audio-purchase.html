@@ -77,7 +77,16 @@
 		.ap-error { color: #ff8a80; }
 		.ap-back { margin-bottom: 20px; }
 		.ap-back a { color: #90caf9; }
+		@media (max-width: 768px) {
+			.ap-wrap { padding: 76px 14px 48px; }
+			.ap-card { padding: 20px 16px; }
+			.ap-back a,
+			.ap-note a { display: inline-block; padding: 10px 0; }
+			.ap-btn { min-height: 44px; }
+		}
 	</style>
+	<link type="text/css" rel="stylesheet" href="style/mobile-nav.css">
+	<script type="text/javascript" src="script/mobile-nav.js" defer></script>
 </head>
 <body class="audio-purchase-page">
 	<nav>
