@@ -1,6 +1,22 @@
 [
   {
     "action": "buy",
+    "symbol": "ZEC/USD",
+    "quantity": 100.0,
+    "price": 811.67,
+    "source": "python_crypto_version_one:ZEC/USD",
+    "note": "long 2 bullHalving | long2 cautious ADX|TTM (signalBar2) | branch=long2 | brain=python_crypto_version_one | asset=crypto",
+    "timestamp": "2026-12-28T20:00:00",
+    "received_at": "2026-12-28T21:13:53.084059Z",
+    "id": "2026-12-28T21:13:53.084059Z-ZEC/USD-buy",
+    "branch": "long2",
+    "brain": "python_crypto_version_one",
+    "asset_class": "crypto",
+    "event_id": "01e3338d-fa59-4090-ad8c-55fa7f3d1a55",
+    "bus_ts": "2026-12-28T21:13:52.977838Z"
+  },
+  {
+    "action": "buy",
     "symbol": "PRVX/DAI",
     "quantity": 100.0,
     "price": 0.999635512276588,
