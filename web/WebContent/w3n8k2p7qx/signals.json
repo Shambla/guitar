@@ -1,5 +1,42 @@
 [
   {
+    "action": "buy",
+    "symbol": "PRVX/DAI",
+    "quantity": 100.0,
+    "price": 0.9970794648441138,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-28T05:29:10.916916Z",
+    "received_at": "2026-12-28T05:29:11.124980Z",
+    "id": "2026-12-28T05:29:11.124980Z-PRVX/DAI-buy"
+  },
+  {
+    "action": "buy",
+    "symbol": "PRVX/DAI",
+    "quantity": 100.0,
+    "price": 0.9970794648441138,
+    "source": "python_pulse_prvx_dai",
+    "note": "pulse: chart entry_long → PulseChain spot buy (PRVX/DAI) | branch=pulse_long_entry",
+    "timestamp": "2026-12-28T03:00:00",
+    "received_at": "2026-12-28T05:29:10.102318Z",
+    "id": "2026-12-28T05:29:10.102318Z-PRVX/DAI-buy",
+    "branch": "pulse_long_entry",
+    "exchange": "pulsechain",
+    "event_id": "156f560c-b66a-4510-92ff-7e476cc8df69",
+    "bus_ts": "2026-12-28T05:29:09.697989Z"
+  },
+  {
+    "action": "sell",
+    "symbol": "HYPE/USD",
+    "quantity": 1.42999999,
+    "price": 69.24,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-12-28T01:23:51.160505Z",
+    "received_at": "2026-12-28T01:23:51.160526Z",
+    "id": "2026-12-28T01:23:51.160526Z-HYPE/USD-sell"
+  },
+  {
     "action": "sell",
     "symbol": "HEX/DAI",
     "quantity": 100.0,
