@@ -2,10 +2,10 @@
  * Print-Friendly single-key and full 12-key landscape PDF packet builder.
  */
 
-import { KEYS, FUNCTION_META, getModeLegend, getKeyContext } from './music-theory.js?v=53';
-import { getDiatonicChords, renderMiniChordSVG } from './chord-engine.js?v=53';
-import { renderNotationSVG } from './notation-renderer.js?v=53';
-import { renderFretboardSVG } from './fretboard-renderer.js?v=53';
+import { KEYS, FUNCTION_META, getModeLegend, getKeyContext } from './music-theory.js?v=63';
+import { getDiatonicChords, renderMiniChordSVG } from './chord-engine.js?v=63';
+import { renderNotationSVG } from './notation-renderer.js?v=63';
+import { renderFretboardSVG } from './fretboard-renderer.js?v=63';
 
 function normalizePacketOptions(optionsOrCapo = {}, instrumentArg = 'guitar') {
   if (optionsOrCapo && typeof optionsOrCapo === 'object') {
@@ -42,12 +42,13 @@ function buildPrintPacket(
   if (!mount) return;
   mount.innerHTML = '';
 
-  const activeInstrument = ['bass', 'ukulele', 'mandolin', 'banjo'].includes(instrument) ? instrument : 'guitar';
+  const activeInstrument = ['bass', 'ukulele', 'mandolin', 'banjo', 'piano'].includes(instrument) ? instrument : 'guitar';
   const isBass = activeInstrument === 'bass';
   const isMandolin = activeInstrument === 'mandolin';
   const isBanjo = activeInstrument === 'banjo';
   const isUkulele = activeInstrument === 'ukulele';
-  const safeCapo = Math.max(0, Math.min(7, Math.round(Number(capo) || 0)));
+  const isPiano = activeInstrument === 'piano';
+  const safeCapo = isPiano ? 0 : Math.max(0, Math.min(7, Math.round(Number(capo) || 0)));
   const modeLegend = getModeLegend(focusMode, colorRule);
 
   KEYS.forEach((k, idx) => {
@@ -64,7 +65,7 @@ function buildPrintPacket(
       colorRule,
     });
     const metaBadges = [
-      isBass ? '4-String Bass' : (isUkulele ? '4-String Ukulele' : (isMandolin ? '4-Course Mandolin' : (isBanjo ? '5-String Banjo (Open G)' : ''))),
+      isPiano ? 'Piano (2-Octave)' : (isBass ? '4-String Bass' : (isUkulele ? '4-String Ukulele' : (isMandolin ? '4-Course Mandolin' : (isBanjo ? '5-String Banjo (Open G)' : '')))),
       safeCapo > 0 ? `Capo ${safeCapo}` : '',
     ].filter(Boolean).join(' · ');
     header.innerHTML = `

@@ -8,7 +8,7 @@ import {
   FLAT_SIG_STEPS,
   spellPitch,
   getWrittenStaffStep,
-} from './music-theory.js?v=53';
+} from './music-theory.js?v=63';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -97,8 +97,9 @@ export function renderNotationSVG(ctx, options = {}) {
     modalColorHalo = false,
   } = options;
 
+  const isPiano = ctx?.instrument === 'piano';
   const width = 1120;
-  const height = 286;
+  const height = isPiano ? 182 : 286;
   const solfegeY = 21;
   const degreeY = 43;
   const staffTop = 80;
@@ -116,10 +117,10 @@ export function renderNotationSVG(ctx, options = {}) {
   const modeLabels = MODE_SOLFEGE_DEGREES[ctx.focusMode] || MODE_SOLFEGE_DEGREES.major;
 
   const svg = el('svg', {
-    class: 'notation-svg',
+    class: `notation-svg${isPiano ? ' is-piano-notation' : ''}`,
     viewBox: `0 0 ${width} ${height}`,
     role: 'img',
-    'aria-label': `${ctx.headline} treble staff and guitar tablature`,
+    'aria-label': `${ctx.headline} treble staff${isPiano ? ' for piano' : ' and guitar tablature'}`,
   });
 
   // Staff 5 lines
@@ -164,25 +165,27 @@ export function renderNotationSVG(ctx, options = {}) {
   }
   svg.appendChild(sigGroup);
 
-  // TAB lines (6 for guitar, 4 for bass)
-  const tabGroup = el('g', { class: 'tab-lines' });
-  for (let s = 1; s <= tabStringCount; s += 1) {
-    const y = tabY(s);
-    tabGroup.appendChild(el('line', { x1: 24, y1: y, x2: width - 24, y2: y }));
-  }
-  tabGroup.appendChild(el('line', { x1: 24, y1: tabTop, x2: 24, y2: tabY(tabStringCount), class: 'barline' }));
-  tabGroup.appendChild(el('line', { x1: width - 24, y1: tabTop, x2: width - 24, y2: tabY(tabStringCount), class: 'barline' }));
+  // TAB lines (6 for guitar, 4 for bass, omitted for piano)
+  if (!isPiano) {
+    const tabGroup = el('g', { class: 'tab-lines' });
+    for (let s = 1; s <= tabStringCount; s += 1) {
+      const y = tabY(s);
+      tabGroup.appendChild(el('line', { x1: 24, y1: y, x2: width - 24, y2: y }));
+    }
+    tabGroup.appendChild(el('line', { x1: 24, y1: tabTop, x2: 24, y2: tabY(tabStringCount), class: 'barline' }));
+    tabGroup.appendChild(el('line', { x1: width - 24, y1: tabTop, x2: width - 24, y2: tabY(tabStringCount), class: 'barline' }));
 
-  // Vertical T A B label
-  ['T', 'A', 'B'].forEach((ch, idx) => {
-    tabGroup.appendChild(el('text', {
-      x: 42,
-      y: tabTop + 18 + idx * 19,
-      class: 'tab-header-letter',
-      'text-anchor': 'middle',
-    }, ch));
-  });
-  svg.appendChild(tabGroup);
+    // Vertical T A B label
+    ['T', 'A', 'B'].forEach((ch, idx) => {
+      tabGroup.appendChild(el('text', {
+        x: 42,
+        y: tabTop + 18 + idx * 19,
+        class: 'tab-header-letter',
+        'text-anchor': 'middle',
+      }, ch));
+    });
+    svg.appendChild(tabGroup);
+  }
 
   // Scale notes on Staff + TAB aligned vertically
   const startX = Math.max(198, 96 + sigCount * 14 + 44);
@@ -246,14 +249,16 @@ export function renderNotationSVG(ctx, options = {}) {
       }, degreeText));
     }
 
-    // Subtle vertical guide connecting staff note to TAB fret
-    g.appendChild(el('line', {
-      x1: x,
-      y1: ny + 11,
-      x2: x,
-      y2: ty - 11,
-      class: 'note-tab-guide',
-    }));
+    // Subtle vertical guide connecting staff note to TAB fret (fretted instruments only)
+    if (!isPiano) {
+      g.appendChild(el('line', {
+        x1: x,
+        y1: ny + 11,
+        x2: x,
+        y2: ty - 11,
+        class: 'note-tab-guide',
+      }));
+    }
 
     // Ledger lines below E4 (step <= -2)
     if (n.staffStep <= -2) {
@@ -339,22 +344,24 @@ export function renderNotationSVG(ctx, options = {}) {
       'text-anchor': 'middle',
     }, badgeText));
 
-    // TAB pill with subtle functional shape parity (tonic capsule, context rounded square, tendency crisp box)
-    const tabRx = n.func === 'tonic' ? 10.5 : n.func === 'predominant' ? 5 : 2;
-    g.appendChild(el('rect', {
-      x: x - 15,
-      y: ty - 10.5,
-      width: 30,
-      height: 21,
-      rx: tabRx,
-      class: 'tab-pill',
-    }));
-    g.appendChild(el('text', {
-      x,
-      y: ty + 4.5,
-      class: 'tab-fret-text',
-      'text-anchor': 'middle',
-    }, String(n.fret)));
+    // TAB pill with subtle functional shape parity (fretted instruments only)
+    if (!isPiano) {
+      const tabRx = n.func === 'tonic' ? 10.5 : n.func === 'predominant' ? 5 : 2;
+      g.appendChild(el('rect', {
+        x: x - 15,
+        y: ty - 10.5,
+        width: 30,
+        height: 21,
+        rx: tabRx,
+        class: 'tab-pill',
+      }));
+      g.appendChild(el('text', {
+        x,
+        y: ty + 4.5,
+        class: 'tab-fret-text',
+        'text-anchor': 'middle',
+      }, String(n.fret)));
+    }
 
     if (interactive && onNoteClick) {
       const trigger = () => onNoteClick(n);

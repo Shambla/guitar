@@ -11,8 +11,8 @@ import {
   getKeyContext,
   noteNameToPitchClass,
   formatDisplayNote,
-} from './music-theory.js?v=53';
-import { getDiatonicChords, CHORD_INTERVALS, QUALITY_SUFFIX } from './chord-engine.js?v=53';
+} from './music-theory.js?v=63';
+import { getDiatonicChords, CHORD_INTERVALS, QUALITY_SUFFIX } from './chord-engine.js?v=63';
 
 /**
  * Backtested ITU-R BS.1770 momentary loudness (LUFS) & harmonic tonalness thresholds (TODO #16).
@@ -834,10 +834,30 @@ function mergeConsecutiveSegments(list, maxGap = 0.35) {
  * @param {{ minDuration?: number }} [options]
  * @returns {Array<object>}
  */
-export function cleanTimelineSegments(segments, { minDuration = 0.6 } = {}) {
+export function computeEffectiveDiatonicPrior(keyConfidence, basePrior = 0.025) {
+  if (!Number.isFinite(keyConfidence) || keyConfidence < 0.45) return basePrior;
+  return basePrior + Math.min(1, (keyConfidence - 0.45) / 0.33) * 0.04;
+}
+
+export function cleanTimelineSegments(
+  segments,
+  { minDuration = 0.6, bpm = null, keyId = null, focusMode = 'major' } = {},
+) {
   if (!Array.isArray(segments) || segments.length === 0) return [];
   const maxGap = 0.35;
   const minDur = Number.isFinite(minDuration) && minDuration > 0 ? minDuration : 0.6;
+  const beatSec = (Number.isFinite(bpm) && bpm >= 40 && bpm <= 240) ? 60 / bpm : null;
+  const diatonicMap = keyId ? buildDiatonicLookup(keyId, focusMode).map : null;
+  const nonDiatonicMinDur = beatSec ? Math.max(minDur, beatSec * 0.85) : Math.max(minDur, 0.85);
+  const isDiatonicSeg = (seg) => Boolean(
+    (seg?.roman && seg.roman !== 'chr')
+    || (diatonicMap && (diatonicMap.has(seg?.id) || diatonicMap._harmonicMinorIds?.has(seg?.id)))
+  );
+  const segMinDuration = (seg) => (
+    (diatonicMap || seg?.roman === 'chr') && !isDiatonicSeg(seg)
+      ? nonDiatonicMinDur
+      : minDur
+  );
 
   // Normalize, clone, and sort chronologically
   const normalized = [];
@@ -865,14 +885,15 @@ export function cleanTimelineSegments(segments, { minDuration = 0.6 } = {}) {
 
   cleaned = mergeConsecutiveSegments(cleaned, maxGap);
 
-  // Iteratively absorb the shortest `< minDuration` flicker segment into its best neighbor
+  // Iteratively absorb the shortest `< threshold` flicker segment into its best neighbor
   const maxIterations = cleaned.length * 4 + 16;
   for (let iter = 0; iter < maxIterations && cleaned.length > 1; iter += 1) {
     let shortestIdx = -1;
     let shortestDur = Infinity;
     for (let i = 0; i < cleaned.length; i += 1) {
       const dur = cleaned[i].end - cleaned[i].start;
-      if (dur < minDur - 1e-6 && dur < shortestDur) {
+      const threshold = segMinDuration(cleaned[i]);
+      if (dur < threshold - 1e-6 && dur < shortestDur) {
         shortestDur = dur;
         shortestIdx = i;
       }
@@ -890,6 +911,9 @@ export function cleanTimelineSegments(segments, { minDuration = 0.6 } = {}) {
       if (sameSegmentChord(prev, next)) {
         // Sandwich flicker between identical chords: absorb into prev so merge collapses all 3
         target = 'prev';
+      } else if (!isDiatonicSeg(cur) && isDiatonicSeg(prev) !== isDiatonicSeg(next)) {
+        // Prefer absorbing a short non-diatonic blip into its diatonic neighbor
+        target = isDiatonicSeg(prev) ? 'prev' : 'next';
       } else {
         const prevDur = prev.end - prev.start;
         const nextDur = next.end - next.start;
@@ -1158,7 +1182,11 @@ function detectKeyChanges(frames, segments, hopSec, overallKeyResult) {
   return keyChanges;
 }
 
-function matchChordFrame(chroma, diatonicMap, priorWeight = 0.08, bassChroma = null) {
+function matchChordFrame(chroma, diatonicMap, priorWeight = 0.08, bassChroma = null, options = {}) {
+  const isBassProfile = options.instrumentProfile === 'bass';
+  const parallelGuard = options.parallelGuard !== undefined
+    ? Boolean(options.parallelGuard)
+    : (priorWeight >= 0.05);
   // Subtract broadband noise floor (bottom-half chroma average) so flat wind/hiss doesn't get a
   // free 0.574 cosine match against 4-note 7th/m7b5 chord templates (e.g. Bmaj7 / Dbm7b5).
   const sorted = Array.from(chroma).sort((a, b) => a - b);
@@ -1173,7 +1201,7 @@ function matchChordFrame(chroma, diatonicMap, priorWeight = 0.08, bassChroma = n
   norm = Math.sqrt(norm);
   if (norm < 1e-4) return null;
 
-  // Identify dominant bass-register pitch class (52–165 Hz) when clearly present
+  // Identify dominant bass-register pitch class (52–165 Hz guitar/mix; 39–220 Hz bass profile) when clearly present
   let bassRootPc = -1;
   if (bassChroma && bassChroma.length === 12) {
     let bMax = 0;
@@ -1191,7 +1219,9 @@ function matchChordFrame(chroma, diatonicMap, priorWeight = 0.08, bassChroma = n
         bSecond = v;
       }
     }
-    if (bIdx >= 0 && bMax > 1e-4 && bSum > 1e-4 && (bMax / bSum) >= 0.18 && bMax >= bSecond * 1.10) {
+    const minShare = isBassProfile ? 0.16 : 0.18;
+    const minRatio = isBassProfile ? 1.08 : 1.10;
+    if (bIdx >= 0 && bMax > 1e-4 && bSum > 1e-4 && (bMax / bSum) >= minShare && bMax >= bSecond * minRatio) {
       bassRootPc = bIdx;
     }
   }
@@ -1199,16 +1229,20 @@ function matchChordFrame(chroma, diatonicMap, priorWeight = 0.08, bassChroma = n
   let bestTpl = null;
   let bestScore = -Infinity;
   let bestDot = -1;
+  const scoredById = diatonicMap ? new Map() : null;
 
   for (const tpl of CHORD_TEMPLATES) {
     let dot = 0;
     for (let i = 0; i < 12; i += 1) dot += (centered[i] / norm) * tpl.vec[i];
     // Gentle diatonic prior suppresses passing-tone chromatic jitter;
-    // triad simplicity (0.042) + phantom M7 overtone guard keep pure major triads from flipping to maj7
+    // triad simplicity + phantom M7 overtone guard keep pure major triads from flipping to maj7
     // on bright supersaw / acoustic steel-string 3rd harmonics (3 * M3 = M7).
-    const prior = diatonicMap && diatonicMap.has(tpl.id) ? priorWeight : 0;
-    const simplicity = tpl.isTriad ? 0.020 : 0;
-    const bassAnchor = bassRootPc === tpl.rootPc ? 0.075 : 0;
+    const isExpectedInKey = Boolean(
+      diatonicMap && (diatonicMap.has(tpl.id) || diatonicMap._harmonicMinorIds?.has(tpl.id))
+    );
+    const prior = isExpectedInKey ? priorWeight : 0;
+    const simplicity = tpl.isTriad ? (isBassProfile ? 0.055 : 0.020) : 0;
+    const bassAnchor = bassRootPc === tpl.rootPc ? (isBassProfile ? 0.22 : 0.075) : 0;
     let overtonePenalty = 0;
     if (tpl.quality === 'maj7') {
       const rVal = centered[tpl.rootPc];
@@ -1221,6 +1255,9 @@ function matchChordFrame(chroma, diatonicMap, priorWeight = 0.08, bassChroma = n
       }
     }
     const score = dot + prior + simplicity + bassAnchor - overtonePenalty;
+    if (scoredById && diatonicMap.has(tpl.id)) {
+      scoredById.set(tpl.id, { tpl, score, dot });
+    }
     if (score > bestScore) {
       bestScore = score;
       bestDot = dot;
@@ -1229,7 +1266,72 @@ function matchChordFrame(chroma, diatonicMap, priorWeight = 0.08, bassChroma = n
   }
 
   if (!bestTpl || bestDot < DETECTOR_GATES.minTemplateCosine) return null;
-  return { tpl: bestTpl, confidence: Math.max(0, Math.min(1, bestScore)), rawCosine: bestDot };
+
+  // Parallel-quality guard & uncertain metadata:
+  // When a non-diatonic parallel major/minor chord (e.g. Em in E Major) beats its diatonic twin (E),
+  // check whether the diatonic 3rd is still present in the chord body (e.g. bluesy vocal G-natural bleed).
+  // Harmonic-minor V / V7 (e.g. G# / G#7 in E Major / C#m) is exempted as a first-class in-key chord.
+  let uncertainty = null;
+  const isBestHarmonicMinor = Boolean(diatonicMap?._harmonicMinorIds?.has(bestTpl.id));
+  if (diatonicMap && !diatonicMap.has(bestTpl.id) && !isBestHarmonicMinor && scoredById) {
+    const isMajFam = (q) => q === 'maj' || q === 'maj7';
+    const isMinFam = (q) => q === 'min' || q === 'm7';
+    const wantMinTwin = isMajFam(bestTpl.quality);
+    const wantMajTwin = isMinFam(bestTpl.quality);
+
+    if (wantMinTwin || wantMajTwin) {
+      let twin = null;
+      for (const entry of scoredById.values()) {
+        if (entry.tpl.rootPc !== bestTpl.rootPc) continue;
+        const matchesOpp = wantMajTwin ? isMajFam(entry.tpl.quality) : isMinFam(entry.tpl.quality);
+        if (!matchesOpp) continue;
+        if (!twin || entry.score > twin.score) twin = entry;
+      }
+
+      if (twin) {
+        const maj3Val = centered[(bestTpl.rootPc + 4) % 12];
+        const min3Val = centered[(bestTpl.rootPc + 3) % 12];
+        const both3rdsPresent = wantMajTwin
+          ? (maj3Val >= min3Val * 0.38)
+          : (min3Val >= maj3Val * 0.38);
+        const margin = bestScore - twin.score;
+
+        if (parallelGuard && both3rdsPresent && margin < 0.095) {
+          return {
+            tpl: twin.tpl,
+            confidence: Math.max(0, Math.min(1, twin.score)),
+            rawCosine: twin.dot,
+            uncertainty: null,
+          };
+        }
+        if (margin < 0.065 || (both3rdsPresent && margin < 0.095)) {
+          const twinSym = diatonicMap.get(twin.tpl.id)?.symbol || `${SHARP_NAMES[twin.tpl.rootPc]}${twin.tpl.suffix}`;
+          uncertainty = {
+            uncertain: true,
+            likelyDiatonic: twinSym,
+            uncertainReason: both3rdsPresent ? 'possible-vocal-bleed' : 'close-parallel',
+          };
+        }
+      }
+    }
+  }
+
+  return { tpl: bestTpl, confidence: Math.max(0, Math.min(1, bestScore)), rawCosine: bestDot, uncertainty };
+}
+
+/**
+ * Return the harmonic-minor dominant chord IDs (`V` and `V7` of the relative minor,
+ * i.e. `III` and `III7` in the relative major — e.g. `8:maj` / `8:7` = G# / G#7 in E Major / C# minor).
+ * Both natural minor (`iii`) and harmonic minor (`III`/`III7`) carry equal in-key prior weight.
+ */
+export function getHarmonicMinorDominantIds(keyId, focusMode = 'major') {
+  const ctx = getKeyContext(keyId, focusMode);
+  const entry = Object.entries(PC_TO_KEY_ID).find(([, id]) => id === ctx.key.id);
+  if (!entry) return new Set();
+  const majorRootPc = Number(entry[0]);
+  const relMinPc = (majorRootPc + 9) % 12;
+  const hmDomPc = (relMinPc + 7) % 12; // (majorRootPc + 4) % 12
+  return new Set([`${hmDomPc}:maj`, `${hmDomPc}:7`]);
 }
 
 function buildDiatonicLookup(keyId, focusMode) {
@@ -1242,10 +1344,12 @@ function buildDiatonicLookup(keyId, focusMode) {
       map.set(`${ch.rootPc}:${ch.quality}`, ch);
     });
   }
-  return { ctx, map };
+  const harmonicMinorIds = getHarmonicMinorDominantIds(keyId, focusMode);
+  map._harmonicMinorIds = harmonicMinorIds;
+  return { ctx, map, harmonicMinorIds };
 }
 
-function formatChordResult(tpl, confidence, keyCtx, diatonicMap) {
+function formatChordResult(tpl, confidence, keyCtx, diatonicMap, uncertainty = null) {
   const diatonic = diatonicMap.get(tpl.id);
   const useFlats = keyCtx.key.sigType === 'flat';
   const rootName = diatonic
@@ -1260,7 +1364,7 @@ function formatChordResult(tpl, confidence, keyCtx, diatonicMap) {
     return scaleInfo ? scaleInfo.display : (useFlats ? FLAT_NAMES[pc] : SHARP_NAMES[pc]);
   });
 
-  return {
+  const result = {
     id: tpl.id,
     symbol,
     roman: diatonic ? diatonic.roman : 'chr',
@@ -1271,6 +1375,12 @@ function formatChordResult(tpl, confidence, keyCtx, diatonicMap) {
     chordToneNames,
     confidence: Number(confidence.toFixed(2)),
   };
+  if (uncertainty?.uncertain) {
+    result.uncertain = true;
+    result.likelyDiatonic = uncertainty.likelyDiatonic;
+    result.uncertainReason = uncertainty.uncertainReason;
+  }
+  return result;
 }
 
 /**
@@ -1475,10 +1585,14 @@ export function estimateBeatGrid(mono, sampleRate) {
  * and rejects a-cappella / spoken solo vocal frames so lyrics don't hijack chord labels.
  *
  * @param {AudioBuffer} audioBuffer
- * @param {{ vocalSuppression?: boolean }} [options]
+ * @param {{ vocalSuppression?: boolean, instrumentProfile?: 'guitar'|'bass' }} [options]
  */
 export function analyzeAudioBuffer(audioBuffer, options = {}) {
   const vocalSuppression = options.vocalSuppression !== false;
+  const instrumentProfile = options.instrumentProfile === 'bass' ? 'bass' : 'guitar';
+  const isBassProfile = instrumentProfile === 'bass';
+  const effBassRootMinHz = isBassProfile ? 39 : VOCAL_REJECTION_CONFIG.bassRootMinHz;
+  const effBassRootMaxHz = isBassProfile ? 220 : VOCAL_REJECTION_CONFIG.bassRootMaxHz;
   const sr = audioBuffer.sampleRate;
   const len = audioBuffer.length;
   const chCount = audioBuffer.numberOfChannels;
@@ -1509,11 +1623,11 @@ export function analyzeAudioBuffer(audioBuffer, options = {}) {
     hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (N - 1)));
   }
 
-  // Precompute FFT bin -> continuous pitch class weights (52 Hz .. 2400 Hz, capturing piano C2 & bass A1-D2 roots)
-  const minBin = Math.max(1, Math.floor((VOCAL_REJECTION_CONFIG.bassRootMinHz * N) / sr));
+  // Precompute FFT bin -> continuous pitch class weights (52 Hz .. 2400 Hz guitar/mix; 39 Hz .. 2400 Hz bass profile)
+  const minBin = Math.max(1, Math.floor((effBassRootMinHz * N) / sr));
   const maxBin = Math.min(N / 2 - 1, Math.ceil((2400 * N) / sr));
-  const bassRootMaxBin = Math.min(maxBin, Math.floor((VOCAL_REJECTION_CONFIG.bassRootMaxHz * N) / sr));
-  const lowPeakMaxBin = Math.min(maxBin - 1, Math.floor((185 * N) / sr));
+  const bassRootMaxBin = Math.min(maxBin, Math.floor((effBassRootMaxHz * N) / sr));
+  const lowPeakMaxBin = Math.min(maxBin - 1, Math.max(bassRootMaxBin, Math.floor((185 * N) / sr)));
   const binPc = new Int8Array(maxBin + 1);
   const binWeight = new Float32Array(maxBin + 1);
   for (let b = minBin; b <= maxBin; b += 1) {
@@ -1523,7 +1637,11 @@ export function analyzeAudioBuffer(audioBuffer, options = {}) {
     const dist = Math.abs(midiFloat - nearest);
     binPc[b] = ((nearest % 12) + 12) % 12;
     // Emphasize bass + guitar/keyboard body fundamentals while gently tempering upper vocal formants
-    const octWeight = freq < 95 ? 0.85 : freq < 450 ? 1.2 : freq < 1000 ? 1.0 : freq < 1500 ? 0.65 : 0.42;
+    let octWeight = freq < 95 ? 0.85 : freq < 450 ? 1.2 : freq < 1000 ? 1.0 : freq < 1500 ? 0.65 : 0.42;
+    if (isBassProfile) {
+      if (freq <= effBassRootMaxHz) octWeight = 2.0;
+      else if (freq > 320) octWeight *= 0.28;
+    }
     const binDensityNorm = Math.min(1.5, 220 / Math.max(75, freq));
     binWeight[b] = Math.exp(-dist * dist * 8.0) * octWeight * binDensityNorm;
   }
@@ -1620,12 +1738,13 @@ export function analyzeAudioBuffer(audioBuffer, options = {}) {
             const denom = lp - 2 * lc + ln;
             const delta = Math.abs(denom) > 1e-9 ? Math.max(-0.5, Math.min(0.5, (0.5 * (lp - ln)) / denom)) : 0;
             const peakFreq = ((b + delta) * sr) / N;
-            if (peakFreq >= VOCAL_REJECTION_CONFIG.bassRootMinHz) {
+            if (peakFreq >= effBassRootMinHz) {
               const midiFloat = 69 + 12 * Math.log2(peakFreq / 440);
               const nearest = Math.round(midiFloat);
               const dist = Math.abs(midiFloat - nearest);
               const pc = ((nearest % 12) + 12) % 12;
-              const octW = peakFreq < 95 ? 0.85 : 1.2;
+              let octW = peakFreq < 95 ? 0.85 : 1.2;
+              if (isBassProfile && peakFreq <= effBassRootMaxHz) octW *= 1.75;
               const dens = Math.min(1.5, 220 / Math.max(75, peakFreq));
               const w = Math.exp(-dist * dist * 8.0) * octW * dens;
               const normMag = mag * fftNormScale;
@@ -1643,7 +1762,7 @@ export function analyzeAudioBuffer(audioBuffer, options = {}) {
               const denom = lp - 2 * lc + ln;
               const delta = Math.abs(denom) > 1e-9 ? Math.max(-0.5, Math.min(0.5, (0.5 * (lp - ln)) / denom)) : 0;
               const peakFreq = ((b + delta) * sr) / N;
-              if (peakFreq >= VOCAL_REJECTION_CONFIG.bassRootMinHz && peakFreq <= VOCAL_REJECTION_CONFIG.bassRootMaxHz) {
+              if (peakFreq >= effBassRootMinHz && peakFreq <= effBassRootMaxHz) {
                 const midiFloat = 69 + 12 * Math.log2(peakFreq / 440);
                 const nearest = Math.round(midiFloat);
                 const dist = Math.abs(midiFloat - nearest);
@@ -1696,8 +1815,10 @@ export function analyzeAudioBuffer(audioBuffer, options = {}) {
 
   for (const f of frames) {
     const gatePass = passesMusicalFrameGate(f, floorLufs, twilightCeilLufs);
-    // Reject lone a-cappella / spoken vocal frames when vocalSuppression is active
-    f.isMusical = gatePass && !(vocalSuppression && (f.isSoloVocal || f.richness < 2));
+    const hasStrongBass = isBassProfile && Math.max(...f.bassChroma) > 1e-4;
+    // Reject lone a-cappella / spoken vocal frames when vocalSuppression is active;
+    // in Bass profile, preserve single-note bass fundamentals even when richness < 2.
+    f.isMusical = gatePass && !(vocalSuppression && (f.isSoloVocal || (!hasStrongBass && f.richness < 2)));
     if (f.isMusical) {
       for (let p = 0; p < 12; p += 1) chromaSum[p] += f.chroma[p];
     }
@@ -1707,12 +1828,18 @@ export function analyzeAudioBuffer(audioBuffer, options = {}) {
   const keyResult = detectKeyFromChroma(chromaSum);
   const { ctx: keyCtx, map: diatonicMap } = buildDiatonicLookup(keyResult.keyId, keyResult.focusMode);
 
-  // 2. Match chords per 0.5s frame with a light initial prior (0.025) + 52–165 Hz bass-root anchor
-  // (when Composition Focus is active) so an initial chroma key tie (e.g. C Major vs F Major) never
+  // 2. Match chords per 0.5s frame with a light initial prior (0.025) + bass-root anchor
+  // (when Composition Focus or Bass profile is active) so an initial chroma key tie never
   // forces a real C7 into Cmaj7 and 5th-less jazz 13th shells / wide backing choirs stay anchored to bass.
   const rawIds = frames.map((f) => {
     if (!f.isMusical) return null;
-    return matchChordFrame(f.chroma, diatonicMap, 0.025, vocalSuppression ? f.bassChroma : null);
+    return matchChordFrame(
+      f.chroma,
+      diatonicMap,
+      0.025,
+      (vocalSuppression || isBassProfile) ? f.bassChroma : null,
+      { instrumentProfile },
+    );
   });
 
   // 3. 3-frame temporal majority smoothing (1.5s window: preserves fast 1.0s jazz chord changes
@@ -1841,6 +1968,186 @@ export function analyzeAudioBuffer(audioBuffer, options = {}) {
 
   // 5. Detect modulations using a 10s sliding Krumhansl-Schmuckler window (2s hop, hysteresis)
   const keyChanges = detectKeyChanges(frames, segments, hopSec, finalKeyResult);
+  const beatGrid = estimateBeatGrid(mono, sr);
+
+  // 5b. Pass-2 key-locked re-evaluation & beat/key-aware cleanup (TODO #56):
+  // Once the key is confidently established, re-score frames against the active local key
+  // (respecting any detected modulation) with a confidence-gated diatonic prior + parallel-quality guard,
+  // then clean out short out-of-key blips (e.g. 0.25-beat Em inside E Major).
+  const keyCtxCache = new Map();
+  const getLocalKeyEntry = (t) => {
+    let active = finalKeyResult;
+    if (Array.isArray(keyChanges) && keyChanges.length > 0) {
+      for (const kc of keyChanges) {
+        if (kc.time <= t) active = kc;
+      }
+    }
+    const cacheKey = `${active.keyId}:${active.focusMode}`;
+    let cached = keyCtxCache.get(cacheKey);
+    if (!cached) {
+      cached = buildDiatonicLookup(active.keyId, active.focusMode);
+      keyCtxCache.set(cacheKey, cached);
+    }
+    return cached;
+  };
+
+  if (finalKeyResult.score >= 0.45 && segments.length >= 2) {
+    const effectivePrior = computeEffectiveDiatonicPrior(finalKeyResult.score, 0.025);
+    const pass2Raw = frames.map((f) => {
+      if (!f.isMusical) return null;
+      const { map: localMap } = getLocalKeyEntry(f.time);
+      return matchChordFrame(
+        f.chroma,
+        localMap,
+        effectivePrior,
+        (vocalSuppression || isBassProfile) ? f.bassChroma : null,
+        { parallelGuard: true, instrumentProfile },
+      );
+    });
+
+    const pass2Smoothed = pass2Raw.map((item, idx) => {
+      if (!item) return null;
+      const counts = new Map();
+      const lo = Math.max(0, idx - 1);
+      const hi = Math.min(pass2Raw.length - 1, idx + 1);
+      for (let j = lo; j <= hi; j += 1) {
+        const r = pass2Raw[j];
+        if (!r) continue;
+        const cur = counts.get(r.tpl.id) || { count: 0, tpl: r.tpl, conf: 0, uncertainty: null };
+        cur.count += 1;
+        cur.conf += r.confidence;
+        if (r.uncertainty?.uncertain) cur.uncertainty = r.uncertainty;
+        counts.set(r.tpl.id, cur);
+      }
+      let winner = { count: -1, tpl: item.tpl, conf: item.confidence, uncertainty: item.uncertainty || null };
+      for (const entry of counts.values()) {
+        if (entry.count > winner.count || (entry.count === winner.count && entry.conf > winner.conf)) {
+          winner = entry;
+        }
+      }
+      return {
+        tpl: winner.tpl,
+        confidence: winner.conf / Math.max(1, winner.count),
+        uncertainty: winner.uncertainty,
+      };
+    });
+
+    let pass2Segments = [];
+    for (let i = 0; i < pass2Smoothed.length; i += 1) {
+      const s = pass2Smoothed[i];
+      if (!s) continue;
+      const t0 = frames[i].time;
+      const t1 = i + 1 < frames.length ? frames[i + 1].time : audioBuffer.duration;
+      const { ctx: lCtx, map: lMap } = getLocalKeyEntry(t0);
+      const last = pass2Segments[pass2Segments.length - 1];
+      if (last && last.id === s.tpl.id && t0 - last.end <= 0.6) {
+        last.end = t1;
+        if (s.uncertainty?.uncertain && !last.uncertain) {
+          last.uncertain = true;
+          last.likelyDiatonic = s.uncertainty.likelyDiatonic;
+          last.uncertainReason = s.uncertainty.uncertainReason;
+        }
+      } else {
+        pass2Segments.push({
+          start: t0,
+          end: t1,
+          _tpl: s.tpl,
+          ...formatChordResult(s.tpl, s.confidence, lCtx, lMap, s.uncertainty),
+        });
+      }
+    }
+
+    // Re-check overall key once Pass-2 restores diatonic chords (e.g. Santeria Em -> E lets E Major beat G#m)
+    if (pass2Segments.length >= 2) {
+      const maxC2 = Math.max(1e-5, ...chromaSum);
+      const chordGravity2 = new Float64Array(12);
+      let totalSegDur2 = 0;
+      for (const seg of pass2Segments) {
+        const dur = Math.max(0, seg.end - seg.start);
+        if (seg._tpl && dur > 0) {
+          totalSegDur2 += dur;
+          for (const iv of seg._tpl.intervals) {
+            chordGravity2[(seg._tpl.rootPc + iv) % 12] += dur * (iv === 0 ? 1.25 : 0.75);
+          }
+        }
+      }
+      const maxG2 = Math.max(1e-5, ...chordGravity2);
+      const chordWeighted2 = new Float64Array(12);
+      for (let i = 0; i < 12; i += 1) {
+        chordWeighted2[i] = 0.45 * (chromaSum[i] / maxC2) + 0.55 * (chordGravity2[i] / maxG2);
+      }
+      let bestKey2 = { ...finalKeyResult, _rank: -Infinity };
+      for (let pc = 0; pc < 12; pc += 1) {
+        const majKeyId = PC_TO_KEY_ID[pc];
+        const minKeyId = PC_TO_KEY_ID[(pc + 3) % 12];
+        for (const candSpec of [
+          { keyId: majKeyId, focusMode: 'major', rootPc: pc, baseScore: scoreProfile(chordWeighted2, pc, KS_MAJOR) },
+          { keyId: minKeyId, focusMode: 'minor', rootPc: pc, baseScore: scoreProfile(chordWeighted2, pc, KS_MINOR) },
+        ]) {
+          const { ctx: cCtx } = buildDiatonicLookup(candSpec.keyId, candSpec.focusMode);
+          let diatonicDur = 0;
+          if (totalSegDur2 > 0) {
+            for (const seg of pass2Segments) {
+              const dur = Math.max(0, seg.end - seg.start);
+              if (!seg._tpl || dur <= 0) continue;
+              if (seg._tpl.intervals.every((iv) => cCtx.pcMap.has((seg._tpl.rootPc + iv) % 12))) {
+                diatonicDur += dur;
+              }
+            }
+          }
+          const fitBonus = totalSegDur2 > 0 ? 0.30 * (diatonicDur / totalSegDur2) : 0;
+          const firstSeg = pass2Segments[0];
+          let openingBonus = 0;
+          if (firstSeg && firstSeg._tpl && firstSeg._tpl.rootPc === candSpec.rootPc) {
+            const isMajFirst = firstSeg._tpl.quality === 'maj' || firstSeg._tpl.quality === 'maj7';
+            const isMinFirst = firstSeg._tpl.quality === 'min' || firstSeg._tpl.quality === 'm7';
+            if ((candSpec.focusMode === 'major' && isMajFirst) || (candSpec.focusMode === 'minor' && isMinFirst)) {
+              openingBonus = 0.06;
+            }
+          }
+          const totalScore = candSpec.baseScore + fitBonus + openingBonus;
+          if (totalScore > bestKey2._rank) {
+            bestKey2 = {
+              keyId: candSpec.keyId,
+              focusMode: candSpec.focusMode,
+              rootPc: candSpec.rootPc,
+              score: Math.min(1, candSpec.baseScore + fitBonus * 0.5),
+              _rank: totalScore,
+            };
+          }
+        }
+      }
+      if (bestKey2.keyId !== finalKeyResult.keyId || bestKey2.focusMode !== finalKeyResult.focusMode) {
+        finalKeyResult = bestKey2;
+        const { ctx: refCtx2, map: refMap2 } = buildDiatonicLookup(bestKey2.keyId, bestKey2.focusMode);
+        pass2Segments = pass2Segments.map((seg) => ({
+          start: seg.start,
+          end: seg.end,
+          ...formatChordResult(
+            seg._tpl,
+            seg.confidence,
+            refCtx2,
+            refMap2,
+            seg.uncertain
+              ? { uncertain: true, likelyDiatonic: seg.likelyDiatonic, uncertainReason: seg.uncertainReason }
+              : null,
+          ),
+        }));
+      } else {
+        pass2Segments = pass2Segments.map(({ _tpl, ...rest }) => rest);
+      }
+    } else {
+      pass2Segments = pass2Segments.map(({ _tpl, ...rest }) => rest);
+    }
+
+    segments = cleanTimelineSegments(pass2Segments, {
+      minDuration: 0.6,
+      bpm: beatGrid.bpm,
+      keyId: finalKeyResult.keyId,
+      focusMode: finalKeyResult.focusMode,
+    });
+  }
+
   // 6. Compute Circle-of-Fifths ±1 accidental / modal vetting alternates
   const modeAware = detectKeyAndMode(chromaSum, segments);
   const alternates = modeAware.alternates || getCircleOfFifthsAlternates(finalKeyResult.keyId, finalKeyResult.focusMode);
@@ -1848,7 +2155,6 @@ export function analyzeAudioBuffer(audioBuffer, options = {}) {
   // Normalize summary chroma for UI visualizer
   const maxC = Math.max(1e-5, ...chromaSum);
   const chromaSummary = Array.from(chromaSum, (v) => v / maxC);
-  const beatGrid = estimateBeatGrid(mono, sr);
 
   return {
     keyId: finalKeyResult.keyId,
@@ -1862,6 +2168,7 @@ export function analyzeAudioBuffer(audioBuffer, options = {}) {
     chromaSummary,
     compositionStats: {
       vocalSuppression,
+      instrumentProfile,
       stereoTrack: stereoFrames > 0,
       meanSideRatio: activeFramesCount > 0 ? Number((sideRatioSum / activeFramesCount).toFixed(3)) : 0,
       stereoFrames,
@@ -1991,6 +2298,7 @@ export function detectMelodyHintFromSpectrum(freqData, sampleRate, fftSize, keyC
  *   detectMelody?: boolean,
  *   sideAnalyserNode?: AnalyserNode|null,
  *   vocalSuppression?: boolean,
+ *   instrumentProfile?: 'guitar'|'bass',
  *   volumeGain?: number,
  *   floorLufs?: number,
  *   twilightCeilLufs?: number
@@ -2000,6 +2308,10 @@ export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx, options = 
   const prevChroma = options.prevChroma || null;
   const smooth = Number.isFinite(options.smooth) ? options.smooth : 0.72;
   const vocalSuppression = options.vocalSuppression !== false;
+  const instrumentProfile = options.instrumentProfile === 'bass' ? 'bass' : 'guitar';
+  const isBassProfile = instrumentProfile === 'bass';
+  const effBassRootMinHz = isBassProfile ? 39 : VOCAL_REJECTION_CONFIG.bassRootMinHz;
+  const effBassRootMaxHz = isBassProfile ? 220 : VOCAL_REJECTION_CONFIG.bassRootMaxHz;
   const sideAnalyserNode = options.sideAnalyserNode || null;
   // Compensate if the studio's playback volume slider is below 100% so -30.5 LUFS reflects source track loudness
   const volumeGain = Number.isFinite(options.volumeGain) && options.volumeGain > 0
@@ -2038,10 +2350,10 @@ export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx, options = 
     : -100;
   const lufs = rawLufs > -99 ? rawLufs + volumeDbComp : -100;
 
-  const minBin = Math.max(1, Math.floor((VOCAL_REJECTION_CONFIG.bassRootMinHz * fftSize) / sampleRate));
+  const minBin = Math.max(1, Math.floor((effBassRootMinHz * fftSize) / sampleRate));
   const maxBin = Math.min(freqData.length - 1, Math.ceil((2200 * fftSize) / sampleRate));
-  const bassRootMaxBin = Math.min(maxBin, Math.floor((VOCAL_REJECTION_CONFIG.bassRootMaxHz * fftSize) / sampleRate));
-  const lowPeakMaxBin = Math.min(maxBin - 1, Math.floor((185 * fftSize) / sampleRate));
+  const bassRootMaxBin = Math.min(maxBin, Math.floor((effBassRootMaxHz * fftSize) / sampleRate));
+  const lowPeakMaxBin = Math.min(maxBin - 1, Math.max(bassRootMaxBin, Math.floor((185 * fftSize) / sampleRate)));
   const bandBins = Math.max(1, maxBin - minBin + 1);
 
   // Convert dBFS bins to linear amplitude arrays for stereo Center-Excess masking + solo vocal check
@@ -2091,14 +2403,19 @@ export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx, options = 
         const denom = lp - 2 * lc + ln;
         const delta = Math.abs(denom) > 1e-9 ? Math.max(-0.5, Math.min(0.5, (0.5 * (lp - ln)) / denom)) : 0;
         const peakFreq = ((b + delta) * sampleRate) / fftSize;
-        if (peakFreq >= VOCAL_REJECTION_CONFIG.bassRootMinHz) {
+        if (peakFreq >= effBassRootMinHz) {
           const midiFloat = 69 + 12 * Math.log2(peakFreq / 440);
           const nearest = Math.round(midiFloat);
           const dist = Math.abs(midiFloat - nearest);
           const pc = ((nearest % 12) + 12) % 12;
           const centerWeight = Math.exp(-dist * dist * 8.0);
           const binDensityNorm = Math.min(1.5, 220 / Math.max(75, peakFreq));
-          rawChroma[pc] += Math.log1p(lin) * harmonyBandWeight(peakFreq) * centerWeight * binDensityNorm;
+          let hWeight = harmonyBandWeight(peakFreq);
+          if (isBassProfile) {
+            if (peakFreq <= effBassRootMaxHz) hWeight = 2.0;
+            else if (peakFreq > 320) hWeight *= 0.28;
+          }
+          rawChroma[pc] += Math.log1p(lin) * hWeight * centerWeight * binDensityNorm;
         }
       }
       if (b <= bassRootMaxBin) {
@@ -2112,7 +2429,7 @@ export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx, options = 
           const denom = lp - 2 * lc + ln;
           const delta = Math.abs(denom) > 1e-9 ? Math.max(-0.5, Math.min(0.5, (0.5 * (lp - ln)) / denom)) : 0;
           const peakFreq = ((b + delta) * sampleRate) / fftSize;
-          if (peakFreq >= VOCAL_REJECTION_CONFIG.bassRootMinHz && peakFreq <= VOCAL_REJECTION_CONFIG.bassRootMaxHz) {
+          if (peakFreq >= effBassRootMinHz && peakFreq <= effBassRootMaxHz) {
             const midiFloat = 69 + 12 * Math.log2(peakFreq / 440);
             const nearest = Math.round(midiFloat);
             const dist = Math.abs(midiFloat - nearest);
@@ -2132,7 +2449,12 @@ export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx, options = 
       // 1/freq density compensation prevents higher octaves from packing extra FFT bins per semitone.
       const centerWeight = Math.exp(-dist * dist * 8.0);
       const binDensityNorm = Math.min(1.5, 220 / Math.max(75, freq));
-      rawChroma[pc] += Math.log1p(lin) * harmonyBandWeight(freq) * centerWeight * binDensityNorm;
+      let hWeight = harmonyBandWeight(freq);
+      if (isBassProfile) {
+        if (freq <= effBassRootMaxHz) hWeight = 2.0;
+        else if (freq > 320) hWeight *= 0.28;
+      }
+      rawChroma[pc] += Math.log1p(lin) * hWeight * centerWeight * binDensityNorm;
     }
   }
 
@@ -2202,24 +2524,33 @@ export function analyzeLiveAnalyser(analyserNode, sampleRate, keyCtx, options = 
   const smoothedChroma = Array.from(chroma);
   const smoothedContrast = computeChromaContrast(chroma);
 
+  const hasClearBassLive = isBassProfile && Math.max(...bassChroma) > 1e-4;
   // Melody-only / sparse frames or flat broadband wash: keep UI calm (still emit octave melodyHint!)
-  if (richness < 3 || smoothedContrast < 0.18) {
+  // Bass profile allows richness >= 1 when a clear low-end bass fundamental is present.
+  if ((!hasClearBassLive && richness < 3) || (hasClearBassLive && richness < 1) || smoothedContrast < 0.18) {
     return { chord: null, chroma: normChroma, richness, smoothedChroma, silent: false, lufs, flatness, contrast: rawContrast, melodyHint, vocalMetrics };
   }
 
   const { map } = buildDiatonicLookup(keyCtx.key.id, keyCtx.focusMode);
-  // Use a light prior (0.025) + 52–165 Hz bass-root anchor (when Composition Focus is active) in Live Tab
-  // so an initial C Major studio default doesn't drown out Bb/F chords and wide mixes stay anchored to bass.
-  const matched = matchChordFrame(chroma, map, 0.025, vocalSuppression ? bassChroma : null);
+  // Confidence-gated diatonic prior: stay light (0.025) while the key is unconfirmed so an initial
+  // studio default never drowns out Bb/F chords, and ramp up once keyConfidence locks in.
+  const livePrior = computeEffectiveDiatonicPrior(options.keyConfidence, 0.025);
+  const matched = matchChordFrame(
+    chroma,
+    map,
+    livePrior,
+    (vocalSuppression || isBassProfile) ? bassChroma : null,
+    { parallelGuard: livePrior >= 0.05, instrumentProfile },
+  );
   if (!matched) return { chord: null, chroma: normChroma, richness, smoothedChroma, silent: false, lufs, flatness, contrast: rawContrast, melodyHint, vocalMetrics };
 
-  // Sparse-but-passed (exactly 3) needs a slightly higher match score to stick
-  const minConf = richness >= 4 ? 0.54 : 0.59;
+  // Sparse-but-passed (exactly 3) needs a slightly higher match score to stick; bass profile uses bass-anchored floor
+  const minConf = hasClearBassLive ? 0.50 : (richness >= 4 ? 0.54 : 0.59);
   if (matched.confidence < minConf) {
     return { chord: null, chroma: normChroma, richness, smoothedChroma, silent: false, lufs, flatness, contrast: rawContrast, melodyHint, vocalMetrics };
   }
 
-  const chord = formatChordResult(matched.tpl, matched.confidence, keyCtx, map);
+  const chord = formatChordResult(matched.tpl, matched.confidence, keyCtx, map, matched.uncertainty);
   chord.richness = richness;
   return { chord, chroma: normChroma, richness, smoothedChroma, silent: false, lufs, flatness, contrast: rawContrast, melodyHint, vocalMetrics };
 }

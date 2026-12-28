@@ -10,25 +10,25 @@ export const TIPS_VISIBLE_KEY = '12keys_show_tips_v1';
 
 export const TUTORIAL_STEPS = [
   {
+    id: 'youtube-workflow',
+    targetSelector: '#yt-player-frame',
+    badge: '1 of 5 · Start Here (YouTube)',
+    title: 'Pick a YouTube Song & Allow Browser Audio Sharing',
+    body: 'First, search any song by name (like “Stairway to Heaven Led Zeppelin”) and pick a YouTube video. Next, click “Live Tab Audio” and allow browser audio permissions (turn ON “Also share tab audio” in the popup) so the studio can listen directly to your browser’s audio and scan the chords live. Once scanned, it saves automatically — so your 2nd listen loads chords, key, and BPM instantly!',
+  },
+  {
     id: 'fretboard',
     targetSelector: '.fretboard-card',
-    badge: '1 of 5 · Fretboard',
+    badge: '2 of 5 · Fretboard',
     title: 'Color-Coded Guitar Neck (Starts in Beginner)',
     body: 'Blue notes are Home (Tonic), Yellow are Bridge/Context, and Red are Tendency Pull notes. The studio defaults to Beginner (Pentatonic + Open 0–4) so the neck stays approachable — switch to Intermediate, Advanced, or Full Scale anytime.',
   },
   {
     id: 'chords-stage',
     targetSelector: '#yt-chords-stage',
-    badge: '2 of 5 · Scroll Down for Chords',
+    badge: '3 of 5 · Live Chords',
     title: 'Live Chord Diagrams & Scrolling JSON Timeline',
-    body: 'Right below the guitar neck you’ll find the large NOW and NEXT chord diagrams plus the scrolling JSON chord timeline. Click “⛶ Enlarge Chords” to expand both the chord diagrams and the scrolling timeline across your entire screen.',
-  },
-  {
-    id: 'youtube-workflow',
-    targetSelector: '#yt-player-frame',
-    badge: '3 of 5 · YouTube (Share Audio!)',
-    title: 'Share Live Tab Audio for Every New Song',
-    body: 'Search any song by name (like “Stairway to Heaven Led Zeppelin”) and pick a video. IMPORTANT: Because we never download YouTube audio, you need to click “Live Tab Audio” and flip ON “Also share tab audio” on every new song so the studio can hear and scan the chords properly. Once scanned, it saves automatically — so your 2nd listen loads chords, key, and BPM instantly!',
+    body: 'Right alongside the player you’ll see large NOW and NEXT chord diagrams plus the scrolling JSON chord timeline. Click “⛶ Enlarge Chords” to expand both the chord diagrams and the scrolling timeline across your entire screen.',
   },
   {
     id: 'modes-brightness',

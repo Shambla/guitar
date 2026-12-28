@@ -2933,6 +2933,419 @@ body.has-chords-fullscreen {
   color: #166534;
 }
 
+/* TODO #56 Phase 2: Uncertain / Possible Vocal Bleed chord indicators */
+.yt-ribbon-block.is-uncertain,
+.yt-chord-display.is-uncertain {
+  border-style: dashed !important;
+  border-color: rgba(245, 158, 11, 0.85) !important;
+  background-image: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(245, 158, 11, 0.04));
+}
+
+.yt-uncertain-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 5px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: middle;
+  background: rgba(245, 158, 11, 0.25);
+  border: 1px solid rgba(251, 191, 36, 0.85);
+  color: #fde68a;
+  flex-shrink: 0;
+}
+
+.yt-cd-uncertain {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fcd34d;
+  letter-spacing: 0.01em;
+}
+
+[data-theme="print"] .yt-ribbon-block.is-uncertain,
+[data-theme="print"] .yt-chord-display.is-uncertain {
+  border-style: dashed !important;
+  border-color: #b45309 !important;
+  background-image: linear-gradient(135deg, rgba(254, 243, 199, 0.85), rgba(255, 251, 235, 0.6));
+}
+
+[data-theme="print"] .yt-uncertain-badge {
+  background: #fef3c7;
+  border-color: #b45309;
+  color: #92400e;
+}
+
+[data-theme="print"] .yt-cd-uncertain {
+  color: #92400e;
+}
+
+[data-theme="print"][data-ink="bw"] .yt-ribbon-block.is-uncertain,
+[data-theme="print"][data-ink="bw"] .yt-chord-display.is-uncertain {
+  border-style: dashed !important;
+  border-color: #0f172a !important;
+  background-image: none;
+}
+
+[data-theme="print"][data-ink="bw"] .yt-uncertain-badge {
+  background: #ffffff;
+  border: 1px dashed #0f172a;
+  color: #0f172a;
+}
+
+[data-theme="print"][data-ink="bw"] .yt-cd-uncertain {
+  color: #0f172a;
+}
+
+/* TODO #57 Beta: Experimental Drums & Sheet Music Dialog */
+.drums-beta-dialog {
+  width: min(980px, calc(100vw - 28px));
+  max-height: calc(100vh - 36px);
+}
+
+.drums-beta-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drums-beta-badge {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.22);
+  border: 1px solid rgba(251, 191, 36, 0.72);
+  color: #fde68a;
+}
+
+.drums-beta-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.drums-beta-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.drums-beta-control-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.drums-beta-label {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.drums-beta-bpm-group input[type="range"] {
+  width: 96px;
+}
+
+.drums-audition-btn.is-playing {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fecaca;
+}
+
+.drums-beta-status {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  color: var(--text-secondary);
+}
+
+.drums-sheet-mount {
+  max-height: 56vh;
+  overflow: auto;
+  border-radius: 12px;
+  padding: 10px;
+  background: rgba(8, 13, 26, 0.72);
+  border: 1px solid var(--border-subtle);
+}
+
+.drums-sheet-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.drum-sheet-title { fill: #f1f5f9; font-size: 14px; font-weight: 700; }
+.drum-sheet-tempo { fill: #94a3b8; font-size: 13px; font-weight: 700; }
+.drum-staff-line { stroke: rgba(203, 213, 225, 0.65); stroke-width: 1.1; }
+.drum-barline { stroke: rgba(226, 232, 240, 0.85); stroke-width: 1.4; }
+.drum-barline-final { stroke-width: 2.8; }
+.drum-clef { fill: #e2e8f0; }
+.drum-timesig { fill: #e2e8f0; font-size: 18px; font-weight: 800; font-family: Georgia, serif; }
+.drum-bar-num { fill: #94a3b8; font-size: 10px; font-weight: 700; }
+.drum-beat-guide { stroke: rgba(148, 163, 184, 0.16); stroke-width: 1; stroke-dasharray: 2 3; }
+.drum-rest { fill: #cbd5e1; }
+.drum-note-kick { fill: #60a5fa; }
+.drum-note-snare { fill: #f87171; }
+.drum-stem { stroke: #e2e8f0; stroke-width: 1.4; }
+.drum-stem-kick { stroke: #93c5fd; }
+.drum-stem-snare { stroke: #fca5a5; }
+.drum-stem-hh { stroke: #fde68a; }
+.drum-notehead-x { stroke: #fbbf24; stroke-width: 1.7; stroke-linecap: round; }
+.drum-sticking { fill: #cbd5e1; font-size: 10px; font-weight: 800; }
+.drum-active-step { fill: rgba(56, 189, 248, 0.22); stroke: rgba(56, 189, 248, 0.72); stroke-width: 1; }
+
+[data-theme="print"] .drums-sheet-mount {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+[data-theme="print"] .drums-beta-status {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+[data-theme="print"] .drums-beta-badge {
+  background: #fef3c7;
+  border-color: #b45309;
+  color: #92400e;
+}
+[data-theme="print"] .drum-sheet-title,
+[data-theme="print"] .drum-timesig,
+[data-theme="print"] .drum-sticking { fill: #0f172a; }
+[data-theme="print"] .drum-sheet-tempo,
+[data-theme="print"] .drum-bar-num { fill: #475569; }
+[data-theme="print"] .drum-staff-line { stroke: #475569; }
+[data-theme="print"] .drum-barline { stroke: #0f172a; }
+[data-theme="print"] .drum-clef,
+[data-theme="print"] .drum-rest,
+[data-theme="print"] .drum-note-kick,
+[data-theme="print"] .drum-note-snare { fill: #0f172a; }
+[data-theme="print"] .drum-stem,
+[data-theme="print"] .drum-stem-kick,
+[data-theme="print"] .drum-stem-snare,
+[data-theme="print"] .drum-stem-hh,
+[data-theme="print"] .drum-notehead-x { stroke: #0f172a; }
+[data-theme="print"] .drum-beat-guide { stroke: rgba(15, 23, 42, 0.14); }
+[data-theme="print"] .drum-active-step { fill: rgba(56, 189, 248, 0.20); stroke: #0284c7; }
+
+/* Interactive Top-Down SVG Drum Kit (TODO #57 Beta — zero image credits) */
+.drums-kit-mount {
+  display: flex;
+  justify-content: center;
+  padding: 6px 10px 2px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 45%, rgba(30, 41, 59, 0.62), rgba(8, 13, 26, 0.85));
+  border: 1px solid var(--border-subtle);
+}
+
+.drums-kit-svg {
+  width: min(620px, 100%);
+  height: auto;
+  display: block;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.drums-kit-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.drum-kit-mat {
+  fill: rgba(15, 23, 42, 0.55);
+  stroke: rgba(148, 163, 184, 0.2);
+  stroke-width: 1.5;
+}
+
+.drum-pad {
+  cursor: pointer;
+  outline: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 95ms ease, filter 120ms ease;
+}
+
+.drum-pad:hover .drum-pad-rim,
+.drum-pad:focus-visible .drum-pad-rim {
+  stroke: var(--pad-accent, #38bdf8);
+  stroke-width: 4;
+}
+
+.drum-pad-rim {
+  fill: #1e293b;
+  stroke: rgba(226, 232, 240, 0.55);
+  stroke-width: 3;
+}
+
+.drum-pad-ripple {
+  fill: none;
+  stroke: var(--pad-accent, #38bdf8);
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.drum-cymbal-groove {
+  fill: none;
+  stroke: rgba(120, 53, 15, 0.35);
+  stroke-width: 1.2;
+}
+
+.drum-cymbal-bell {
+  fill: rgba(254, 240, 138, 0.5);
+  stroke: rgba(120, 53, 15, 0.45);
+  stroke-width: 1.2;
+}
+
+.drum-cymbal-nut {
+  fill: #1e293b;
+  stroke: #fef08a;
+  stroke-width: 1;
+}
+
+.drum-lug {
+  fill: #cbd5e1;
+  stroke: #0f172a;
+  stroke-width: 0.6;
+}
+
+.drum-kick-pedal {
+  fill: #334155;
+  stroke: #60a5fa;
+  stroke-width: 1.5;
+}
+
+.drum-pad-label {
+  fill: #0f172a;
+  font-size: 11px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.drum-kind-kick .drum-pad-label,
+.drum-kind-kick .drum-pad-key {
+  fill: #f8fafc;
+}
+
+.drum-kind-cymbal .drum-pad-label,
+.drum-kind-cymbal .drum-pad-key {
+  fill: #fefce8;
+  paint-order: stroke fill;
+  stroke: rgba(15, 23, 42, 0.72);
+  stroke-width: 2.5px;
+}
+
+.drum-pad-key {
+  fill: #334155;
+  font-size: 9px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.drum-pad.is-hit {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 12px var(--pad-accent, #38bdf8));
+}
+
+.drum-pad.is-hit .drum-pad-rim {
+  stroke: var(--pad-accent, #38bdf8);
+  stroke-width: 4.5;
+}
+
+.drum-pad.is-hit .drum-pad-ripple {
+  opacity: 0.85;
+  transform: scale(1.1);
+}
+
+[data-theme="print"] .drums-kit-mount {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+[data-theme="print"] .drum-kit-mat {
+  fill: #e2e8f0;
+  stroke: #94a3b8;
+}
+
+/* PAS 40 Rudiment Notation Marks & Bronze–Diamond Tempo Tier Chips (?v=61) */
+.drums-rudiment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.drums-tier-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.drums-tier-chip {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.7);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.drums-tier-chip:hover {
+  border-color: rgba(56, 189, 248, 0.8);
+}
+
+.drums-tier-chip.tier-bronze { border-color: rgba(217, 119, 6, 0.6); }
+.drums-tier-chip.tier-silver { border-color: rgba(203, 213, 225, 0.6); }
+.drums-tier-chip.tier-gold { border-color: rgba(250, 204, 21, 0.7); }
+.drums-tier-chip.tier-platinum { border-color: rgba(125, 211, 252, 0.7); }
+.drums-tier-chip.tier-diamond { border-color: rgba(196, 181, 253, 0.8); }
+
+.drum-accent { fill: #fbbf24; font-size: 13px; font-weight: 800; }
+.drum-grace-note { fill: #cbd5e1; }
+.drum-grace-stem { stroke: #cbd5e1; stroke-width: 1; }
+.drum-grace-beam { stroke: #cbd5e1; stroke-width: 2; }
+.drum-diddle-slash { stroke: #fbbf24; stroke-width: 1.9; stroke-linecap: round; }
+.drum-buzz-mark { fill: #fbbf24; font-size: 11px; font-weight: 800; font-style: italic; }
+.drum-tuplet { fill: #93c5fd; font-size: 10px; font-weight: 800; }
+
+[data-theme="print"] .drums-rudiment-meta {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+[data-theme="print"] .drums-tier-chip {
+  background: #ffffff;
+  color: #0f172a;
+}
+[data-theme="print"] .drum-accent,
+[data-theme="print"] .drum-buzz-mark,
+[data-theme="print"] .drum-tuplet { fill: #0f172a; }
+[data-theme="print"] .drum-grace-note { fill: #0f172a; }
+[data-theme="print"] .drum-grace-stem,
+[data-theme="print"] .drum-grace-beam,
+[data-theme="print"] .drum-diddle-slash { stroke: #0f172a; }
+
 /* Hideable Inline ? Tooltips & 5-Step Guided Studio Tutorial (TODO #25) */
 html[data-show-tips="false"] .studio-inline-tip {
   display: none !important;
@@ -5419,6 +5832,31 @@ html[data-instrument="ukulele"] .flow-neck-img {
   stroke: #64748b;
 }
 
+.studio-copyright-footer {
+  margin: 18px auto 8px;
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted, #94a3b8);
+  opacity: 0.82;
+}
+
+.studio-copyright-footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.studio-copyright-footer a:hover {
+  opacity: 1;
+}
+
+@media print {
+  .studio-copyright-footer {
+    display: none !important;
+  }
+}
+
 .banjo-drone-peg {
   fill: #cbd5e1;
   stroke: #475569;
@@ -6549,26 +6987,630 @@ html[data-instrument="ukulele"] .flow-neck-img {
   }
 }
 
-/* Site chrome under the transport — classic improv / home links */
-.studio-site-nav {
+/* ==========================================================================
+   Site Chrome Bar (brianstreckfus.com), Pro Welcome Banner & NoteSmith Bridge
+   ========================================================================== */
+
+.site-chrome-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: rgba(10, 14, 30, 0.72);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+[data-theme="print"] .site-chrome-bar {
+  background: #f5f3ec;
+  border-color: #d6d3cb;
+  color: #334155;
+}
+
+.site-chrome-left,
+.site-chrome-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.site-chrome-home,
+.site-chrome-link {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+
+.site-chrome-home:hover,
+.site-chrome-link:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+.site-chrome-sep {
+  opacity: 0.45;
+}
+
+.site-chrome-current {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.site-chrome-composer-btn {
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  color: #fde68a;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.site-chrome-composer-btn:hover {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fef3c7;
+  text-decoration: none;
+}
+
+[data-theme="print"] .site-chrome-composer-btn {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+.footer-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--tonic-stroke, #38bdf8);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.footer-link-btn:hover {
+  text-decoration: underline;
+}
+
+.studio-copyright-footer {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Post-checkout Stripe Pro Welcome Banner */
+.pro-welcome-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-color: rgba(34, 197, 94, 0.55);
+  background: linear-gradient(90deg, rgba(22, 163, 74, 0.18), rgba(14, 165, 233, 0.14));
+  font-size: 0.85rem;
+}
+
+[data-theme="print"] .pro-welcome-banner {
+  background: #f0fdf4;
+  border-color: #16a34a;
+  color: #14532d;
+}
+
+.pro-welcome-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pro-welcome-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.24);
+  border: 1px solid rgba(34, 197, 94, 0.6);
+  color: #86efac;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+[data-theme="print"] .pro-welcome-badge {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* NoteSmith Composer Tools Bridge Dialog */
+.notesmith-bridge-dialog {
+  max-width: 560px;
+}
+
+.notesmith-bridge-copy p {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.notesmith-bridge-list {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.notesmith-url-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.notesmith-bridge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.notesmith-bridge-actions a.jam-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ==========================================================================
+   Piano Player Mode (2-Octave Interactive Keyboard + Mini Piano Chord SVGs)
+   ========================================================================== */
+
+html[data-instrument="piano"] .box-filter-group,
+html[data-instrument="piano"] #select-capo,
+html[data-instrument="piano"] .mobile-rotate-banner,
+html[data-instrument="piano"] .flow-neck-underlay {
+  display: none !important;
+}
+
+.fretboard-svg.is-piano-keyboard {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.piano-chassis {
+  fill: url(#pianoKeybedGrad);
+  stroke: rgba(148, 163, 184, 0.28);
+  stroke-width: 1.5;
+}
+
+[data-theme="print"] .piano-chassis {
+  fill: #e7e5e4;
+  stroke: #78716c;
+}
+
+.piano-felt-rail {
+  fill: #991b1b;
+}
+
+.piano-header-label {
+  fill: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+[data-theme="print"] .piano-header-label {
+  fill: #44403c;
+}
+
+.piano-white-rect {
+  fill: url(#pianoWhiteGrad);
+  stroke: #64748b;
+  stroke-width: 1.25;
+  transition: filter 0.12s ease, fill 0.12s ease;
+}
+
+[data-theme="print"] .piano-white-rect {
+  fill: #ffffff;
+  stroke: #334155;
+}
+
+.piano-black-rect {
+  fill: url(#pianoBlackGrad);
+  stroke: #0f172a;
+  stroke-width: 1.4;
+  transition: filter 0.12s ease;
+}
+
+[data-theme="print"] .piano-black-rect {
+  fill: #1e293b;
+  stroke: #0f172a;
+}
+
+.piano-key-group {
+  cursor: pointer;
+  outline: none;
+}
+
+.piano-key-group:hover .piano-white-rect,
+.piano-key-group:focus-visible .piano-white-rect {
+  filter: brightness(1.06);
+  stroke: #38bdf8;
+  stroke-width: 2;
+}
+
+.piano-key-group:hover .piano-black-rect,
+.piano-key-group:focus-visible .piano-black-rect {
+  filter: brightness(1.28);
+  stroke: #38bdf8;
+  stroke-width: 2;
+}
+
+.piano-key-group.is-chord-target .piano-white-rect {
+  fill: #e0f2fe;
+}
+
+.piano-key-group.is-chord-target.func-predominant .piano-white-rect {
+  fill: #fef9c3;
+}
+
+.piano-key-group.is-chord-target.func-dominant .piano-white-rect,
+.piano-key-group.is-borrowed-target .piano-white-rect {
+  fill: #fee2e2;
+}
+
+.piano-key-group.is-active .piano-white-rect,
+.piano-key-group.is-mic-active .piano-white-rect {
+  fill: #bae6fd;
+  stroke: #0284c7;
+  stroke-width: 2.5;
+}
+
+.piano-octave-label {
+  fill: #475569;
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.pro-welcome-banner[hidden],
+.yt-tapin-panel[hidden] {
+  display: none !important;
+}
+
+.piano-key-group.is-dimmed-filter .fret-note-badge,
+.piano-key-group.is-dimmed-filter .fret-note-text {
+  opacity: 0.24;
+}
+
+/* Mini Piano Chord Diagram SVG (Grid, NOW/NEXT, Library, Print PDF) */
+.mini-piano-svg .mp-frame {
+  fill: #0f172a;
+  stroke: rgba(148, 163, 184, 0.38);
+  stroke-width: 1;
+}
+
+.mini-piano-svg .mp-white-key {
+  fill: #f8fafc;
+  stroke: #64748b;
+  stroke-width: 0.65;
+}
+
+.mini-piano-svg .mp-black-key {
+  fill: #0f172a;
+  stroke: #020617;
+  stroke-width: 0.65;
+}
+
+.mini-piano-svg.func-tonic .mp-white-key.is-pressed {
+  fill: #bae6fd;
+}
+
+.mini-piano-svg.func-predominant .mp-white-key.is-pressed {
+  fill: #fef08a;
+}
+
+.mini-piano-svg.func-dominant .mp-white-key.is-pressed {
+  fill: #fecaca;
+}
+
+.mini-piano-svg .mp-black-key.is-pressed {
+  fill: #334155;
+}
+
+.mini-piano-svg .mc-dot.is-piano-root {
+  stroke: #ffffff;
+  stroke-width: 1;
+}
+
+[data-ink="bw"] .mini-piano-svg .mp-white-key.is-pressed {
+  fill: #d4d4d8;
+}
+
+/* ==========================================================================
+   Tap-In Chord Scratchpad (YouTube Pillar 3 Fallback)
+   ========================================================================== */
+
+.yt-tapin-panel {
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+[data-theme="print"] .yt-tapin-panel {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.yt-tapin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.yt-tapin-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.yt-tapin-eyebrow {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #38bdf8;
+}
+
+[data-theme="print"] .yt-tapin-eyebrow {
+  color: #0369a1;
+}
+
+.yt-tapin-clock {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--text-primary);
+}
+
+.yt-tapin-count {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.yt-tapin-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.yt-tapin-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.yt-tapin-pads {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.yt-tapin-pad {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px 10px;
-  margin-top: 8px;
-  padding: 10px 12px 4px;
-  font-size: 0.82rem;
-  opacity: 0.85;
+  gap: 2px;
+  padding: 10px 6px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-.studio-site-nav a {
-  color: var(--text-muted, #9fb0c4);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.yt-tapin-pad:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
 }
 
-.studio-site-nav a:hover {
-  color: var(--tonic-ink, #e8f4ff);
-  opacity: 1;
+.yt-tapin-pad.is-tapped {
+  transform: scale(0.95);
+  box-shadow: 0 0 0 2px #38bdf8;
+}
+
+.yt-tapin-pad.func-tonic {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.yt-tapin-pad.func-predominant {
+  border-color: rgba(250, 204, 21, 0.55);
+}
+
+.yt-tapin-pad.func-dominant {
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.yt-tapin-pad.is-nc-pad {
+  border-style: dashed;
+  opacity: 0.9;
+}
+
+.tapin-pad-key {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 0.65rem;
+  font-family: var(--font-mono);
+  opacity: 0.65;
+}
+
+.tapin-pad-roman {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.tapin-pad-sym {
+  font-size: 0.96rem;
+  font-weight: 800;
+}
+
+.yt-tapin-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.yt-tapin-custom-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.yt-tapin-select {
+  min-width: 96px;
+}
+
+.yt-tapin-log {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.42);
+  border: 1px solid var(--border-subtle);
+  min-height: 36px;
+}
+
+[data-theme="print"] .yt-tapin-log {
+  background: #ffffff;
+}
+
+.yt-tapin-empty {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.yt-tapin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.yt-tapin-chip small {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  opacity: 0.75;
+}
+
+.yt-tapin-chip.func-tonic { border-color: rgba(56, 189, 248, 0.55); }
+.yt-tapin-chip.func-predominant { border-color: rgba(250, 204, 21, 0.55); }
+.yt-tapin-chip.func-dominant { border-color: rgba(248, 113, 113, 0.55); }
+.yt-tapin-chip.is-nc { border-style: dashed; }
+
+.tapin-chip-del {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.tapin-chip-del:hover {
+  color: #f87171;
+}
+
+@media (max-width: 820px) {
+  .yt-tapin-pads {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar-center-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .topbar-center-nav .panel-toggle-btn {
+    padding: 5px 8px;
+    font-size: 0.76rem;
+  }
+
+  .site-chrome-bar {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+    gap: 6px;
+  }
+
+  .site-chrome-composer-btn {
+    padding: 2px 7px;
+    font-size: 0.7rem;
+  }
+
+  .yt-tapin-pads {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .yt-tapin-pad {
+    padding: 8px 4px 6px;
+  }
+
+  .tapin-pad-sym {
+    font-size: 0.86rem;
+  }
+}
+
+@media print {
+  .site-chrome-bar,
+  .pro-welcome-banner,
+  .yt-tapin-panel,
+  .notesmith-bridge-dialog {
+    display: none !important;
+  }
 }

@@ -14,7 +14,7 @@ import {
   getKeyContext,
   getPentatonicPitchClasses,
   noteNameToPitchClass,
-} from './music-theory.js?v=53';
+} from './music-theory.js?v=63';
 import {
   getDiatonicChords,
   getProgressionPresets,
@@ -22,24 +22,27 @@ import {
   DIFFICULTY_TIERS,
   CHORD_INTERVALS,
   QUALITY_SUFFIX,
-} from './chord-engine.js?v=53';
-import { GuitarAudioEngine } from './audio-engine.js?v=53';
-import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=53';
+} from './chord-engine.js?v=63';
+import { GuitarAudioEngine } from './audio-engine.js?v=63';
+import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=63';
 import {
   renderNotationSVG,
   renderClipNotationSVG,
   updateClipNotationPlayhead,
-} from './notation-renderer.js?v=53';
-import { renderFretboardSVG } from './fretboard-renderer.js?v=53';
-import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js?v=53';
-import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=53';
-import { MicPitchDetector } from './mic-tuner.js?v=53';
-import { YouTubeChordStudio } from './youtube-sync.js?v=53';
-import { downloadJamLoopMidi } from './midi-export.js?v=53';
-import { ImprovCoach } from './improv-coach.js?v=53';
-import { CLIP_SCHEMA_ID } from './clip-contract.js?v=53';
-import { StudioTutorial } from './studio-tutorial.js?v=53';
-import { LibraryStudio } from './library-studio.js?v=53';
+} from './notation-renderer.js?v=63';
+import { renderFretboardSVG } from './fretboard-renderer.js?v=63';
+import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js?v=63';
+import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=63';
+import { MicPitchDetector } from './mic-tuner.js?v=63';
+import { YouTubeChordStudio } from './youtube-sync.js?v=63';
+import { downloadJamLoopMidi } from './midi-export.js?v=63';
+import { ImprovCoach } from './improv-coach.js?v=63';
+import { CLIP_SCHEMA_ID } from './clip-contract.js?v=63';
+import { StudioTutorial } from './studio-tutorial.js?v=63';
+import { LibraryStudio } from './library-studio.js?v=63';
+import { DRUM_RUDIMENTS, PAS_RUDIMENT_FAMILIES, transcribeDrumsFromAudioBuffer } from './drum-transcriber.js?v=63';
+import { renderDrumSheetSVG } from './drum-notation-renderer.js?v=63';
+import { renderDrumKitSVG, flashDrumKitPiece } from './drum-kit-svg.js?v=63';
 
 const state = {
   keyId: 'C',
@@ -124,7 +127,7 @@ function loadStudioPrefs() {
     if (prefs.uiLayout === 'modern' || prefs.uiLayout === 'classic') {
       state.uiLayout = prefs.uiLayout;
     }
-    if (['guitar', 'bass', 'ukulele', 'mandolin', 'banjo'].includes(prefs.instrument)) {
+    if (['guitar', 'bass', 'ukulele', 'mandolin', 'banjo', 'piano'].includes(prefs.instrument)) {
       state.instrument = prefs.instrument;
     }
     if (prefs.modalColorRule === 'classic' || prefs.modalColorRule === 'halfstep') {
@@ -202,8 +205,10 @@ function loadStudioPrefs() {
     state.capo = 0;
   }
   if (isProFeatureLocked('difficulty') && PRO_DIFFICULTIES.has(state.difficulty)) {
-    state.difficulty = 'intermediate';
-    state.voicingStyle = DIFFICULTY_TIERS.intermediate.defaultVoicing;
+    state.difficulty = 'beginner';
+    state.voicingStyle = DIFFICULTY_TIERS.beginner.defaultVoicing;
+    state.scaleFilter = DIFFICULTY_TIERS.beginner.defaultScaleFilter;
+    state.boxFilter = 'open';
   }
   if (isProFeatureLocked('advancedModes') && !FREE_MODES.has(state.focusMode)) {
     state.focusMode = 'major';
@@ -1686,6 +1691,7 @@ function renderAll() {
   updateReadout(null);
   libraryStudio?.syncFromStudio();
   ytStudio?.updateSyncKeyButton?.(state.keyId, state.focusMode);
+  ytStudio?.refreshTapInPads?.();
 }
 
 function wireEvents() {
@@ -1755,9 +1761,9 @@ function wireEvents() {
     });
   });
 
-  // Instrument switcher inside ⚙ Studio cog: Guitar (default), Bass, Ukulele, Mandolin, Banjo
+  // Instrument switcher inside ⚙ Studio cog: Guitar (default), Bass, Ukulele, Mandolin, Banjo, Piano
   const applyInstrumentChoice = (raw) => {
-    const nextInstrument = ['bass', 'ukulele', 'mandolin', 'banjo'].includes(raw) ? raw : 'guitar';
+    const nextInstrument = ['bass', 'ukulele', 'mandolin', 'banjo', 'piano'].includes(raw) ? raw : 'guitar';
     if (state.instrument === nextInstrument) return;
     state.instrument = nextInstrument;
     state.chordPosOverrides = {};
@@ -2874,11 +2880,346 @@ function init() {
   initOptionalWebMidi();
   initImprovCoachToggle();
   initStreamlinedChrome();
+  initNoteSmithBridge();
+  initDrumsBetaDialog();
   initWhatsNewBanner();
   renderAll();
   flowManager.detectDiskAssets();
   const studioTutorial = new StudioTutorial();
   studioTutorial.maybeAutoStart();
+}
+
+function initNoteSmithBridge() {
+  const STORAGE_KEY = '12keys_notesmith_url';
+  const DEFAULT_LOCAL_URL = 'http://127.0.0.1:5013';
+  const dlg = document.getElementById('notesmith-bridge-dialog');
+  const urlInput = document.getElementById('input-notesmith-url');
+  const launchLink = document.getElementById('link-launch-notesmith');
+
+  const resolveUrl = () => {
+    let saved = '';
+    try { saved = localStorage.getItem(STORAGE_KEY) || ''; } catch {}
+    const winUrl = typeof window !== 'undefined' && typeof window.NOTESMITH_URL === 'string' ? window.NOTESMITH_URL : '';
+    const candidate = String(saved || winUrl || DEFAULT_LOCAL_URL).trim();
+    return /^https?:\/\//i.test(candidate) ? candidate : DEFAULT_LOCAL_URL;
+  };
+
+  const syncUrl = (nextUrl) => {
+    const clean = /^https?:\/\//i.test(String(nextUrl || '').trim()) ? String(nextUrl).trim() : DEFAULT_LOCAL_URL;
+    if (urlInput && urlInput.value !== clean) urlInput.value = clean;
+    if (launchLink) launchLink.href = clean;
+  };
+
+  const openBridge = () => {
+    const settingsMenu = document.getElementById('menu-settings');
+    if (settingsMenu) settingsMenu.open = false;
+    syncUrl(resolveUrl());
+    if (dlg && typeof dlg.showModal === 'function') {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      window.open(resolveUrl(), '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  ['btn-chrome-notesmith', 'btn-open-notesmith', 'btn-footer-notesmith'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('click', openBridge);
+  });
+  document.getElementById('btn-close-notesmith-dialog')?.addEventListener('click', () => {
+    if (dlg?.open) dlg.close();
+  });
+  dlg?.addEventListener('click', (ev) => {
+    if (ev.target === dlg) dlg.close();
+  });
+  urlInput?.addEventListener('input', () => {
+    const val = urlInput.value.trim();
+    if (/^https?:\/\//i.test(val)) {
+      if (launchLink) launchLink.href = val;
+      try { localStorage.setItem(STORAGE_KEY, val); } catch {}
+    }
+  });
+  document.getElementById('btn-notesmith-export-mid')?.addEventListener('click', () => {
+    document.getElementById('btn-export-midi')?.click();
+  });
+  syncUrl(resolveUrl());
+}
+
+function initDrumsBetaDialog() {
+  const dlg = document.getElementById('drums-beta-dialog');
+  const openBtn = document.getElementById('btn-open-drums-beta');
+  const closeBtn = document.getElementById('btn-close-drums-beta');
+  const fileInput = document.getElementById('input-drums-audio-file');
+  const scanBtn = document.getElementById('btn-drums-scan-file');
+  const rudimentSel = document.getElementById('select-drums-rudiment');
+  const bpmInput = document.getElementById('input-drums-bpm');
+  const bpmVal = document.getElementById('drums-bpm-val');
+  const auditionBtn = document.getElementById('btn-drums-audition');
+  const leftyBtn = document.getElementById('btn-drums-lefty');
+  const statusEl = document.getElementById('drums-beta-status');
+  const metaEl = document.getElementById('drums-rudiment-meta');
+  const kitMount = document.getElementById('drums-kit-mount');
+  const sheetMount = document.getElementById('drums-sheet-mount');
+  if (!dlg || !openBtn || !sheetMount) return;
+
+  let activeBars = DRUM_RUDIMENTS[0]?.bars || [];
+  let activeTitle = DRUM_RUDIMENTS[0]?.label || 'Basic Rock 8th';
+  let activeBpm = DRUM_RUDIMENTS[0]?.bpm || 112;
+  let activeSticking = DRUM_RUDIMENTS[0]?.sticking || [];
+  let activeStepsPerBar = DRUM_RUDIMENTS[0]?.stepsPerBar || 16;
+  let activeTimeSig = DRUM_RUDIMENTS[0]?.timeSig || '4/4';
+  let isAuditioning = false;
+  let leftHanded = false;
+  let kitSvgEl = null;
+
+  const playPadVoice = (voice, vel = 0.85) => {
+    const bus = drums?.ensureBus?.();
+    if (!bus) return;
+    if (bus.ctx?.state === 'suspended') {
+      bus.ctx.resume().catch(() => {});
+    }
+    drums.triggerVoice?.(voice, bus.ctx?.currentTime ?? 0, vel);
+  };
+
+  const renderKit = () => {
+    if (!kitMount) return;
+    kitMount.innerHTML = '';
+    const svg = renderDrumKitSVG({
+      leftHanded,
+      onHit: (voice) => playPadVoice(voice, 0.85),
+    });
+    if (svg && typeof svg === 'object') {
+      kitSvgEl = svg;
+      kitMount.appendChild(svg);
+    } else if (typeof svg === 'string') {
+      kitMount.innerHTML = svg;
+      kitSvgEl = kitMount.querySelector?.('.drums-kit-svg') || null;
+    }
+  };
+
+  if (rudimentSel && !rudimentSel.options.length) {
+    PAS_RUDIMENT_FAMILIES.forEach((fam) => {
+      const items = DRUM_RUDIMENTS.filter((r) => r.family === fam.id);
+      if (!items.length) return;
+      const grp = document.createElement('optgroup');
+      grp.label = fam.label;
+      items.forEach((r) => {
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = r.label;
+        grp.appendChild(opt);
+      });
+      rudimentSel.appendChild(grp);
+    });
+  }
+
+  const renderRudimentMeta = (pattern) => {
+    if (!metaEl) return;
+    if (!pattern || (!pattern.tip && !pattern.tiers)) {
+      metaEl.hidden = true;
+      metaEl.innerHTML = '';
+      return;
+    }
+    metaEl.hidden = false;
+    metaEl.innerHTML = '';
+    if (pattern.tip) {
+      const tipSpan = document.createElement('span');
+      tipSpan.textContent = pattern.tip;
+      metaEl.appendChild(tipSpan);
+    }
+    if (pattern.tiers) {
+      const chips = document.createElement('div');
+      chips.className = 'drums-tier-chips';
+      [
+        ['bronze', 'Bronze'],
+        ['silver', 'Silver'],
+        ['gold', 'Gold'],
+        ['platinum', 'Platinum'],
+        ['diamond', 'Diamond'],
+      ].forEach(([key, label]) => {
+        const range = pattern.tiers[key];
+        if (!Array.isArray(range) || range.length !== 2) return;
+        const mid = Math.round((range[0] + range[1]) / 2);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `drums-tier-chip tier-${key}`;
+        btn.textContent = `${label} ${range[0]}–${range[1]}`;
+        btn.addEventListener('click', () => {
+          setBpmUI(mid);
+          if (isAuditioning) drums?.setBpm?.(activeBpm);
+          else renderSheet();
+        });
+        chips.appendChild(btn);
+      });
+      metaEl.appendChild(chips);
+    }
+  };
+
+  const renderSheet = (activeBar = -1, activeStep = -1) => {
+    sheetMount.innerHTML = '';
+    const svg = renderDrumSheetSVG(activeBars, {
+      title: activeTitle,
+      bpm: activeBpm,
+      barsPerLine: activeBars.length <= 2 ? activeBars.length : 4,
+      activeBar,
+      activeStep,
+      sticking: activeSticking,
+      stepsPerBar: activeStepsPerBar,
+      timeSig: activeTimeSig,
+    });
+    if (svg && typeof svg === 'object') sheetMount.appendChild(svg);
+    else if (typeof svg === 'string') sheetMount.innerHTML = svg;
+  };
+
+  const stopAudition = () => {
+    isAuditioning = false;
+    drums?.stop?.();
+    if (auditionBtn) {
+      auditionBtn.textContent = '▶ Audition';
+      auditionBtn.classList.remove('is-playing');
+    }
+    renderSheet(-1, -1);
+  };
+
+  const setBpmUI = (bpm) => {
+    const clean = Math.max(50, Math.min(180, Math.round(Number(bpm) || 112)));
+    activeBpm = clean;
+    if (bpmInput) bpmInput.value = String(clean);
+    if (bpmVal) bpmVal.textContent = String(clean);
+  };
+
+  const loadRudiment = (id) => {
+    const found = DRUM_RUDIMENTS.find((r) => r.id === id) || DRUM_RUDIMENTS[0];
+    if (!found) return;
+    stopAudition();
+    activeBars = found.bars;
+    activeTitle = found.label;
+    activeSticking = found.sticking || [];
+    activeStepsPerBar = found.stepsPerBar || 16;
+    activeTimeSig = found.timeSig || '4/4';
+    setBpmUI(found.bpm || 112);
+    renderRudimentMeta(found);
+    if (statusEl) {
+      statusEl.textContent = `${found.category === 'rudiment' ? 'PAS 40 Rudiment' : 'Common groove'} · ${found.label} (${activeTimeSig} · ${activeBpm} BPM). Click ▶ Audition to listen.`;
+    }
+    renderSheet();
+  };
+
+  openBtn.addEventListener('click', () => {
+    const settingsMenu = document.getElementById('menu-settings');
+    if (settingsMenu) settingsMenu.open = false;
+    if (dlg.showModal && !dlg.open) dlg.showModal();
+    if (!kitSvgEl) renderKit();
+    if (!sheetMount.children.length) loadRudiment(rudimentSel?.value || DRUM_RUDIMENTS[0]?.id);
+    else renderSheet();
+  });
+
+  leftyBtn?.addEventListener('click', () => {
+    leftHanded = !leftHanded;
+    leftyBtn.classList.toggle('is-active', leftHanded);
+    leftyBtn.setAttribute('aria-pressed', String(leftHanded));
+    renderKit();
+  });
+
+  const PAD_KEYS = {
+    ' ': 'kick',
+    f: 'snare',
+    j: 'snare',
+    h: 'hh',
+    r: 'ride',
+    c: 'crash',
+    t: 'tom1',
+    y: 'tom2',
+    g: 'floor',
+  };
+  document.addEventListener('keydown', (ev) => {
+    if (!dlg.open) return;
+    const tag = ev.target?.tagName?.toLowerCase?.() || '';
+    if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+    const voice = PAD_KEYS[String(ev.key || '').toLowerCase()];
+    if (!voice) return;
+    ev.preventDefault();
+    flashDrumKitPiece(kitSvgEl, voice);
+    playPadVoice(voice, 0.85);
+  });
+
+  closeBtn?.addEventListener('click', () => {
+    stopAudition();
+    if (dlg.open) dlg.close();
+  });
+  dlg.addEventListener('close', stopAudition);
+  dlg.addEventListener('click', (ev) => {
+    if (ev.target === dlg) {
+      stopAudition();
+      dlg.close();
+    }
+  });
+
+  rudimentSel?.addEventListener('change', () => loadRudiment(rudimentSel.value));
+  bpmInput?.addEventListener('input', () => {
+    setBpmUI(bpmInput.value);
+    if (isAuditioning) drums?.setBpm?.(activeBpm);
+    else renderSheet();
+  });
+
+  auditionBtn?.addEventListener('click', () => {
+    if (isAuditioning) {
+      stopAudition();
+      return;
+    }
+    if (!activeBars.length) return;
+    isAuditioning = true;
+    auditionBtn.textContent = '⏹ Stop';
+    auditionBtn.classList.add('is-playing');
+    const started = drums?.startCustomBars?.(activeBars, {
+      bpm: activeBpm,
+      stepsPerBar: activeStepsPerBar,
+      onStep: ({ barNum, step, voices }) => {
+        renderSheet(barNum, step);
+        if (Array.isArray(voices) && kitSvgEl) {
+          voices.forEach((v) => flashDrumKitPiece(kitSvgEl, v));
+        }
+      },
+    });
+    if (!started) stopAudition();
+  });
+
+  scanBtn?.addEventListener('click', () => fileInput?.click());
+  fileInput?.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    stopAudition();
+    if (statusEl) statusEl.textContent = `Scanning “${file.name}” for Kick / Snare / Hi-Hat transients…`;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) {
+      if (statusEl) statusEl.textContent = 'Web Audio API is unavailable in this browser.';
+      return;
+    }
+    const ctx = new AudioCtx();
+    try {
+      const arrBuf = await file.arrayBuffer();
+      const audioBuf = await ctx.decodeAudioData(arrBuf);
+      const res = transcribeDrumsFromAudioBuffer(audioBuf, { maxBars: 16 });
+      activeBars = res.bars || [];
+      activeTitle = `${file.name} (Beta Scan)`;
+      activeSticking = [];
+      activeStepsPerBar = 16;
+      activeTimeSig = '4/4';
+      renderRudimentMeta(null);
+      setBpmUI(res.bpm || 120);
+      const s = res.stats || {};
+      const sparseHint = (s.totalHits || 0) < 4
+        ? ' — Few clear transients detected; try switching to a rudiment/groove training sheet above.'
+        : ' · Click ▶ Audition to hear the quantized transcription.';
+      if (statusEl) {
+        statusEl.textContent = `Transcribed ${s.barCount || 0} bar(s) at ${activeBpm} BPM · Kick: ${s.kickCount || 0} · Snare: ${s.snareCount || 0} · Hi-Hat: ${s.hhCount || 0}${sparseHint}`;
+      }
+      renderSheet();
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `Could not decode audio: ${err?.message || 'Unknown error'}`;
+    } finally {
+      ctx.close?.().catch?.(() => {});
+      fileInput.value = '';
+    }
+  });
 }
 
 init();

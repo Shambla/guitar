@@ -21,7 +21,7 @@ import {
   noteNameToPitchClass,
   formatDisplayNote,
   spellPitch,
-} from './music-theory.js?v=53';
+} from './music-theory.js?v=63';
 
 import {
   CHORD_INTERVALS,
@@ -31,8 +31,9 @@ import {
   buildMandolinVoicings,
   buildBanjoVoicings,
   buildUkuleleVoicings,
+  buildPianoVoicings,
   renderMiniChordSVG,
-} from './chord-engine.js?v=53';
+} from './chord-engine.js?v=63';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -239,8 +240,9 @@ export function buildChordLibraryEntry(rootPc, quality, options = {}) {
   const isMandolin = instrument === 'mandolin';
   const isBanjo = instrument === 'banjo';
   const isUkulele = instrument === 'ukulele';
+  const isPiano = instrument === 'piano';
   const isFourCourse = isBass || isMandolin || isBanjo || isUkulele;
-  const safeCapo = isBass ? 0 : Math.max(0, Math.min(7, Math.round(Number(capo) || 0)));
+  const safeCapo = (isBass || isPiano) ? 0 : Math.max(0, Math.min(7, Math.round(Number(capo) || 0)));
   const shapeRootPc = ((normRoot - safeCapo) % 12 + 12) % 12;
 
   const useFlats = typeof options.useFlats === 'boolean'
@@ -273,15 +275,17 @@ export function buildChordLibraryEntry(rootPc, quality, options = {}) {
     ? 'fusion'
     : (difficulty === 'fusion' || difficulty === 'poly_pro' ? 'intermediate' : difficulty);
 
-  const rawVoicings = isBass
-    ? buildBassVoicings(shapeRootPc, safeQuality)
-    : (isMandolin
-      ? buildMandolinVoicings(shapeRootPc, safeQuality)
-      : (isBanjo
-        ? buildBanjoVoicings(shapeRootPc, safeQuality)
-        : (isUkulele
-          ? buildUkuleleVoicings(shapeRootPc, safeQuality)
-          : buildGuitarVoicings(shapeRootPc, safeQuality, voicingDiff))));
+  const rawVoicings = isPiano
+    ? buildPianoVoicings(shapeRootPc, safeQuality)
+    : (isBass
+      ? buildBassVoicings(shapeRootPc, safeQuality)
+      : (isMandolin
+        ? buildMandolinVoicings(shapeRootPc, safeQuality)
+        : (isBanjo
+          ? buildBanjoVoicings(shapeRootPc, safeQuality)
+          : (isUkulele
+            ? buildUkuleleVoicings(shapeRootPc, safeQuality)
+            : buildGuitarVoicings(shapeRootPc, safeQuality, voicingDiff)))));
 
   const intervals = CHORD_INTERVALS[safeQuality];
   const exactChordPcs = new Set(intervals.map((iv) => (normRoot + iv) % 12));
@@ -297,7 +301,8 @@ export function buildChordLibraryEntry(rootPc, quality, options = {}) {
     isMandolin,
     isBanjo,
     isUkulele,
-    stringCount: isFourCourse ? 4 : 6,
+    isPiano,
+    stringCount: isPiano ? 0 : (isFourCourse ? 4 : 6),
     voicingSuffix: suffix,
   }));
 

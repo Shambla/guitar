@@ -3,7 +3,7 @@
  * 100% offline in-browser Web Audio DSP (Guitar: 72 Hz .. 1080 Hz; Bass: 38 Hz E1 .. 1080 Hz).
  */
 
-import { spellPitch } from './music-theory.js?v=53';
+import { spellPitch } from './music-theory.js?v=63';
 
 const DEFAULT_GUITAR_MIN_FREQ = 72;
 const DEFAULT_BASS_MIN_FREQ = 38;
@@ -93,13 +93,13 @@ export class MicPitchDetector {
   constructor(onPitch, onStatus, options = {}) {
     this.onPitch = onPitch;
     this.onStatus = onStatus;
-    this.instrument = ['bass', 'ukulele', 'mandolin', 'banjo'].includes(options.instrument) ? options.instrument : 'guitar';
+    this.instrument = ['bass', 'ukulele', 'mandolin', 'banjo', 'piano'].includes(options.instrument) ? options.instrument : 'guitar';
     this.minFreq = Number.isFinite(Number(options.minFreq))
       ? Math.max(28, Number(options.minFreq))
-      : (this.instrument === 'bass' ? DEFAULT_BASS_MIN_FREQ : (this.instrument === 'ukulele' ? 240 : (this.instrument === 'mandolin' ? 185 : (this.instrument === 'banjo' ? 135 : DEFAULT_GUITAR_MIN_FREQ))));
+      : (this.instrument === 'bass' ? DEFAULT_BASS_MIN_FREQ : (this.instrument === 'piano' ? 55 : (this.instrument === 'ukulele' ? 240 : (this.instrument === 'mandolin' ? 185 : (this.instrument === 'banjo' ? 135 : DEFAULT_GUITAR_MIN_FREQ)))));
     this.maxFreq = Number.isFinite(Number(options.maxFreq))
       ? Math.max(this.minFreq + 50, Number(options.maxFreq))
-      : ((this.instrument === 'mandolin' || this.instrument === 'ukulele') ? 1600 : DEFAULT_MAX_FREQ);
+      : ((this.instrument === 'mandolin' || this.instrument === 'ukulele' || this.instrument === 'piano') ? 1600 : DEFAULT_MAX_FREQ);
     this.ctx = null;
     this.stream = null;
     this.analyser = null;
@@ -110,10 +110,10 @@ export class MicPitchDetector {
   }
 
   setInstrument(instrument = 'guitar') {
-    const next = ['bass', 'ukulele', 'mandolin', 'banjo'].includes(instrument) ? instrument : 'guitar';
+    const next = ['bass', 'ukulele', 'mandolin', 'banjo', 'piano'].includes(instrument) ? instrument : 'guitar';
     this.instrument = next;
-    this.minFreq = next === 'bass' ? DEFAULT_BASS_MIN_FREQ : (next === 'ukulele' ? 240 : (next === 'mandolin' ? 185 : (next === 'banjo' ? 135 : DEFAULT_GUITAR_MIN_FREQ)));
-    this.maxFreq = (next === 'mandolin' || next === 'ukulele') ? 1600 : DEFAULT_MAX_FREQ;
+    this.minFreq = next === 'bass' ? DEFAULT_BASS_MIN_FREQ : (next === 'piano' ? 55 : (next === 'ukulele' ? 240 : (next === 'mandolin' ? 185 : (next === 'banjo' ? 135 : DEFAULT_GUITAR_MIN_FREQ))));
+    this.maxFreq = (next === 'mandolin' || next === 'ukulele' || next === 'piano') ? 1600 : DEFAULT_MAX_FREQ;
     if (this.active) {
       this.onStatus?.(`Listening to ${next}...`, 'active');
     }

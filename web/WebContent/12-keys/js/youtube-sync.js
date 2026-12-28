@@ -13,10 +13,17 @@ import {
   cleanTimelineSegments,
   detectKeyFromChroma,
   estimateLiveBeatGrid,
-} from './chord-detector.js?v=53';
-import { ensurePlayableChord, normalizeChordPcs, renderMiniChordSVG } from './chord-engine.js?v=53';
-import { NEUTRAL_PC_LABELS } from './music-theory.js?v=53';
-import { PlaybackClock } from './playback-clock.js?v=53';
+} from './chord-detector.js?v=63';
+import {
+  CHORD_INTERVALS,
+  QUALITY_SUFFIX,
+  ensurePlayableChord,
+  getDiatonicChords,
+  normalizeChordPcs,
+  renderMiniChordSVG,
+} from './chord-engine.js?v=63';
+import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=63';
+import { PlaybackClock } from './playback-clock.js?v=63';
 
 /** Live Tab: require this many agreeing frames (~160ms each) before flipping the chord. */
 const LIVE_CONFIRM_FRAMES = 3;
@@ -143,28 +150,146 @@ export function computeBarRails(analysis, ribbonLayout = null) {
   return ticks;
 }
 
+/**
+ * Convert an array of user-tapped chord timestamps into a clean schema-v2 timeline analysis object.
+ * Filters N.C. gaps cleanly (ending the previous chord without emitting a fake N.C. segment)
+ * and synthesizes a 12-bin chromaSummary so the diagnostics spectrum stays alive.
+ */
+export function buildTimelineFromTapIns(taps = [], options = {}) {
+  const {
+    keyId = 'C',
+    focusMode = 'major',
+    keyLabel = 'C Major / A minor',
+    durationSec = 0,
+    bpm = null,
+    tailHoldSec = 4.0,
+  } = options;
+
+  const sorted = (Array.isArray(taps) ? taps : [])
+    .filter((t) => t && Number.isFinite(Number(t.time)))
+    .map((t) => ({ ...t, time: Math.max(0, Math.round(Number(t.time) * 1000) / 1000) }))
+    .sort((a, b) => a.time - b.time);
+
+  // Deduplicate simultaneous taps at the exact same timestamp (keep latest)
+  const deduped = [];
+  for (const item of sorted) {
+    if (deduped.length && Math.abs(deduped[deduped.length - 1].time - item.time) < 0.08) {
+      deduped[deduped.length - 1] = item;
+    } else {
+      deduped.push(item);
+    }
+  }
+
+  const lastTapTime = deduped.length ? deduped[deduped.length - 1].time : 0;
+  const effectiveDuration = Math.max(
+    Number(durationSec) || 0,
+    lastTapTime + Math.max(1.0, Number(tailHoldSec) || 4.0),
+  );
+
+  const segments = [];
+  const chromaCounts = new Array(12).fill(0);
+
+  for (let i = 0; i < deduped.length; i += 1) {
+    const cur = deduped[i];
+    if (cur.isNoChord) continue;
+    const nextTime = i + 1 < deduped.length ? deduped[i + 1].time : effectiveDuration;
+    const start = cur.time;
+    const end = Math.max(start + 0.25, Math.round(nextTime * 1000) / 1000);
+    const rootPc = Number.isFinite(Number(cur.rootPc))
+      ? ((Math.round(Number(cur.rootPc)) % 12) + 12) % 12
+      : 0;
+    const quality = String(cur.quality || 'maj');
+    const pcs = normalizeChordPcs(cur.chordPcs, rootPc, quality);
+    const durWeight = Math.max(0.25, end - start);
+    pcs.forEach((pc) => {
+      if (pc >= 0 && pc < 12) chromaCounts[pc] += durWeight;
+    });
+    const tones = Array.isArray(cur.chordToneNames) && cur.chordToneNames.length
+      ? cur.chordToneNames.map(String)
+      : [...pcs].map((pc) => NEUTRAL_PC_LABELS[pc]);
+
+    segments.push({
+      start,
+      end,
+      symbol: String(cur.symbol || `${NEUTRAL_PC_LABELS[rootPc]}${QUALITY_SUFFIX[quality] || ''}`),
+      roman: String(cur.roman || ''),
+      func: String(cur.func || 'tonic'),
+      id: String(cur.id || `${rootPc}:${quality}`),
+      rootPc,
+      quality,
+      chordPcs: pcs,
+      chordToneNames: tones,
+    });
+  }
+
+  const maxChroma = Math.max(0.001, ...chromaCounts);
+  const chromaSummary = chromaCounts.map((v) => Math.round((v / maxChroma) * 1000) / 1000);
+
+  const doc = {
+    duration: Math.round(effectiveDuration * 1000) / 1000,
+    keyId: String(keyId || 'C'),
+    focusMode: String(focusMode || 'major'),
+    keyLabel: String(keyLabel || `${keyId || 'C'} ${focusMode || 'major'}`),
+    keyConfidence: segments.length ? 0.92 : 0,
+    segments,
+    chromaSummary,
+    source: 'tap-in',
+  };
+  if (Number.isFinite(Number(bpm)) && Number(bpm) >= 40 && Number(bpm) <= 240) {
+    doc.bpm = Math.round(Number(bpm) * 100) / 100;
+    doc.firstBeatSec = segments.length ? segments[0].start : 0;
+    doc.beatsPerBar = 4;
+  }
+  return doc;
+}
+
 /** 3-tier localStorage timeline cache (40-song LRU). */
 const TL_STORAGE_PREFIX = 'yt_tl_';
 const TL_LRU_KEY = 'yt_tl_lru_index';
 const TL_LRU_MAX = 40;
 
-/** Shared timeline API base (defaults to same-origin; override via window.STUDIO_TIMELINE_API_BASE). */
+/** Shared timeline API base (auto-routes static brianstreckfus.com to Vercel Blob API). */
 const TL_API_BASE_STORAGE_KEY = '12keys_timeline_api_base';
+export const DEFAULT_SHARED_TIMELINE_API_BASE = 'https://12-keys-guitar-studio.vercel.app';
 const AUTO_SHARE_MIN_SEGMENTS = 4;
 const AUTO_SHARE_MIN_COVERAGE_SEC = 15;
 
 const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 const YT_URL_RE = /(?:v=|\/embed\/|\/shorts\/|youtu\.be\/)([A-Za-z0-9_-]{11})/;
 
-function getTimelineApiBase() {
+export function getTimelineApiBase(hostnameOverride = null) {
   try {
     const winBase = typeof window !== 'undefined' ? window.STUDIO_TIMELINE_API_BASE : '';
     const storedBase = typeof localStorage !== 'undefined' ? localStorage.getItem(TL_API_BASE_STORAGE_KEY) : '';
     const raw = String(winBase || storedBase || '').trim().replace(/\/+$/, '');
-    return raw || '.';
+    if (raw) return raw;
+    const host = String(
+      hostnameOverride !== null
+        ? hostnameOverride
+        : (typeof window !== 'undefined' ? (window.location?.hostname || '') : ''),
+    ).trim().toLowerCase();
+    if (host === 'brianstreckfus.com' || host.endsWith('.brianstreckfus.com')) {
+      return DEFAULT_SHARED_TIMELINE_API_BASE;
+    }
+    return '.';
   } catch {
     return '.';
   }
+}
+
+/**
+ * Build a plain-English tooltip explaining why a chord was flagged as uncertain (TODO #56 Phase 2).
+ */
+export function formatUncertaintyTooltip(seg) {
+  if (!seg?.uncertain) return '';
+  if (seg.uncertainReason === 'possible-vocal-bleed') {
+    return seg.likelyDiatonic
+      ? `Uncertain — possible vocal bleed (likely ${seg.likelyDiatonic})`
+      : 'Uncertain — possible vocal bleed';
+  }
+  return seg.likelyDiatonic
+    ? `Close parallel chord — likely ${seg.likelyDiatonic}`
+    : 'Uncertain — close parallel chord';
 }
 
 function serializeSegment(seg) {
@@ -175,7 +300,7 @@ function serializeSegment(seg) {
     : Array.isArray(rawPcs)
       ? rawPcs
       : [];
-  return {
+  const out = {
     start: seg.start,
     end: seg.end,
     id: seg.id,
@@ -190,6 +315,12 @@ function serializeSegment(seg) {
     confidence: seg.confidence,
     chordPcs,
   };
+  if (seg.uncertain) {
+    out.uncertain = true;
+    if (seg.likelyDiatonic) out.likelyDiatonic = seg.likelyDiatonic;
+    if (seg.uncertainReason) out.uncertainReason = seg.uncertainReason;
+  }
+  return out;
 }
 
 export function buildTimelineFilename(body) {
@@ -315,10 +446,10 @@ export class YouTubeChordStudio {
     this.playbackClock = new PlaybackClock();
     this.isCountingIn = false;
 
-    // Unified volume, mute, playback speed, and A-B loop state
-    this.volume = 85;
+    // Unified volume, mute, playback speed, and A-B loop state (100% default for max Live Tab SNR)
+    this.volume = 100;
     this.muted = false;
-    this.lastNonZeroVolume = 85;
+    this.lastNonZeroVolume = 100;
     this.playbackRate = 1.0;
     this.effectiveYtRate = 1.0;
     this.loopA = null;
@@ -382,7 +513,7 @@ export class YouTubeChordStudio {
     muteBtn?.addEventListener('click', () => {
       if (this.muted || this.volume === 0) {
         this.muted = false;
-        if (this.volume === 0) this.volume = this.lastNonZeroVolume || 85;
+        if (this.volume === 0) this.volume = this.lastNonZeroVolume || 100;
       } else {
         if (this.volume > 0) this.lastNonZeroVolume = this.volume;
         this.muted = true;
@@ -495,9 +626,376 @@ export class YouTubeChordStudio {
       const tabBtn = document.getElementById('btn-yt-tab-capture');
       if (tabBtn) tabBtn.classList.toggle('is-active', Boolean(active));
     });
+    document.getElementById('btn-yt-prompt-tapin')?.addEventListener('click', () => {
+      this.showLiveAudioPrompt(false);
+      this.toggleTapInPanel(true);
+    });
     document.getElementById('btn-yt-prompt-dismiss')?.addEventListener('click', () => {
       this.showLiveAudioPrompt(false);
     });
+
+    // Tap-In Chord Scratchpad (Pillar 3 fallback for Error 150 / uncached songs)
+    this.tapInEvents = [];
+    this.tapInOpen = false;
+    this.tapInTimerRunning = false;
+    this.tapInBaseSec = 0;
+    this.tapInStartedPerf = 0;
+    this.tapInRafId = null;
+    this.initTapInScratchpad();
+  }
+
+  initTapInScratchpad() {
+    document.getElementById('btn-yt-tapin-toggle')?.addEventListener('click', () => {
+      const menu = document.getElementById('menu-yt-tools');
+      if (menu) menu.open = false;
+      this.toggleTapInPanel();
+    });
+    document.getElementById('btn-tapin-close')?.addEventListener('click', () => {
+      this.toggleTapInPanel(false);
+    });
+    document.getElementById('btn-tapin-timer')?.addEventListener('click', () => {
+      this.toggleTapInTimer();
+    });
+    document.getElementById('btn-tapin-undo')?.addEventListener('click', () => {
+      this.undoTapIn();
+    });
+    document.getElementById('btn-tapin-clear')?.addEventListener('click', () => {
+      this.clearTapIn();
+    });
+    document.getElementById('btn-tapin-apply')?.addEventListener('click', () => {
+      this.applyTapInTimeline();
+    });
+    document.getElementById('btn-tapin-add-custom')?.addEventListener('click', () => {
+      const rootSel = document.getElementById('select-tapin-root');
+      const qualSel = document.getElementById('select-tapin-quality');
+      const rootPc = Number(rootSel?.value ?? 0);
+      const quality = String(qualSel?.value || 'maj');
+      const ctx = this.getCurrentKeyContext?.();
+      const useFlats = ctx?.key?.sigType === 'flat' || [1, 3, 5, 8, 10].includes(rootPc);
+      const rootName = (useFlats ? FLAT_NAMES : SHARP_NAMES)[((rootPc % 12) + 12) % 12];
+      const suffix = QUALITY_SUFFIX[quality] ?? '';
+      const intervals = CHORD_INTERVALS[quality] || CHORD_INTERVALS.maj;
+      const chordPcs = new Set(intervals.map((iv) => (rootPc + iv) % 12));
+      const chordToneNames = [...chordPcs].map((pc) => (useFlats ? FLAT_NAMES : SHARP_NAMES)[pc]);
+      this.recordTapInChord({
+        symbol: `${rootName}${suffix}`,
+        roman: 'chr',
+        func: quality === '7' || quality === 'dim' || quality === 'm7b5' ? 'dominant' : 'predominant',
+        rootPc,
+        quality,
+        chordPcs,
+        chordToneNames,
+      });
+    });
+
+    window.addEventListener('keydown', (ev) => {
+      if (!this.tapInOpen) return;
+      const tag = (ev.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || ev.target?.isContentEditable) return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      if (ev.key >= '1' && ev.key <= '7') {
+        const idx = Number(ev.key) - 1;
+        const pads = document.querySelectorAll('#yt-tapin-pads .yt-tapin-pad[data-tapin-idx]');
+        const pad = pads[idx];
+        if (pad) {
+          ev.preventDefault();
+          pad.click();
+        }
+      } else if (ev.key === '0') {
+        const ncPad = document.querySelector('#yt-tapin-pads .yt-tapin-pad[data-tapin-nc="true"]');
+        if (ncPad) {
+          ev.preventDefault();
+          ncPad.click();
+        }
+      }
+    });
+
+    this.refreshTapInPads();
+  }
+
+  toggleTapInPanel(force = null) {
+    const panel = document.getElementById('yt-tapin-panel');
+    if (!panel) return;
+    const next = force === null ? panel.hidden : Boolean(force);
+    this.tapInOpen = next;
+    panel.hidden = !next;
+    if (next) {
+      this.refreshTapInPads();
+      this.renderTapInLog();
+      this.startTapInClockLoop();
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      this.stopTapInTimer();
+      if (this.tapInRafId) {
+        cancelAnimationFrame(this.tapInRafId);
+        this.tapInRafId = null;
+      }
+    }
+  }
+
+  getTapInClockSec() {
+    if (this.isPlaying && typeof this.getCurrentTime === 'function') {
+      const live = Number(this.getCurrentTime());
+      if (Number.isFinite(live) && live > 0) return live;
+    }
+    if (this.tapInTimerRunning) {
+      return this.tapInBaseSec + Math.max(0, (performance.now() - this.tapInStartedPerf) / 1000);
+    }
+    if (typeof this.getCurrentTime === 'function') {
+      const cur = Number(this.getCurrentTime());
+      if (Number.isFinite(cur) && cur > 0) return cur;
+    }
+    return this.tapInBaseSec;
+  }
+
+  toggleTapInTimer() {
+    if (this.tapInTimerRunning) {
+      this.stopTapInTimer();
+    } else {
+      this.tapInTimerRunning = true;
+      this.tapInStartedPerf = performance.now();
+      const btn = document.getElementById('btn-tapin-timer');
+      if (btn) {
+        btn.textContent = '⏸ Pause Clock';
+        btn.classList.add('is-active');
+      }
+      this.startTapInClockLoop();
+    }
+  }
+
+  stopTapInTimer() {
+    if (this.tapInTimerRunning) {
+      this.tapInBaseSec = this.getTapInClockSec();
+      this.tapInTimerRunning = false;
+    }
+    const btn = document.getElementById('btn-tapin-timer');
+    if (btn) {
+      btn.textContent = '⏱ Start Clock';
+      btn.classList.remove('is-active');
+    }
+  }
+
+  startTapInClockLoop() {
+    if (this.tapInRafId) return;
+    const tick = () => {
+      if (!this.tapInOpen) {
+        this.tapInRafId = null;
+        return;
+      }
+      const clockEl = document.getElementById('yt-tapin-clock');
+      if (clockEl) {
+        const sec = this.getTapInClockSec();
+        const mins = Math.floor(sec / 60);
+        const rem = (sec % 60).toFixed(1).padStart(4, '0');
+        clockEl.textContent = `${mins}:${rem}`;
+      }
+      this.tapInRafId = requestAnimationFrame(tick);
+    };
+    this.tapInRafId = requestAnimationFrame(tick);
+  }
+
+  refreshTapInPads() {
+    const mount = document.getElementById('yt-tapin-pads');
+    if (!mount) return;
+    const ctx = this.getCurrentKeyContext?.();
+    if (!ctx) return;
+    const opts = this.getChordOptions?.() || {};
+    const chords = getDiatonicChords(ctx, opts.voicingStyle || 'triads', {
+      difficulty: opts.difficulty || 'beginner',
+      capo: 0,
+      instrument: opts.instrument || ctx.instrument || 'guitar',
+    });
+
+    mount.innerHTML = '';
+    chords.forEach((ch, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `yt-tapin-pad func-${ch.func || 'tonic'}`;
+      btn.dataset.tapinIdx = String(idx);
+      btn.title = `Tap ${ch.symbol} (${ch.roman}) — shortcut key ${idx + 1}`;
+
+      const kbd = document.createElement('span');
+      kbd.className = 'tapin-pad-key';
+      kbd.textContent = String(idx + 1);
+      const roman = document.createElement('span');
+      roman.className = 'tapin-pad-roman';
+      roman.textContent = ch.roman || '';
+      const sym = document.createElement('strong');
+      sym.className = 'tapin-pad-sym';
+      sym.textContent = ch.soundingSymbol || ch.symbol;
+
+      btn.append(kbd, roman, sym);
+      btn.addEventListener('click', () => {
+        btn.classList.remove('is-tapped');
+        void btn.offsetWidth;
+        btn.classList.add('is-tapped');
+        this.recordTapInChord({
+          symbol: ch.soundingSymbol || ch.symbol,
+          roman: ch.roman,
+          func: ch.func,
+          rootPc: ch.rootPc,
+          quality: ch.quality,
+          chordPcs: ch.chordPcs,
+          chordToneNames: ch.chordToneNames,
+        });
+      });
+      mount.appendChild(btn);
+    });
+
+    // N.C. / Silence pad (shortcut 0)
+    const ncBtn = document.createElement('button');
+    ncBtn.type = 'button';
+    ncBtn.className = 'yt-tapin-pad is-nc-pad';
+    ncBtn.dataset.tapinNc = 'true';
+    ncBtn.title = 'Tap No Chord / Silence break — shortcut key 0';
+    const kbd = document.createElement('span');
+    kbd.className = 'tapin-pad-key';
+    kbd.textContent = '0';
+    const roman = document.createElement('span');
+    roman.className = 'tapin-pad-roman';
+    roman.textContent = 'Break';
+    const sym = document.createElement('strong');
+    sym.className = 'tapin-pad-sym';
+    sym.textContent = 'N.C.';
+    ncBtn.append(kbd, roman, sym);
+    ncBtn.addEventListener('click', () => {
+      this.recordTapInChord({ symbol: 'N.C.', isNoChord: true });
+    });
+    mount.appendChild(ncBtn);
+  }
+
+  recordTapInChord(chordSpec) {
+    // Auto-start internal clock if neither YouTube nor clock is running and user taps after first chord
+    if (!this.isPlaying && !this.tapInTimerRunning && this.tapInEvents.length === 0) {
+      this.toggleTapInTimer();
+    }
+    const nowSec = Math.max(0, Math.round(this.getTapInClockSec() * 100) / 100);
+    this.tapInEvents.push({
+      ...chordSpec,
+      time: nowSec,
+    });
+    this.renderTapInLog();
+    if (!chordSpec.isNoChord) {
+      const playable = this.hydrateChord(chordSpec) || chordSpec;
+      this.paintNowChord(playable, 'TAP-IN');
+      this.onChordChange?.(playable);
+    } else {
+      this.paintNoChord(null, 'TAP-IN', 'No Chord / Break');
+      this.onChordChange?.(null);
+    }
+  }
+
+  undoTapIn() {
+    if (!this.tapInEvents.length) return;
+    this.tapInEvents.pop();
+    this.renderTapInLog();
+  }
+
+  clearTapIn() {
+    this.tapInEvents = [];
+    this.stopTapInTimer();
+    this.tapInBaseSec = 0;
+    this.renderTapInLog();
+  }
+
+  renderTapInLog() {
+    const logEl = document.getElementById('yt-tapin-log');
+    const countEl = document.getElementById('yt-tapin-count');
+    const chordCount = this.tapInEvents.filter((e) => !e.isNoChord).length;
+    if (countEl) {
+      countEl.textContent = `${chordCount} chord${chordCount === 1 ? '' : 's'} tapped`;
+    }
+    if (!logEl) return;
+    logEl.innerHTML = '';
+    if (!this.tapInEvents.length) {
+      const empty = document.createElement('span');
+      empty.className = 'yt-tapin-empty';
+      empty.textContent = 'No chords tapped yet — tap any pad above to stamp the first change.';
+      logEl.appendChild(empty);
+      return;
+    }
+    this.tapInEvents.forEach((ev, idx) => {
+      const chip = document.createElement('span');
+      chip.className = `yt-tapin-chip ${ev.isNoChord ? 'is-nc' : `func-${ev.func || 'tonic'}`}`;
+      const ts = document.createElement('small');
+      ts.textContent = formatTime(ev.time);
+      const sym = document.createElement('strong');
+      sym.textContent = ev.isNoChord ? 'N.C.' : ev.symbol;
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'tapin-chip-del';
+      del.setAttribute('aria-label', `Remove ${ev.symbol} at ${formatTime(ev.time)}`);
+      del.textContent = '×';
+      del.addEventListener('click', () => {
+        this.tapInEvents.splice(idx, 1);
+        this.renderTapInLog();
+      });
+      chip.append(ts, sym, del);
+      logEl.appendChild(chip);
+    });
+    logEl.scrollLeft = logEl.scrollWidth;
+  }
+
+  async applyTapInTimeline() {
+    const chordEvents = this.tapInEvents.filter((e) => !e.isNoChord);
+    if (!chordEvents.length) {
+      this.setStatus('Tap at least one chord pad before applying to the timeline.', 'error');
+      return false;
+    }
+    this.stopTapInTimer();
+    const ctx = this.getCurrentKeyContext?.();
+    const keyId = ctx?.key?.id || 'C';
+    const focusMode = ctx?.focusMode || 'major';
+    const keyLabel = ctx?.headline || `${keyId} ${focusMode}`;
+    const ytDur = typeof this.getEffectiveDuration === 'function' ? Number(this.getEffectiveDuration()) : 0;
+
+    this.analysis = buildTimelineFromTapIns(this.tapInEvents, {
+      keyId,
+      focusMode,
+      keyLabel,
+      durationSec: Number.isFinite(ytDur) && ytDur > 0 ? ytDur : 0,
+    });
+    const neighborhood = buildKeyNeighborhood(keyId, focusMode);
+    this.analysis.baseKeyId = keyId;
+    this.analysis.baseFocusMode = focusMode;
+    this.analysis.baseKeyLabel = keyLabel;
+    this.analysis.activeModalOffset = neighborhood.initialOffset;
+
+    if (!this.videoMeta) {
+      this.videoMeta = {
+        id: 'tapin-scratch',
+        title: `Tap-In Scratchpad (${keyLabel})`,
+        uploader: 'Tap-In Chord Scratchpad',
+        duration: this.analysis.duration,
+      };
+    }
+
+    this.activeSegIdx = -1;
+    this.activeNoChordKey = null;
+    this.lastUpcomingKey = null;
+    this.renderAnalysisSummary();
+    this.renderTimeline();
+    this.updateChromaBars(this.analysis.chromaSummary);
+    this.updateSyncKeyButton();
+    if (this.analysis.segments.length) {
+      this.activateSegment(0);
+    }
+    this.updateRibbonPosition(0);
+    this.syncPlayheadUI();
+
+    if (VIDEO_ID_RE.test(String(this.videoMeta?.id || ''))) {
+      await this.persistTimeline(this.videoMeta, {
+        autoUpload: false,
+        force: true,
+        source: 'tap-in',
+        downloadFallback: false,
+      });
+    }
+    this.setStatus(
+      `Applied ${this.analysis.segments.length} tapped chord${this.analysis.segments.length === 1 ? '' : 's'} to the ribbon — click Save Timeline JSON to export anytime!`,
+      'ready'
+    );
+    return true;
   }
 
   showLiveAudioPrompt(show) {
@@ -1255,6 +1753,7 @@ export class YouTubeChordStudio {
     const nowCard = document.getElementById('yt-now-chord');
     if (nowCard) {
       nowCard.className = 'yt-chord-display';
+      this.applyUncertainCardUI(nowCard, null, null, false);
       nowCard.textContent = '';
       const lblEl = document.createElement('span');
       lblEl.className = 'yt-cd-label';
@@ -1286,7 +1785,8 @@ export class YouTubeChordStudio {
         const nextDiagramMount = document.createElement('div');
         nextDiagramMount.className = 'yt-cd-diagram';
         nextCard.append(lblEl, symEl, timeEl, nextDiagramMount);
-        if (Array.isArray(hydratedNext.frets) && (hydratedNext.frets.length === 6 || hydratedNext.frets.length === 4)) {
+        this.applyUncertainCardUI(nextCard, lblEl, hydratedNext, false);
+        if (hydratedNext.isPiano || (Array.isArray(hydratedNext.frets) && (hydratedNext.frets.length === 6 || hydratedNext.frets.length === 4))) {
           try {
             nextDiagramMount.appendChild(renderMiniChordSVG(hydratedNext));
           } catch {
@@ -1295,6 +1795,7 @@ export class YouTubeChordStudio {
         }
       } else {
         nextCard.className = 'yt-chord-display yt-next';
+        this.applyUncertainCardUI(nextCard, null, null, false);
         nextCard.textContent = '';
         const lblEl = document.createElement('span');
         lblEl.className = 'yt-cd-label';
@@ -1324,6 +1825,38 @@ export class YouTubeChordStudio {
     this.onChordChange?.(null);
   }
 
+  getScannerProfile() {
+    return this.getChordOptions?.()?.instrument === 'bass' ? 'bass' : 'guitar';
+  }
+
+  applyUncertainCardUI(cardEl, labelEl, chord, showHintLine = false) {
+    if (!cardEl) return;
+    if (chord?.uncertain) {
+      const tip = formatUncertaintyTooltip(chord);
+      cardEl.classList.add('is-uncertain');
+      if (cardEl.dataset) cardEl.dataset.uncertain = 'true';
+      cardEl.title = tip;
+      if (labelEl) {
+        const badge = document.createElement('span');
+        badge.className = 'yt-uncertain-badge';
+        badge.textContent = '?';
+        badge.title = tip;
+        badge.setAttribute?.('aria-label', tip || 'Uncertain chord');
+        labelEl.appendChild(badge);
+      }
+      if (showHintLine && chord.likelyDiatonic) {
+        const hint = document.createElement('span');
+        hint.className = 'yt-cd-uncertain';
+        hint.textContent = `Likely ${chord.likelyDiatonic}`;
+        cardEl.appendChild(hint);
+      }
+    } else {
+      cardEl.classList?.remove?.('is-uncertain');
+      if (cardEl.dataset) delete cardEl.dataset.uncertain;
+      cardEl.title = '';
+    }
+  }
+
   paintNowChord(chord, label = 'NOW') {
     const nowCard = document.getElementById('yt-now-chord');
     if (!nowCard || !chord) return;
@@ -1344,8 +1877,10 @@ export class YouTubeChordStudio {
     tonesEl.textContent = capoNote ? (baseTones ? `${capoNote} (${baseTones})` : capoNote) : baseTones;
     const diagramMount = document.createElement('div');
     diagramMount.className = 'yt-cd-diagram';
-    nowCard.append(lblEl, symEl, tonesEl, diagramMount);
-    if (Array.isArray(chord.frets) && (chord.frets.length === 6 || chord.frets.length === 4)) {
+    nowCard.append(lblEl, symEl, tonesEl);
+    this.applyUncertainCardUI(nowCard, lblEl, chord, true);
+    nowCard.appendChild(diagramMount);
+    if (chord.isPiano || (Array.isArray(chord.frets) && (chord.frets.length === 6 || chord.frets.length === 4))) {
       try {
         diagramMount.appendChild(renderMiniChordSVG(chord));
       } catch {
@@ -1358,10 +1893,16 @@ export class YouTubeChordStudio {
     if (!chord) return null;
     const keyCtx = this.getCurrentKeyContext?.();
     const chordOpts = this.getChordOptions?.() || {};
-    return ensurePlayableChord(chord, keyCtx, chordOpts) || {
+    const hydrated = ensurePlayableChord(chord, keyCtx, chordOpts) || {
       ...chord,
       chordPcs: normalizeChordPcs(chord.chordPcs, chord.rootPc, chord.quality),
     };
+    if (chord.uncertain) {
+      hydrated.uncertain = true;
+      if (chord.likelyDiatonic) hydrated.likelyDiatonic = chord.likelyDiatonic;
+      if (chord.uncertainReason) hydrated.uncertainReason = chord.uncertainReason;
+    }
+    return hydrated;
   }
 
   /**
@@ -1451,19 +1992,6 @@ export class YouTubeChordStudio {
     } = opts;
     if (!this.analysis?.segments?.length) return { saved: null, localCached: false, downloaded: false };
 
-    // Auto-clean transient <0.6s flickers and merge consecutive duplicate chords
-    const cleaned = cleanTimelineSegments(this.analysis.segments.map(serializeSegment), { minDuration: 0.6 });
-    if (Array.isArray(cleaned) && cleaned.length) {
-      this.analysis.segments = cleaned.map((seg) => reviveSegment(seg));
-      this.analysis.duration = Math.max(
-        this.analysis.duration || 0,
-        Number(this.analysis.segments[this.analysis.segments.length - 1].end) || 0
-      );
-      this.activeSegIdx = Math.min(this.activeSegIdx, this.analysis.segments.length - 1);
-      this.renderTimeline();
-      if (this.activeSegIdx >= 0) this.updateRibbonPosition(this.analysis.segments[this.activeSegIdx].start);
-    }
-
     // Infer key from accumulated Live Tab chroma when keyConfidence is still 0
     if ((Number(this.analysis.keyConfidence) || 0) === 0 && this.liveChromaFrames > 0 && this.liveChromaAccum) {
       const avgChroma = Array.from(this.liveChromaAccum, (v) => v / this.liveChromaFrames);
@@ -1500,6 +2028,24 @@ export class YouTubeChordStudio {
         this.renderAnalysisSummary();
         this.renderBarRails();
       }
+    }
+
+    // Auto-clean transient flickers using inferred BPM + locked key (TODO #56)
+    const cleaned = cleanTimelineSegments(this.analysis.segments.map(serializeSegment), {
+      minDuration: 0.6,
+      bpm: Number(this.analysis.bpm) || null,
+      keyId: this.analysis.keyId || null,
+      focusMode: this.analysis.focusMode || 'major',
+    });
+    if (Array.isArray(cleaned) && cleaned.length) {
+      this.analysis.segments = cleaned.map((seg) => reviveSegment(seg));
+      this.analysis.duration = Math.max(
+        this.analysis.duration || 0,
+        Number(this.analysis.segments[this.analysis.segments.length - 1].end) || 0
+      );
+      this.activeSegIdx = Math.min(this.activeSegIdx, this.analysis.segments.length - 1);
+      this.renderTimeline();
+      if (this.activeSegIdx >= 0) this.updateRibbonPosition(this.analysis.segments[this.activeSegIdx].start);
     }
 
     const body = this.timelinePayload(meta);
@@ -1541,17 +2087,17 @@ export class YouTubeChordStudio {
       const scansNote = serverScanCount && serverScanCount > 1 ? ` · ${serverScanCount} scans` : '';
       if (keptExisting) {
         this.setStatus(
-          `✓ Saved! Shared library already has a verified timeline for this song${scansNote}${localCached ? ' (your scan is cached locally)' : ''}.`,
+          `☁ Community library already has a verified/higher-quality chart for this song${scansNote}${localCached ? ' (your scan is cached locally)' : ''}.`,
           'ready'
         );
       } else if (autoUpload) {
         this.setStatus(
-          `✓ Auto-saved ${body.segments.length} chords to shared song library → ${savedPath}${scansNote} (ready for instant replay).`,
+          `☁ Shared! ${body.segments.length} chords auto-saved to the community library${scansNote} — everyone playing this song now gets them instantly.`,
           'ready'
         );
       } else {
         this.setStatus(
-          `✓ Saved! ${body.segments.length} chords written → ${savedPath}${scansNote}${localCached ? ' (also cached in browser)' : ''}.`,
+          `☁ Shared! ${body.segments.length} chords saved to the community library${scansNote}${localCached ? ' (also cached in browser)' : ''} — everyone playing this song now gets them instantly.`,
           'ready'
         );
       }
@@ -1936,6 +2482,7 @@ export class YouTubeChordStudio {
 
     this.analysis = analyzeAudioBuffer(audioBuffer, {
       vocalSuppression: this.vocalSuppressionEnabled,
+      instrumentProfile: this.getScannerProfile(),
     });
     if (this.analysis?.compositionStats && this.updateVocalBadge) {
       const cs = this.analysis.compositionStats;
@@ -2193,12 +2740,25 @@ export class YouTubeChordStudio {
       metaSpan.className = 'yt-seg-meta';
       const showRoman = width >= 96 && seg.roman && seg.roman !== 'chr';
       metaSpan.textContent = showRoman ? `${seg.roman} ${formatTime(start)}` : formatTime(start);
-      btn.append(fillEl, symSpan, metaSpan);
+      btn.append(fillEl, symSpan);
+      const uncertainTip = formatUncertaintyTooltip(seg);
+      if (seg.uncertain) {
+        btn.classList.add('is-uncertain');
+        if (btn.dataset) btn.dataset.uncertain = 'true';
+        const qBadge = document.createElement('span');
+        qBadge.className = 'yt-uncertain-badge';
+        qBadge.textContent = '?';
+        qBadge.title = uncertainTip;
+        qBadge.setAttribute?.('aria-label', uncertainTip || 'Uncertain chord');
+        btn.appendChild(qBadge);
+      }
+      btn.appendChild(metaSpan);
       const romanHint = seg.roman && seg.roman !== 'chr' ? ` · ${seg.roman}` : '';
       const capoHint = (seg.capo > 0 && seg.soundingSymbol && seg.soundingSymbol !== seg.symbol)
         ? ` [Capo ${seg.capo}, sounds ${seg.soundingSymbol}]`
         : '';
-      btn.title = `${seg.symbol}${capoHint}${romanHint} (${formatTime(start)} – ${formatTime(end)}) — Click to seek & target on fretboard`;
+      const baseTitle = `${seg.symbol}${capoHint}${romanHint} (${formatTime(start)} – ${formatTime(end)}) — Click to seek & target on fretboard`;
+      btn.title = uncertainTip ? `${baseTitle} · ${uncertainTip}` : baseTitle;
       btn.addEventListener('click', () => {
         this.seekTo(start);
         this.activateSegment(idx);
@@ -2444,7 +3004,8 @@ export class YouTubeChordStudio {
         const nextDiagramMount = document.createElement('div');
         nextDiagramMount.className = 'yt-cd-diagram';
         nextCard.append(lblEl, symEl, timeEl, nextDiagramMount);
-        if (Array.isArray(hydratedNext.frets) && (hydratedNext.frets.length === 6 || hydratedNext.frets.length === 4)) {
+        this.applyUncertainCardUI(nextCard, lblEl, hydratedNext, false);
+        if (hydratedNext.isPiano || (Array.isArray(hydratedNext.frets) && (hydratedNext.frets.length === 6 || hydratedNext.frets.length === 4))) {
           try {
             nextDiagramMount.appendChild(renderMiniChordSVG(hydratedNext));
           } catch {
@@ -2453,6 +3014,7 @@ export class YouTubeChordStudio {
         }
       } else {
         nextCard.className = 'yt-chord-display yt-next';
+        this.applyUncertainCardUI(nextCard, null, null, false);
         nextCard.textContent = '';
         const lblEl = document.createElement('span');
         lblEl.className = 'yt-cd-label';
@@ -2702,6 +3264,8 @@ export class YouTubeChordStudio {
         this.setStatus('No audio received — the “Also share tab audio” switch was left OFF. Click Live Tab Audio and turn it ON before clicking Share.', 'error');
         return false;
       }
+      // Sync YouTube player volume to studio setting (default 100%) for optimal FFT headroom
+      if (!this.muted && this.volume > 0) this.applyVolume?.();
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       this.tabCtx = new AudioCtx();
       if (this.tabCtx.state === 'suspended') {
@@ -2807,7 +3371,7 @@ export class YouTubeChordStudio {
         if (now - lastUpdate > 160) {
           lastUpdate = now;
           const keyCtx = this.getCurrentKeyContext();
-          const volumeGain = this.muted ? 1 : Math.max(0.15, (Number(this.volume) || 85) / 100);
+          const volumeGain = this.muted ? 1 : Math.max(0.15, (Number(this.volume) || 100) / 100);
           // Lower Live Tab floor (-45.0 LUFS, twilight -34.0 LUFS) because YouTube tab audio often arrives
           // around -28..-36 LUFS (e.g. quiet verses / lower player volume); wind & noise still fail flatness/contrast.
           const wantMelody = Boolean(this.isMelodyHintsEnabled?.());
@@ -2824,6 +3388,8 @@ export class YouTubeChordStudio {
               detectMelody: wantMelody,
               sideAnalyserNode: this.tabSideAnalyser,
               vocalSuppression: this.vocalSuppressionEnabled,
+              instrumentProfile: this.getScannerProfile(),
+              keyConfidence: Number(this.analysis?.keyConfidence) || 0,
             }
           );
           if (vocalMetrics && this.updateVocalBadge && now - lastMeterStatusAt >= 1800) {
@@ -2868,6 +3434,27 @@ export class YouTubeChordStudio {
               this.liveChromaAccum[i] += Number(chroma[i]) || 0;
             }
             this.liveChromaFrames += 1;
+            // Periodically refine live keyConfidence once enough frames accrue so the diatonic
+            // prior ramps up cleanly when the live key matches the active studio key (TODO #56).
+            if (
+              this.analysis
+              && this.liveChromaFrames >= 12
+              && this.liveChromaFrames % 12 === 0
+              && (Number(this.analysis.keyConfidence) || 0) < 0.75
+            ) {
+              const avgC = Array.from(this.liveChromaAccum, (v) => v / this.liveChromaFrames);
+              const detectedLive = detectKeyFromChroma(avgC);
+              if (
+                detectedLive?.keyId
+                && detectedLive.keyId === keyCtx?.key?.id
+                && (detectedLive.focusMode || 'major') === (keyCtx?.focusMode || 'major')
+              ) {
+                const liveConf = Math.max(0, Math.min(1, Number(detectedLive.score ?? 0)));
+                if (liveConf > (Number(this.analysis.keyConfidence) || 0)) {
+                  this.analysis.keyConfidence = liveConf;
+                }
+              }
+            }
           }
           this.updateChromaBars(chroma);
 

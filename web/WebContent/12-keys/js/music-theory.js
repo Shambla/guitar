@@ -1097,6 +1097,7 @@ export function getKeyContext(keyId, focusMode = 'major', instrument = 'guitar',
   const isMandolin = instrument === 'mandolin';
   const isBanjo = instrument === 'banjo';
   const isUkulele = instrument === 'ukulele';
+  const isPiano = instrument === 'piano';
   const activeStrings = getInstrumentStrings(instrument);
   const key = KEYS.find((k) => k.id === keyId) || KEYS[0];
   const mode = MODE_META[focusMode] || MODE_META.major;
@@ -1191,49 +1192,106 @@ export function getKeyContext(keyId, focusMode = 'major', instrument = 'guitar',
   else rawTab = buildModalTab(activeScale, 'guitar');
 
   const scaleLen = activeScale.length || 7;
-  const scaleSequence = rawTab.map(([stringNumber, fret], seqIdx) => {
-    const midi = getMidi(stringNumber, fret, instrument);
-    const pc = midi % 12;
-    const info = pcMap.get(pc);
-    const degreeIndex = seqIdx % scaleLen;
-    const fallbackFn = getDegreeFunction(degreeIndex, focusMode, colorRule);
-    // Guitar sounds 1 octave below written; Bass 2 octaves below; Mandolin & Ukulele sound AT written treble pitch
-    const staffMidi = isBass ? midi + 12 : ((isMandolin || isUkulele) ? midi - 12 : midi);
-    return {
-      seqIdx,
-      stringNumber,
-      fret,
-      midi,
-      pc,
-      spelling: info ? info.spelling : activeScale[degreeIndex],
-      display: info ? info.display : formatDisplayNote(activeScale[degreeIndex]),
-      degreeIndex,
-      degreeLabel: degreeLabels[degreeIndex],
-      func: info ? info.func : fallbackFn,
-      funcShort: info ? info.funcShort : FUNCTION_META[fallbackFn].short,
-      isActiveRoot: degreeIndex === 0,
-      isRelativeRoot: info ? info.isRelativeRoot : false,
-      isModalColorTone: info ? info.isModalColorTone : Boolean(signatureDegree && degreeIndex === signatureDegree.degreeIndex),
-      needsExplicitAccidental: Boolean(info?.needsExplicitAccidental),
-      explicitAccidental: info?.explicitAccidental || '',
-      staffStep: getWrittenStaffStep(staffMidi, info ? info.spelling : activeScale[degreeIndex]),
-    };
-  });
+  let scaleSequence;
+  if (isPiano) {
+    const rootPc = noteNameToPitchClass(activeScale[0]);
+    const startMidi = 60 + rootPc; // C4..B4 tonic
+    const pianoMidis = [startMidi];
+    let prev = startMidi;
+    for (let i = 1; i <= scaleLen; i += 1) {
+      const targetPc = noteNameToPitchClass(activeScale[i % scaleLen]);
+      let next = prev + 1;
+      while (next % 12 !== targetPc) next += 1;
+      pianoMidis.push(next);
+      prev = next;
+    }
+    scaleSequence = pianoMidis.map((midi, seqIdx) => {
+      const pc = midi % 12;
+      const info = pcMap.get(pc);
+      const degreeIndex = seqIdx % scaleLen;
+      const fallbackFn = getDegreeFunction(degreeIndex, focusMode, colorRule);
+      // Piano sounds at written treble pitch (compensate for getWrittenStaffStep's +12 guitar transposition)
+      const staffMidi = midi - 12;
+      return {
+        seqIdx,
+        stringNumber: 1,
+        fret: Math.max(0, midi - 48),
+        midi,
+        pc,
+        spelling: info ? info.spelling : activeScale[degreeIndex],
+        display: info ? info.display : formatDisplayNote(activeScale[degreeIndex]),
+        degreeIndex,
+        degreeLabel: degreeLabels[degreeIndex],
+        func: info ? info.func : fallbackFn,
+        funcShort: info ? info.funcShort : FUNCTION_META[fallbackFn].short,
+        isActiveRoot: degreeIndex === 0,
+        isRelativeRoot: info ? info.isRelativeRoot : false,
+        isModalColorTone: info ? info.isModalColorTone : Boolean(signatureDegree && degreeIndex === signatureDegree.degreeIndex),
+        needsExplicitAccidental: Boolean(info?.needsExplicitAccidental),
+        explicitAccidental: info?.explicitAccidental || '',
+        staffStep: getWrittenStaffStep(staffMidi, info ? info.spelling : activeScale[degreeIndex]),
+      };
+    });
+  } else {
+    scaleSequence = rawTab.map(([stringNumber, fret], seqIdx) => {
+      const midi = getMidi(stringNumber, fret, instrument);
+      const pc = midi % 12;
+      const info = pcMap.get(pc);
+      const degreeIndex = seqIdx % scaleLen;
+      const fallbackFn = getDegreeFunction(degreeIndex, focusMode, colorRule);
+      // Guitar sounds 1 octave below written; Bass 2 octaves below; Mandolin & Ukulele sound AT written treble pitch
+      const staffMidi = isBass ? midi + 12 : ((isMandolin || isUkulele) ? midi - 12 : midi);
+      return {
+        seqIdx,
+        stringNumber,
+        fret,
+        midi,
+        pc,
+        spelling: info ? info.spelling : activeScale[degreeIndex],
+        display: info ? info.display : formatDisplayNote(activeScale[degreeIndex]),
+        degreeIndex,
+        degreeLabel: degreeLabels[degreeIndex],
+        func: info ? info.func : fallbackFn,
+        funcShort: info ? info.funcShort : FUNCTION_META[fallbackFn].short,
+        isActiveRoot: degreeIndex === 0,
+        isRelativeRoot: info ? info.isRelativeRoot : false,
+        isModalColorTone: info ? info.isModalColorTone : Boolean(signatureDegree && degreeIndex === signatureDegree.degreeIndex),
+        needsExplicitAccidental: Boolean(info?.needsExplicitAccidental),
+        explicitAccidental: info?.explicitAccidental || '',
+        staffStep: getWrittenStaffStep(staffMidi, info ? info.spelling : activeScale[degreeIndex]),
+      };
+    });
+  }
 
   const fretboardNotes = [];
-  for (const s of activeStrings) {
-    const startFret = s.startFret || 0;
-    for (let fret = startFret; fret <= FRET_COUNT; fret += 1) {
-      const midi = getStringFretMidi(s, fret);
+  if (isPiano) {
+    for (let midi = 48; midi <= 72; midi += 1) {
       const pc = midi % 12;
       const info = pcMap.get(pc);
       if (info) {
         fretboardNotes.push({
-          stringNumber: s.number,
-          fret,
+          stringNumber: 1,
+          fret: midi - 48,
           midi,
           ...info,
         });
+      }
+    }
+  } else {
+    for (const s of activeStrings) {
+      const startFret = s.startFret || 0;
+      for (let fret = startFret; fret <= FRET_COUNT; fret += 1) {
+        const midi = getStringFretMidi(s, fret);
+        const pc = midi % 12;
+        const info = pcMap.get(pc);
+        if (info) {
+          fretboardNotes.push({
+            stringNumber: s.number,
+            fret,
+            midi,
+            ...info,
+          });
+        }
       }
     }
   }
@@ -1256,7 +1314,7 @@ export function getKeyContext(keyId, focusMode = 'major', instrument = 'guitar',
     modeLegend,
     signatureDegree,
     signaturePc,
-    instrument: isBass ? 'bass' : (isMandolin ? 'mandolin' : (isBanjo ? 'banjo' : (isUkulele ? 'ukulele' : 'guitar'))),
+    instrument: isPiano ? 'piano' : (isBass ? 'bass' : (isMandolin ? 'mandolin' : (isBanjo ? 'banjo' : (isUkulele ? 'ukulele' : 'guitar')))),
     strings: activeStrings,
     modeMeta: mode,
     modalRootDisplay,

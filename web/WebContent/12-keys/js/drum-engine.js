@@ -298,6 +298,100 @@ export class DrumEngine {
     return true;
   }
 
+  /**
+   * Audition a custom multi-bar percussion transcription or rudiment (TODO #57 Beta).
+   * Loops `bars` (`[{ bar, steps: [{ s, v, g }] }]`) at `bpm`, firing `onStep({ bar, barNum, step })`
+   * synced to the Web Audio lookahead clock so the SVG drum score highlights each beat live.
+   */
+  startCustomBars(bars, { bpm, stepsPerBar = 16, onStep } = {}) {
+    this.stop();
+    const safeBars = Array.isArray(bars) ? bars.filter((b) => b && Array.isArray(b.steps)) : [];
+    if (!safeBars.length) return false;
+    if (bpm) this.setBpm(bpm);
+    const stepCount = Number(stepsPerBar) === 12 ? 12 : 16;
+
+    const bus = this.ensureBus();
+    if (!bus) return false;
+    if (bus.ctx.state === 'suspended') {
+      bus.ctx.resume().catch(() => {});
+    }
+
+    this.isRunning = true;
+    this.currentStep = 0;
+    this.currentBar = 0;
+    this.lastScheduledTime = bus.ctx.currentTime;
+    this.nextStepTime = bus.ctx.currentTime + 0.04;
+
+    const lookaheadSec = 0.11;
+    const tickMs = 25;
+
+    const scheduleCustom = () => {
+      if (!this.isRunning) return;
+      if (bus.ctx.state === 'suspended') {
+        bus.ctx.resume().catch(() => {});
+        return;
+      }
+      const now = bus.ctx.currentTime;
+      if (now - this.nextStepTime > 0.25) {
+        this.nextStepTime = now + 0.02;
+      }
+      const stepSec = stepCount === 12 ? (60 / this.bpm / 3) : (60 / this.bpm / 4);
+      while (this.nextStepTime < now + lookaheadSec) {
+        const barIdx = this.currentBar % safeBars.length;
+        const barObj = safeBars[barIdx];
+        const barNum = barObj.bar ?? (barIdx + 1);
+        const step = this.currentStep;
+        const hitTime = this.nextStepTime;
+        this.lastScheduledTime = Math.max(this.lastScheduledTime || 0, hitTime);
+
+        const voices = [];
+        if (this.volume > 0.001 && !this.guitarAudio?.muted) {
+          for (let i = 0; i < barObj.steps.length; i += 1) {
+            const hit = barObj.steps[i];
+            if (hit.s !== step) continue;
+            voices.push(hit.v);
+            const vel = hit.accent ? Math.min(1.0, hit.g ?? 0.96) : (hit.g ?? 0.65);
+
+            if (hit.grace === 'flam') {
+              this.triggerVoice(hit.v, Math.max(now, hitTime - 0.026), vel * 0.36);
+              this.triggerVoice(hit.v, hitTime, vel);
+            } else if (hit.grace === 'drag') {
+              this.triggerVoice(hit.v, Math.max(now, hitTime - 0.052), vel * 0.32);
+              this.triggerVoice(hit.v, Math.max(now, hitTime - 0.026), vel * 0.34);
+              this.triggerVoice(hit.v, hitTime, vel);
+            } else if (hit.diddle) {
+              this.triggerVoice(hit.v, hitTime, vel);
+              this.triggerVoice(hit.v, hitTime + stepSec * 0.5, vel * 0.9);
+            } else if (hit.buzz) {
+              this.triggerVoice(hit.v, hitTime, vel * 0.9);
+              this.triggerVoice(hit.v, hitTime + stepSec * 0.24, vel * 0.68);
+              this.triggerVoice(hit.v, hitTime + stepSec * 0.48, vel * 0.52);
+              this.triggerVoice(hit.v, hitTime + stepSec * 0.72, vel * 0.38);
+            } else {
+              this.triggerVoice(hit.v, hitTime, vel);
+            }
+          }
+        }
+        if (typeof onStep === 'function') {
+          const delayMs = Math.max(0, (hitTime - bus.ctx.currentTime) * 1000);
+          setTimeout(() => {
+            if (this.isRunning) onStep({ bar: barIdx, barNum, step, voices });
+          }, delayMs);
+        }
+        this.nextStepTime += stepSec;
+        this.currentStep += 1;
+        if (this.currentStep >= stepCount) {
+          this.currentStep = 0;
+          this.currentBar += 1;
+        }
+      }
+    };
+
+    scheduleCustom();
+    this.timerId = setInterval(scheduleCustom, tickMs);
+    return true;
+  }
+
   stop() {
     this.isRunning = false;
     this.lastScheduledTime = 0;
@@ -501,6 +595,49 @@ export class DrumEngine {
       pg.connect(out);
       ping.start(time);
       ping.stop(time + 0.16);
+      return;
+    }
+
+    if (voice === 'tom1' || voice === 'tom2' || voice === 'floor') {
+      const startHz = voice === 'tom1' ? (lofi ? 155 : 178) : voice === 'tom2' ? (lofi ? 118 : 136) : (lofi ? 84 : 96);
+      const endHz = voice === 'tom1' ? 108 : voice === 'tom2' ? 84 : 58;
+      const decay = voice === 'floor' ? 0.30 : 0.22;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(startHz, time);
+      osc.frequency.exponentialRampToValueAtTime(endHz, time + decay * 0.65);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(velocity * 0.72, time + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0008, time + decay);
+      osc.connect(g);
+      g.connect(out);
+      osc.start(time);
+      osc.stop(time + decay + 0.02);
+      return;
+    }
+
+    if (voice === 'crash') {
+      const noise = ctx.createBufferSource();
+      noise.buffer = this.noiseBuffer;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = lofi ? 3200 : 4200;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = lofi ? 5200 : 6800;
+      bp.Q.value = 0.6;
+      const dur = lofi ? 0.38 : 0.52;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(velocity * 0.32, time + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+      noise.connect(hp);
+      hp.connect(bp);
+      bp.connect(g);
+      g.connect(out);
+      noise.start(time);
+      noise.stop(time + dur + 0.03);
       return;
     }
 

@@ -13,7 +13,7 @@ import {
   SHARP_NAMES,
   FLAT_NAMES,
   getCapoKeyContext,
-} from './music-theory.js?v=53';
+} from './music-theory.js?v=63';
 
 // Open MIDI pitches ordered Low E (string 6) -> High E (string 1)
 const OPEN_MIDIS_6_TO_1 = [40, 45, 50, 55, 59, 64];
@@ -1458,6 +1458,58 @@ export function buildUkuleleVoicings(rootPc, quality) {
   return candidates;
 }
 
+/**
+ * Build idiomatic close-position & inverted Piano chord voicings (C3..C5 concert pitch).
+ */
+export function buildPianoVoicings(rootPc, quality = 'maj') {
+  const normRoot = ((Math.round(Number(rootPc) || 0) % 12) + 12) % 12;
+  const intervals = CHORD_INTERVALS[quality] || CHORD_INTERVALS.maj;
+  const chordPcs = new Set(intervals.map((iv) => (normRoot + iv) % 12));
+  const suffix = QUALITY_SUFFIX[quality] ?? '';
+
+  // Base root in C3..B3 (MIDI 48..59) so 9ths/11ths/13ths stay comfortably within C3..C5
+  const baseRootMidi = 48 + normRoot;
+  const rootMidis = [];
+  for (let i = 0; i < intervals.length; i += 1) {
+    let m = baseRootMidi + intervals[i];
+    if (i > 0 && m <= rootMidis[rootMidis.length - 1]) {
+      while (m <= rootMidis[rootMidis.length - 1]) m += 12;
+    }
+    if (m <= 76) rootMidis.push(m);
+  }
+  if (!rootMidis.length) rootMidis.push(baseRootMidi);
+
+  const makeVoicing = (midis, label) => ({
+    frets: [],
+    baseFret: 1,
+    centerFret: 0,
+    midis: [...midis].sort((a, b) => a - b),
+    chordPcs: new Set(chordPcs),
+    rootPc: normRoot,
+    shapeRootPc: normRoot,
+    isBass: false,
+    isMandolin: false,
+    isBanjo: false,
+    isUkulele: false,
+    isPiano: true,
+    stringCount: 0,
+    positionLabel: label,
+    voicingSuffix: suffix,
+  });
+
+  const voicings = [makeVoicing(rootMidis, 'Piano Root')];
+  if (rootMidis.length >= 3) {
+    const inv1 = [...rootMidis.slice(1), rootMidis[0] + 12].filter((m) => m <= 76);
+    if (inv1.length >= 2) voicings.push(makeVoicing(inv1, 'Piano 1st Inv'));
+  }
+  const upperRoot = normRoot <= 7 ? 60 + normRoot : 48 + normRoot;
+  const upperMidis = intervals.map((iv) => upperRoot + iv).filter((m) => m <= 76);
+  if (upperMidis.length >= 2 && upperMidis.join(',') !== rootMidis.join(',')) {
+    voicings.push(makeVoicing(upperMidis, 'Piano Upper'));
+  }
+  return voicings;
+}
+
 export function getDiatonicChords(ctx, voicingStyle = 'triads', options = {}) {
   const {
     difficulty = 'beginner',
@@ -1471,7 +1523,8 @@ export function getDiatonicChords(ctx, voicingStyle = 'triads', options = {}) {
   const isMandolin = instrument === 'mandolin';
   const isBanjo = instrument === 'banjo';
   const isUkulele = instrument === 'ukulele';
-  const safeCapo = Math.max(0, Math.min(7, Math.round(Number(capo) || 0)));
+  const isPiano = instrument === 'piano';
+  const safeCapo = isPiano ? 0 : Math.max(0, Math.min(7, Math.round(Number(capo) || 0)));
   const shapeCtx = (safeCapo > 0 && ctx?.key?.id)
     ? getCapoKeyContext(ctx.key.id, ctx.focusMode, safeCapo, instrument, { colorRule })
     : ctx;
@@ -1495,15 +1548,17 @@ export function getDiatonicChords(ctx, voicingStyle = 'triads', options = {}) {
     const shapeRootPc = noteNameToPitchClass(shapeSpelling);
 
     const func = activeFuncs[idx] || modeSpec.funcs[idx];
-    const rawVoicings = isBass
-      ? buildBassVoicings(shapeRootPc, item.quality)
-      : (isMandolin
-        ? buildMandolinVoicings(shapeRootPc, item.quality)
-        : (isBanjo
-          ? buildBanjoVoicings(shapeRootPc, item.quality)
-          : (isUkulele
-            ? buildUkuleleVoicings(shapeRootPc, item.quality)
-            : buildGuitarVoicings(shapeRootPc, item.quality, difficulty))));
+    const rawVoicings = isPiano
+      ? buildPianoVoicings(shapeRootPc, item.quality)
+      : (isBass
+        ? buildBassVoicings(shapeRootPc, item.quality)
+        : (isMandolin
+          ? buildMandolinVoicings(shapeRootPc, item.quality)
+          : (isBanjo
+            ? buildBanjoVoicings(shapeRootPc, item.quality)
+            : (isUkulele
+              ? buildUkuleleVoicings(shapeRootPc, item.quality)
+              : buildGuitarVoicings(shapeRootPc, item.quality, difficulty)))));
     const voicings = safeCapo > 0
       ? rawVoicings.map((v) => ({
         ...v,
@@ -1684,6 +1739,9 @@ function svgEl(tag, attrs = {}, text = null) {
  * render as dashed circles.
  */
 export function renderMiniChordSVG(chord) {
+  if (chord?.isPiano) {
+    return renderMiniPianoChordSVG(chord);
+  }
   const isMandolin = Boolean(chord?.isMandolin);
   const isBanjo = Boolean(chord?.isBanjo);
   const isUkulele = Boolean(chord?.isUkulele);
@@ -1809,6 +1867,127 @@ export function renderMiniChordSVG(chord) {
   return svg;
 }
 
+const MINI_PIANO_WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
+const MINI_PIANO_BLACK_OFFSETS = [
+  { pc: 1, afterWhite: 0 },
+  { pc: 3, afterWhite: 1 },
+  { pc: 6, afterWhite: 3 },
+  { pc: 8, afterWhite: 4 },
+  { pc: 10, afterWhite: 5 },
+];
+
+/**
+ * Render a crisp compact 2-octave mini Piano chord keyboard SVG.
+ * Highlights active chord keys in functional harmony color with a solid root dot.
+ */
+function renderMiniPianoChordSVG(chord) {
+  const w = 116;
+  const h = 68;
+  const padX = 5;
+  const padY = 8;
+  const whiteCount = 14; // 2 octaves (C..B x 2)
+  const keyW = (w - padX * 2) / whiteCount;
+  const whiteH = h - padY * 2;
+  const blackW = keyW * 0.66;
+  const blackH = whiteH * 0.6;
+
+  const rawMidis = Array.isArray(chord?.midis) && chord.midis.length
+    ? chord.midis.map((m) => Math.round(Number(m))).filter((m) => Number.isFinite(m))
+    : [];
+  const rootPc = Number.isFinite(chord?.rootPc) ? ((Math.round(chord.rootPc) % 12) + 12) % 12 : 0;
+  const chordPcs = chord?.chordPcs instanceof Set
+    ? chord.chordPcs
+    : new Set(Array.isArray(chord?.chordPcs) ? chord.chordPcs : [rootPc]);
+
+  const minMidi = rawMidis.length ? Math.min(...rawMidis) : (48 + rootPc);
+  const baseOctaveMidi = Math.floor(minMidi / 12) * 12;
+  const activeMidis = new Set(
+    rawMidis.length
+      ? rawMidis.map((m) => {
+        let shifted = m;
+        while (shifted < baseOctaveMidi) shifted += 12;
+        while (shifted >= baseOctaveMidi + 24) shifted -= 12;
+        return shifted;
+      })
+      : [...chordPcs].map((pc) => {
+        const diff = (pc - rootPc + 12) % 12;
+        return baseOctaveMidi + rootPc + diff;
+      })
+  );
+
+  const svg = svgEl('svg', {
+    class: `mini-chord-svg mini-piano-svg func-${chord.func || 'tonic'} is-piano-chord`,
+    viewBox: `0 0 ${w} ${h}`,
+    'aria-hidden': 'true',
+  });
+
+  // Outer piano frame
+  svg.appendChild(svgEl('rect', {
+    x: padX - 1,
+    y: padY - 1,
+    width: w - padX * 2 + 2,
+    height: whiteH + 2,
+    rx: 3,
+    class: 'mp-frame',
+  }));
+
+  // Draw 14 white keys first
+  for (let oct = 0; oct < 2; oct += 1) {
+    for (let wi = 0; wi < 7; wi += 1) {
+      const idx = oct * 7 + wi;
+      const pc = MINI_PIANO_WHITE_PCS[wi];
+      const midi = baseOctaveMidi + oct * 12 + pc;
+      const isPressed = activeMidis.has(midi);
+      const isRoot = isPressed && pc === rootPc;
+      const x = padX + idx * keyW;
+      svg.appendChild(svgEl('rect', {
+        x,
+        y: padY,
+        width: keyW,
+        height: whiteH,
+        rx: 1.2,
+        class: `mp-white-key${isPressed ? ' is-pressed' : ''}${isRoot ? ' is-root-key' : ''}`,
+      }));
+      if (isPressed) {
+        svg.appendChild(svgEl('circle', {
+          cx: x + keyW / 2,
+          cy: padY + whiteH - 8,
+          r: isRoot ? 3.2 : 2.6,
+          class: `mc-dot${isRoot ? ' is-piano-root' : ' is-piano-tone'}`,
+        }));
+      }
+    }
+  }
+
+  // Draw 10 black keys on top
+  for (let oct = 0; oct < 2; oct += 1) {
+    for (const bk of MINI_PIANO_BLACK_OFFSETS) {
+      const midi = baseOctaveMidi + oct * 12 + bk.pc;
+      const isPressed = activeMidis.has(midi);
+      const isRoot = isPressed && bk.pc === rootPc;
+      const x = padX + (oct * 7 + bk.afterWhite + 1) * keyW - blackW / 2;
+      svg.appendChild(svgEl('rect', {
+        x,
+        y: padY,
+        width: blackW,
+        height: blackH,
+        rx: 1.1,
+        class: `mp-black-key${isPressed ? ' is-pressed' : ''}${isRoot ? ' is-root-key' : ''}`,
+      }));
+      if (isPressed) {
+        svg.appendChild(svgEl('circle', {
+          cx: x + blackW / 2,
+          cy: padY + blackH - 6.5,
+          r: isRoot ? 2.7 : 2.2,
+          class: `mc-dot${isRoot ? ' is-piano-root' : ' is-piano-tone'}`,
+        }));
+      }
+    }
+  }
+
+  return svg;
+}
+
 /**
  * Normalize detector / JSON chord objects so fretboard targeting + mini diagrams work.
  * Live Tab and saved timelines often have names/tones but no frets or a non-Set chordPcs.
@@ -1860,8 +2039,9 @@ export function ensurePlayableChord(raw, ctx, options = {}) {
   const isMandolin = instrument === 'mandolin';
   const isBanjo = instrument === 'banjo';
   const isUkulele = instrument === 'ukulele';
-  const expectedStrings = (isBass || isMandolin || isBanjo || isUkulele) ? 4 : 6;
-  const safeCapo = Math.max(0, Math.min(7, Math.round(Number(capo) || 0)));
+  const isPiano = instrument === 'piano';
+  const expectedStrings = isPiano ? 0 : ((isBass || isMandolin || isBanjo || isUkulele) ? 4 : 6);
+  const safeCapo = isPiano ? 0 : Math.max(0, Math.min(7, Math.round(Number(capo) || 0)));
   const rawQuality = raw.rawQuality || raw.quality || 'maj';
   const quality = rawQuality;
   const soundingRootPc = Number.isFinite(raw.soundingRootPc)
@@ -1915,6 +2095,7 @@ export function ensurePlayableChord(raw, ctx, options = {}) {
       isMandolin,
       isBanjo,
       isUkulele,
+      isPiano,
       stringCount: expectedStrings,
       quality: raw.quality || quality,
       chordPcs: new Set(activePcs),
@@ -1966,6 +2147,7 @@ export function ensurePlayableChord(raw, ctx, options = {}) {
         isMandolin,
         isBanjo,
         isUkulele,
+        isPiano,
         stringCount: expectedStrings,
         quality: match.quality,
         chordPcs: activeChordPcs,
@@ -1988,15 +2170,17 @@ export function ensurePlayableChord(raw, ctx, options = {}) {
     }
   }
 
-  const voicings = isBass
-    ? buildBassVoicings(shapeRootPc, quality)
-    : (isMandolin
-      ? buildMandolinVoicings(shapeRootPc, quality)
-      : (isBanjo
-        ? buildBanjoVoicings(shapeRootPc, quality)
-        : (isUkulele
-          ? buildUkuleleVoicings(shapeRootPc, quality)
-          : buildGuitarVoicings(shapeRootPc, quality, difficulty))));
+  const voicings = isPiano
+    ? buildPianoVoicings(shapeRootPc, quality)
+    : (isBass
+      ? buildBassVoicings(shapeRootPc, quality)
+      : (isMandolin
+        ? buildMandolinVoicings(shapeRootPc, quality)
+        : (isBanjo
+          ? buildBanjoVoicings(shapeRootPc, quality)
+          : (isUkulele
+            ? buildUkuleleVoicings(shapeRootPc, quality)
+            : buildGuitarVoicings(shapeRootPc, quality, difficulty)))));
   const voicing = voicings[0];
   if (!voicing) {
     return {
@@ -2010,6 +2194,7 @@ export function ensurePlayableChord(raw, ctx, options = {}) {
       isMandolin,
       isBanjo,
       isUkulele,
+      isPiano,
       stringCount: expectedStrings,
       quality,
       chordPcs: new Set(chordPcs),
@@ -2037,6 +2222,7 @@ export function ensurePlayableChord(raw, ctx, options = {}) {
     isMandolin,
     isBanjo,
     isUkulele,
+    isPiano,
     stringCount: expectedStrings,
     quality,
     symbol: `${shapeRootDisplay}${suffix}`,
