@@ -101,6 +101,21 @@ The above seems to be done but worth double checking.
 46. Scanning brain should be a bit simplified for beginner mode? Seems like it over thinks it a bit and overly analyzes the chords, with more key changes than the original song. 
 47. Bass was just incorporated. 
 48 Trying to make NoteSmith UI better with more symbols and visuals.
+49. TODO /SEO audit. DONE
+
+Other website things: Free PDF marketing. 
+50. Free PDF marketing
+51. Starting a mailing list. 
+52. Mobile versions on everything really needs to be vetted. 
+53. Crypto tax software?
+54. Spotify
+55. Youtube Kids?
+56. Chord dectector still a bit too sensitive? It should be back tested with heavier assumptions that the chord progression will stick the the established key. For example, on Santeria by Sublime a lot of E minor chords kept coming up even though E Major is probably the answer, so it made me think, are we removing vocals at all or at 100% or what is the situation with that. If we code a way to give weight to IN key chords, then a song with the first chord being G# minor would have a strong guess for E Major, and would have to be proven STRONGLY that E minor did indeed happen. However E minor isn't completely wrong, there is a high chance that the singer is singing G naturals to be bluesy, but I don't think a G natural ever happens in the guitar playing. Or if that all is too difficult to pull of live, we have some sort of clean up function afterwards that cleans up silly guesses, an E minor chord for .25 beats with a song with a starting chord of G# minor sounds MOST LIKELY like a wrong answer right off the bat without even hearing it. Any other ways you can think to improve the scanner? Also maybe each instrument should have it's own scanner, dont know if bass would benefit from a different way of thinking about things. 
+57. Drums? If scanner doesn't work well we can still train on common beats and rudiaments. An SVG drum kit would be cooll if we could somehow incorporate that. 
+58. Ask about lookahead?
+https://github.com/gohugoio/hugo
+https://github.com/givanz/VvvebJs
+https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 
 
 36. Bill Muri - Country example
