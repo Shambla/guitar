@@ -1,5 +1,60 @@
 [
   {
+    "id": "all-over-the-world-am-1745284",
+    "title": "All Over The World (arr. Brian Streckfus)",
+    "composer": "The Seekers",
+    "difficulty": "Intermediate",
+    "category": "popular",
+    "price": "Check listing",
+    "preview_url": "",
+    "sheet_music_direct_url": "",
+    "preview_image": "img/sheet.png"
+  },
+  {
+    "id": "belta-poi-che-tassenti-am-1751584",
+    "title": "Beltà poi che t'assenti - Arranged for Guitar",
+    "composer": "Carlo Gesualdo",
+    "difficulty": "Intermediate",
+    "category": "early classical",
+    "price": "Check listing",
+    "preview_url": "",
+    "sheet_music_direct_url": "",
+    "preview_image": "img/sheet.png"
+  },
+  {
+    "id": "christmas-songbook-public-domain-carols-classics-am-1762057",
+    "title": "Christmas Songbook: Public Domain Carols & Classics for Guitar",
+    "composer": "Traditional",
+    "difficulty": "Beginner",
+    "category": "holiday",
+    "price": "Check listing",
+    "preview_url": "",
+    "sheet_music_direct_url": "",
+    "preview_image": "img/sheet.png"
+  },
+  {
+    "id": "gnossienne-no-2-am-1762124",
+    "title": "Gnossienne No. 2 - Arranged for Guitar",
+    "composer": "Erik Satie",
+    "difficulty": "Intermediate",
+    "category": "classical",
+    "price": "Check listing",
+    "preview_url": "",
+    "sheet_music_direct_url": "",
+    "preview_image": "img/sheet.png"
+  },
+  {
+    "id": "o-christmas-tree-o-tannenbaum-am-1760185",
+    "title": "O Christmas Tree (O Tannenbaum) (arr. Brian Streckfus)",
+    "composer": "Traditional",
+    "difficulty": "Beginner",
+    "category": "holiday",
+    "price": "Check listing",
+    "preview_url": "",
+    "sheet_music_direct_url": "",
+    "preview_image": "img/sheet.png"
+  },
+  {
     "id": "silent-night-smd-2320031",
     "title": "Silent Night (arr. Brian Streckfus)",
     "composer": "Franz Xaver Gruber, Joseph Mohr",
