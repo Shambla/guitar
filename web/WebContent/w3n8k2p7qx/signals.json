@@ -1,5 +1,22 @@
 [
   {
+    "action": "buy",
+    "symbol": "ADA/USD",
+    "quantity": 1.0,
+    "price": 0.12489,
+    "source": "python_crypto_version_one:ADA/USD",
+    "note": "crypto v1 invert: entry_long → FRM cover | long 2 bullHalving | long2 cautious ADX|TTM (signalBar2) | branch=crypto_short_cover | brain=python_crypto_version_one | asset=crypto",
+    "timestamp": "2026-12-29T04:00:00",
+    "received_at": "2026-12-29T05:10:25.013537Z",
+    "id": "2026-12-29T05:10:25.013537Z-ADA/USD-buy",
+    "branch": "crypto_short_cover",
+    "brain": "python_crypto_version_one",
+    "asset_class": "crypto",
+    "exchange": "futures",
+    "event_id": "148980d0-a016-4bb3-9eec-f884110b860d",
+    "bus_ts": "2026-12-29T05:10:24.948903Z"
+  },
+  {
     "action": "info",
     "symbol": "XLK",
     "price": 167.55999755859375,
