@@ -1,5 +1,21 @@
 [
   {
+    "action": "sell",
+    "symbol": "BTC/USD",
+    "quantity": 100.0,
+    "price": 49088.28,
+    "source": "python_crypto_version_one:BTC/USD",
+    "note": "TP exit 2 — ADX mega (signalBar4) | trend exit — ADX short + mega-short path / soft PnL (signalBar4); not divergences | branch=close1 | brain=python_crypto_version_one | asset=crypto",
+    "timestamp": "2026-12-29T03:00:00",
+    "received_at": "2026-12-29T04:07:02.264058Z",
+    "id": "2026-12-29T04:07:02.264058Z-BTC/USD-sell",
+    "branch": "close1",
+    "brain": "python_crypto_version_one",
+    "asset_class": "crypto",
+    "event_id": "d5f9989c-ed95-4048-9ed0-ec8c54d679f1",
+    "bus_ts": "2026-12-29T04:07:02.203341Z"
+  },
+  {
     "action": "info",
     "symbol": "XLK",
     "price": 167.55999755859375,
