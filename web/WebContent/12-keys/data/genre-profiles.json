@@ -1,0 +1,74 @@
+{
+  "_about": "Genre-stereotype scoring weights for 12 Keys Guitar Studio chord detection. Mirrored in js/chord-detector.js (GENRE_PROFILES) for zero-fetch browser/Node compatibility. Default 'detailed' + 'auto' mode preserves full 84-chord detection unless distortion exceeds distortionAutoThreshold.",
+  "auto": {
+    "powerChordBonus": 0.0,
+    "triadBonus": 0.02,
+    "seventhPenalty": 0.0,
+    "maxOutOfKeyPenalty": 0.085,
+    "distortionAutoThreshold": 0.55,
+    "description": "Automatically estimates guitar distortion from upper-harmonic density, odd-harmonic energy, and spectral crest. Switches to rock_distorted when distortionScore >= threshold; otherwise keeps detailed default scoring.",
+    "exampleArtists": [
+      "Adaptive (all genres)"
+    ]
+  },
+  "rock_distorted": {
+    "powerChordBonus": 0.065,
+    "triadBonus": 0.03,
+    "seventhPenalty": 0.055,
+    "maxOutOfKeyPenalty": 0.045,
+    "distortionAutoThreshold": 0.55,
+    "description": "High-gain rock, nu-metal, punk, and metal profile. Enables '5' power-chord templates, subtracts distortion-induced 5f (M3) and 3f-of-M3 (M7) overtone bleed, suppresses phantom 7ths, and relaxes out-of-key penalties for bIII/bVI/bVII power-chord riffs.",
+    "exampleArtists": [
+      "Linkin Park",
+      "Green Day",
+      "Nirvana",
+      "Metallica",
+      "Foo Fighters"
+    ]
+  },
+  "pop_acoustic": {
+    "powerChordBonus": 0.0,
+    "triadBonus": 0.045,
+    "seventhPenalty": 0.025,
+    "maxOutOfKeyPenalty": 0.09,
+    "distortionAutoThreshold": 0.72,
+    "description": "Clean acoustic, singer-songwriter, country, and pop profile. Favors clean major/minor triads and diatonic harmony while gently trimming stray 7th extensions.",
+    "exampleArtists": [
+      "The Beatles",
+      "Ed Sheeran",
+      "Bob Dylan",
+      "John Denver",
+      "Taylor Swift"
+    ]
+  },
+  "blues_classic": {
+    "powerChordBonus": 0.025,
+    "triadBonus": 0.02,
+    "seventhPenalty": 0.0,
+    "maxOutOfKeyPenalty": 0.04,
+    "distortionAutoThreshold": 0.6,
+    "description": "Electric/acoustic blues and classic rock profile. Welcomes dominant 7ths and light power chords while tolerating non-diatonic I7/IV7/bVII progressions.",
+    "exampleArtists": [
+      "B.B. King",
+      "Stevie Ray Vaughan",
+      "Eric Clapton",
+      "Lynyrd Skynyrd",
+      "The Rolling Stones"
+    ]
+  },
+  "jazz_neo_soul": {
+    "powerChordBonus": -0.04,
+    "triadBonus": 0.0,
+    "seventhPenalty": -0.035,
+    "maxOutOfKeyPenalty": 0.03,
+    "distortionAutoThreshold": 0.85,
+    "description": "Jazz, bossa nova, neo-soul, and R&B profile. Favors maj7/m7/7/m7b5 voicings, discourages bare power chords, and tolerates chromatic II-V-I turnarounds and borrowed chords.",
+    "exampleArtists": [
+      "Wes Montgomery",
+      "Bill Evans",
+      "D'Angelo",
+      "Robert Glasper",
+      "Jon Batiste"
+    ]
+  }
+}

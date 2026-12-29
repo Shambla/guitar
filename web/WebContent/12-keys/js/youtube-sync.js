@@ -13,7 +13,9 @@ import {
   cleanTimelineSegments,
   detectKeyFromChroma,
   estimateLiveBeatGrid,
-} from './chord-detector.js?v=63';
+  estimateTuningFromPeaks,
+  TUNING_CONFIG,
+} from './chord-detector.js?v=66';
 import {
   CHORD_INTERVALS,
   QUALITY_SUFFIX,
@@ -21,9 +23,9 @@ import {
   getDiatonicChords,
   normalizeChordPcs,
   renderMiniChordSVG,
-} from './chord-engine.js?v=63';
-import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=63';
-import { PlaybackClock } from './playback-clock.js?v=63';
+} from './chord-engine.js?v=66';
+import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=66';
+import { PlaybackClock } from './playback-clock.js?v=66';
 
 /** Live Tab: require this many agreeing frames (~160ms each) before flipping the chord. */
 const LIVE_CONFIRM_FRAMES = 3;
@@ -287,9 +289,30 @@ export function formatUncertaintyTooltip(seg) {
       ? `Uncertain — possible vocal bleed (likely ${seg.likelyDiatonic})`
       : 'Uncertain — possible vocal bleed';
   }
+  if (seg.uncertainReason === 'distant-chromatic') {
+    return seg.likelyDiatonic
+      ? `Distant out-of-key chord (likely ${seg.likelyDiatonic})`
+      : 'Distant out-of-key chord';
+  }
   return seg.likelyDiatonic
     ? `Close parallel chord — likely ${seg.likelyDiatonic}`
     : 'Uncertain — close parallel chord';
+}
+
+/**
+ * Format a compact non-standard tuning warning badge when a track deviates meaningfully from A=440 Hz.
+ */
+export function formatTuningWarning(tuning) {
+  if (!tuning?.warning) return null;
+  const cents = Number(tuning.cents);
+  if (!Number.isFinite(cents) || Math.abs(cents) < TUNING_CONFIG.warnThresholdCents) return null;
+  const sign = cents > 0 ? '+' : '';
+  const roundedCents = Math.round(cents);
+  const rawHz = Number(tuning.refA4Hz || (440 * Math.pow(2, cents / 1200)));
+  return {
+    text: `⚠ A≈${rawHz.toFixed(0)} Hz (${sign}${roundedCents}¢)`,
+    title: `Non-standard tuning detected (A≈${rawHz.toFixed(1)} Hz, ${sign}${cents.toFixed(1)}¢ from A=440). Scanner auto-calibrated pitch mapping — tune your instrument to match if playing along.`,
+  };
 }
 
 function serializeSegment(seg) {
@@ -432,6 +455,7 @@ export class YouTubeChordStudio {
     this.liveSilentFrames = 0;
     this.activeNoChordKey = null;
     this.liveChromaAccum = null;
+    this.liveTuningAccum = null;
     this.liveChromaFrames = 0;
     this.liveRmsSamples = [];
     this.liveScanDirty = false;
@@ -463,12 +487,33 @@ export class YouTubeChordStudio {
     this.tabAnalyser = null;
     this.tabSideAnalyser = null;
     this.tabRafId = null;
+    this.liveCapturePausedForSaved = false;
+    this.liveAutoKeyCandidate = null;
+    this.liveAutoKeyLocked = false;
 
     // Composition Focus (Vocal / Lyrics Rejection — TODO #22, reversible toggle)
     this.vocalSuppressionEnabled = true;
     try {
       const savedVocal = localStorage.getItem('12keys_yt_vocal_suppress');
       if (savedVocal === 'false') this.vocalSuppressionEnabled = false;
+    } catch { /* ignore storage errors */ }
+
+    // Scanner v2 Phase 3: Chord Detail & Genre Profile preferences
+    this.displayMode = 'detailed';
+    this.genreProfile = 'auto';
+    try {
+      const savedDetail = localStorage.getItem('12keys_chord_detail_v1');
+      if (savedDetail === 'detailed' || savedDetail === 'clean') this.displayMode = savedDetail;
+      const savedGenre = localStorage.getItem('12keys_genre_profile_v1');
+      if (
+        savedGenre === 'auto'
+        || savedGenre === 'rock_distorted'
+        || savedGenre === 'pop_acoustic'
+        || savedGenre === 'blues_classic'
+        || savedGenre === 'jazz_neo_soul'
+      ) {
+        this.genreProfile = savedGenre;
+      }
     } catch { /* ignore storage errors */ }
 
     this.initChromaBars();
@@ -500,6 +545,38 @@ export class YouTubeChordStudio {
           localStorage.setItem('12keys_yt_vocal_suppress', String(this.vocalSuppressionEnabled));
         } catch { /* ignore */ }
         syncVocalBadge();
+      });
+    }
+
+    const detailSelect = document.getElementById('select-chord-detail');
+    if (detailSelect) {
+      detailSelect.value = this.getDisplayMode();
+      detailSelect.addEventListener('change', () => {
+        const next = detailSelect.value === 'clean' ? 'clean' : 'detailed';
+        this.displayMode = next;
+        try {
+          localStorage.setItem('12keys_chord_detail_v1', next);
+        } catch { /* ignore */ }
+        this.renderGenrePill();
+      });
+    }
+
+    const genreSelect = document.getElementById('select-genre-profile');
+    if (genreSelect) {
+      genreSelect.value = this.getGenreProfile();
+      genreSelect.addEventListener('change', () => {
+        const v = String(genreSelect.value || 'auto');
+        const next = (
+          v === 'rock_distorted'
+          || v === 'pop_acoustic'
+          || v === 'blues_classic'
+          || v === 'jazz_neo_soul'
+        ) ? v : 'auto';
+        this.genreProfile = next;
+        try {
+          localStorage.setItem('12keys_genre_profile_v1', next);
+        } catch { /* ignore */ }
+        this.renderGenrePill();
       });
     }
 
@@ -1627,6 +1704,7 @@ export class YouTubeChordStudio {
       segments,
       keyChanges,
       chromaSummary,
+      ...(data.tuning && typeof data.tuning === 'object' ? { tuning: data.tuning } : {}),
       ...(hasBeatGrid ? {
         bpm: Number(parsedBpm.toFixed(2)),
         firstBeatSec: Number.isFinite(parsedFirstBeat) && parsedFirstBeat >= 0 ? Number(parsedFirstBeat.toFixed(3)) : 0,
@@ -1742,6 +1820,9 @@ export class YouTubeChordStudio {
         beatsPerBar: Number.isInteger(this.analysis.beatsPerBar) ? this.analysis.beatsPerBar : 4,
       } : {}),
       keyChanges: Array.isArray(this.analysis.keyChanges) ? this.analysis.keyChanges : [],
+      ...(this.analysis.tuning?.warning && Number.isFinite(Number(this.analysis.tuning.cents))
+        ? { tuning: this.analysis.tuning }
+        : {}),
       chromaSummary: Array.isArray(this.analysis.chromaSummary)
         ? this.analysis.chromaSummary.map((v) => Math.round((Number(v) || 0) * 1000) / 1000)
         : undefined,
@@ -1827,6 +1908,23 @@ export class YouTubeChordStudio {
 
   getScannerProfile() {
     return this.getChordOptions?.()?.instrument === 'bass' ? 'bass' : 'guitar';
+  }
+
+  getDisplayMode() {
+    const el = typeof document !== 'undefined' ? document.getElementById('select-chord-detail') : null;
+    const raw = el?.value ?? this.displayMode ?? 'detailed';
+    return raw === 'clean' ? 'clean' : 'detailed';
+  }
+
+  getGenreProfile() {
+    const el = typeof document !== 'undefined' ? document.getElementById('select-genre-profile') : null;
+    const raw = String(el?.value ?? this.genreProfile ?? 'auto');
+    return (
+      raw === 'rock_distorted'
+      || raw === 'pop_acoustic'
+      || raw === 'blues_classic'
+      || raw === 'jazz_neo_soul'
+    ) ? raw : 'auto';
   }
 
   applyUncertainCardUI(cardEl, labelEl, chord, showHintLine = false) {
@@ -2300,7 +2398,7 @@ export class YouTubeChordStudio {
     }
   }
 
-  clearAnalysisUI() {
+  clearAnalysisUI({ preserveLiveCapture = false } = {}) {
     this.analysis = null;
     this.activeSegIdx = -1;
     this.activeNoChordKey = null;
@@ -2315,16 +2413,31 @@ export class YouTubeChordStudio {
     this.liveCandidateId = null;
     this.liveCandidateCount = 0;
     this.liveSilentFrames = 0;
-    this.liveChromaAccum = null;
-    this.liveChromaFrames = 0;
-    this.liveRmsSamples = [];
-    this.liveScanDirty = false;
+    if (!preserveLiveCapture) {
+      this.liveChromaAccum = null;
+      this.liveTuningAccum = null;
+      this.liveChromaFrames = 0;
+      this.liveRmsSamples = [];
+      this.liveScanDirty = false;
+    }
+    this.liveAutoKeyCandidate = null;
+    this.liveAutoKeyLocked = false;
     this.playbackClock.reset(0);
 
     const badge = document.getElementById('yt-detected-key');
     if (badge) {
       badge.textContent = '';
       badge.hidden = true;
+    }
+    const tuningPill = document.getElementById('yt-tuning-pill');
+    if (tuningPill) {
+      tuningPill.textContent = '';
+      tuningPill.hidden = true;
+    }
+    const genrePill = document.getElementById('yt-genre-pill');
+    if (genrePill) {
+      genrePill.textContent = '';
+      genrePill.hidden = true;
     }
     const altMount = document.getElementById('yt-key-alternates');
     if (altMount) {
@@ -2342,6 +2455,112 @@ export class YouTubeChordStudio {
     this.emitUpcomingChord(null);
   }
 
+  hasActiveTabCapture() {
+    if (!this.tabStream || !this.tabAnalyser) return false;
+    const tracks = typeof this.tabStream.getAudioTracks === 'function'
+      ? this.tabStream.getAudioTracks()
+      : [];
+    return tracks.some((t) => t && t.readyState === 'live');
+  }
+
+  resetLiveSessionForNewSong({ autoSharePrevious = true } = {}) {
+    if (autoSharePrevious && this.liveScanDirty && this.analysis?.segments?.length) {
+      try {
+        const snap = this.timelinePayload();
+        if (snap) this.saveTimelineToLocalCache?.(snap);
+      } catch { /* ignore snapshot cache errors */ }
+    }
+    this.liveChordId = null;
+    this.liveCandidateId = null;
+    this.liveCandidateCount = 0;
+    this.liveChordChangedAt = 0;
+    this.liveSmoothedChroma = null;
+    this.liveSilentFrames = 0;
+    this.liveChromaAccum = new Float64Array(12);
+    this.liveTuningAccum = { cosSum: 0, sinSum: 0, weightSum: 0, peakCount: 0 };
+    this.liveChromaFrames = 0;
+    this.liveRmsSamples = [];
+    this.liveScanDirty = false;
+    this.liveAutoKeyCandidate = null;
+    this.liveAutoKeyLocked = false;
+    this.liveCaptureStartedAt = this.tabCtx?.currentTime || 0;
+  }
+
+  evaluateLiveKeyUpdate(keyCtx) {
+    if (!this.liveChromaAccum || this.liveChromaFrames < 18) return false;
+    const avgC = Array.from(this.liveChromaAccum, (v) => v / this.liveChromaFrames);
+    const detected = detectKeyFromChroma(avgC);
+    if (!detected?.keyId || !Number.isFinite(detected.score) || detected.score < 0.55) return false;
+
+    const detMode = detected.focusMode || 'major';
+    if (
+      this.liveAutoKeyCandidate
+      && this.liveAutoKeyCandidate.keyId === detected.keyId
+      && this.liveAutoKeyCandidate.focusMode === detMode
+    ) {
+      this.liveAutoKeyCandidate.count += 1;
+    } else {
+      this.liveAutoKeyCandidate = { keyId: detected.keyId, focusMode: detMode, count: 1 };
+    }
+
+    const confirmed = this.liveAutoKeyCandidate.count >= 2
+      || (this.liveChromaFrames >= 24 && detected.score >= 0.62);
+    if (!confirmed) return false;
+
+    if (!this.analysis) {
+      const nb = buildKeyNeighborhood(detected.keyId, detMode);
+      const label = nb.steps?.[1]?.keyPair || detected.keyId;
+      this.analysis = {
+        keyId: detected.keyId,
+        focusMode: detMode,
+        baseKeyId: detected.keyId,
+        baseFocusMode: detMode,
+        baseKeyLabel: label,
+        keyLabel: label,
+        keyConfidence: Math.min(1, detected.score),
+        activeModalOffset: nb.initialOffset,
+        duration: 0,
+        segments: [],
+        keyChanges: [],
+      };
+    }
+
+    const curKeyId = keyCtx?.key?.id;
+    const curMode = keyCtx?.focusMode || 'major';
+    const matchesCurrent = detected.keyId === curKeyId && detMode === curMode;
+    const nextConf = Math.max(Number(this.analysis.keyConfidence) || 0, Math.min(1, detected.score));
+
+    if (matchesCurrent) {
+      this.analysis.keyConfidence = nextConf;
+      this.renderAnalysisSummary();
+      return false;
+    }
+
+    const autoSync = document.getElementById('chk-yt-autosync');
+    if (autoSync && !autoSync.checked) return false;
+    if (this.liveAutoKeyLocked) return false;
+
+    const nb = buildKeyNeighborhood(detected.keyId, detMode);
+    const label = nb.steps?.[1]?.keyPair || detected.keyId;
+    this.analysis.keyId = detected.keyId;
+    this.analysis.focusMode = detMode;
+    this.analysis.baseKeyId = detected.keyId;
+    this.analysis.baseFocusMode = detMode;
+    this.analysis.baseKeyLabel = label;
+    this.analysis.keyLabel = label;
+    this.analysis.keyConfidence = nextConf;
+    this.analysis.activeModalOffset = nb.initialOffset;
+    this.liveAutoKeyLocked = true;
+    this.onKeyDetected?.(detected.keyId, detMode);
+    this.renderAnalysisSummary();
+    this.updateSyncKeyButton();
+    this.setStatus?.(
+      `Live Tab Audio locked key: ${label} (${Math.round(nextConf * 100)}%).`,
+      'ready'
+    );
+    return true;
+  }
+
   /**
    * ToS-safe load: official YouTube embed + optional pre-saved chord JSON.
    * Accepts a full YouTube URL, 11-char video ID, OR a plain song/artist search query.
@@ -2357,15 +2576,22 @@ export class YouTubeChordStudio {
     }
 
     this.hideSearchResults();
-    this.stopTabCapture({ autoShare: false });
-    this.liveChromaAccum = null;
-    this.liveChromaFrames = 0;
-    this.liveScanDirty = false;
+    const keepLiveCapture = this.hasActiveTabCapture();
+    if (keepLiveCapture) {
+      this.resetLiveSessionForNewSong({ autoSharePrevious: true });
+    } else {
+      this.stopTabCapture({ autoShare: false });
+      this.liveChromaAccum = null;
+      this.liveTuningAccum = null;
+      this.liveChromaFrames = 0;
+      this.liveScanDirty = false;
+    }
     this.emitUpcomingChord(null);
     this.setStatus('Loading YouTube embed…', 'loading');
 
     const saved = await this.fetchSavedTimeline(directId);
     if (saved) {
+      this.liveCapturePausedForSaved = keepLiveCapture;
       this.showLiveAudioPrompt(false);
       const originLabel = this.lastLoadedSource === 'shared-server'
         ? 'shared song library'
@@ -2380,15 +2606,24 @@ export class YouTubeChordStudio {
       return;
     }
 
-    this.clearAnalysisUI();
+    this.clearAnalysisUI({ preserveLiveCapture: keepLiveCapture });
+    this.liveCapturePausedForSaved = false;
     this.showVideo(directId, hintMeta?.title || `YouTube (${directId})`, hintMeta?.uploader || 'YouTube Embed');
     this.syncPlayheadUI();
     this.startSyncLoop();
-    this.showLiveAudioPrompt(true);
-    this.setStatus(
-      'New song loaded — click “Share Tab Audio Now” (and turn ON “Also share tab audio”) while the video plays so the studio can scan the chords properly.',
-      'ready'
-    );
+    if (keepLiveCapture) {
+      this.showLiveAudioPrompt(false);
+      this.setStatus(
+        'New song loaded — Live Tab Audio is still active! Press Play to scan chords automatically.',
+        'ready'
+      );
+    } else {
+      this.showLiveAudioPrompt(true);
+      this.setStatus(
+        'New song loaded — click “Share Tab Audio Now” (and turn ON “Also share tab audio”) while the video plays so the studio can scan the chords properly.',
+        'ready'
+      );
+    }
   }
 
   /**
@@ -2483,6 +2718,8 @@ export class YouTubeChordStudio {
     this.analysis = analyzeAudioBuffer(audioBuffer, {
       vocalSuppression: this.vocalSuppressionEnabled,
       instrumentProfile: this.getScannerProfile(),
+      displayMode: this.getDisplayMode(),
+      genreProfile: this.getGenreProfile(),
     });
     if (this.analysis?.compositionStats && this.updateVocalBadge) {
       const cs = this.analysis.compositionStats;
@@ -2576,6 +2813,42 @@ export class YouTubeChordStudio {
     this.renderAnalysisSummary();
   }
 
+  renderTuningBadge() {
+    const pill = document.getElementById('yt-tuning-pill');
+    if (!pill) return;
+    const info = formatTuningWarning(this.analysis?.tuning);
+    if (info) {
+      pill.textContent = info.text;
+      pill.title = info.title;
+      pill.setAttribute?.('aria-label', info.title);
+      pill.hidden = false;
+    } else {
+      pill.textContent = '';
+      pill.hidden = true;
+    }
+  }
+
+  renderGenrePill() {
+    const pill = typeof document !== 'undefined' ? document.getElementById('yt-genre-pill') : null;
+    if (!pill) return;
+    const cs = this.analysis?.compositionStats;
+    const distortionScore = Number(cs?.distortionScore);
+    const activeProfile = String(cs?.activeGenreProfile || '');
+    const isDistorted = activeProfile === 'rock_distorted'
+      || (Number.isFinite(distortionScore) && distortionScore >= 0.55);
+    if (isDistorted) {
+      const pct = Number.isFinite(distortionScore) ? ` (${Math.round(distortionScore * 100)}% distortion)` : '';
+      const tip = `Rock / distorted guitar profile active — overtone attenuation and power chord (5) detection enabled${pct}`;
+      pill.textContent = '⚡ Distorted / 5 Chords';
+      pill.title = tip;
+      pill.setAttribute?.('aria-label', tip);
+      pill.hidden = false;
+    } else {
+      pill.textContent = '';
+      pill.hidden = true;
+    }
+  }
+
   renderAnalysisSummary() {
     const badge = document.getElementById('yt-detected-key');
     const altMount = document.getElementById('yt-key-alternates');
@@ -2598,6 +2871,8 @@ export class YouTubeChordStudio {
         : `Detected Key: ${this.analysis.keyLabel}${bpmTag}`;
       badge.hidden = false;
     }
+    this.renderTuningBadge();
+    this.renderGenrePill();
     this.updateSpeedLabels();
     this.updateSyncKeyButton();
 
@@ -3320,7 +3595,11 @@ export class YouTubeChordStudio {
       this.liveSmoothedChroma = null;
       this.liveSilentFrames = 0;
       this.liveChromaAccum = new Float64Array(12);
+      this.liveTuningAccum = { cosSum: 0, sinSum: 0, weightSum: 0, peakCount: 0 };
       this.liveChromaFrames = 0;
+      this.liveAutoKeyCandidate = null;
+      this.liveAutoKeyLocked = false;
+      this.liveCapturePausedForSaved = false;
       this.liveRmsSamples = [];
       this.liveCaptureStartedAt = this.tabCtx.currentTime;
       // Fresh live timeline so Save Timeline JSON can work after a Live Tab session
@@ -3337,6 +3616,10 @@ export class YouTubeChordStudio {
       let deadAudioFrames = 0;
       const tick = () => {
         if (!this.tabAnalyser) return;
+        if (this.liveCapturePausedForSaved) {
+          this.tabRafId = requestAnimationFrame(tick);
+          return;
+        }
         const now = performance.now();
         const liveSec = Math.max(0, (this.tabCtx?.currentTime || 0) - (this.liveCaptureStartedAt || 0));
 
@@ -3389,7 +3672,11 @@ export class YouTubeChordStudio {
               sideAnalyserNode: this.tabSideAnalyser,
               vocalSuppression: this.vocalSuppressionEnabled,
               instrumentProfile: this.getScannerProfile(),
+              displayMode: this.getDisplayMode(),
+              genreProfile: this.getGenreProfile(),
               keyConfidence: Number(this.analysis?.keyConfidence) || 0,
+              refA4Hz: Number(this.analysis?.tuning?.refA4Hz) || 440,
+              tuningAccum: this.liveTuningAccum,
             }
           );
           if (vocalMetrics && this.updateVocalBadge && now - lastMeterStatusAt >= 1800) {
@@ -3436,24 +3723,15 @@ export class YouTubeChordStudio {
             this.liveChromaFrames += 1;
             // Periodically refine live keyConfidence once enough frames accrue so the diatonic
             // prior ramps up cleanly when the live key matches the active studio key (TODO #56).
-            if (
-              this.analysis
-              && this.liveChromaFrames >= 12
-              && this.liveChromaFrames % 12 === 0
-              && (Number(this.analysis.keyConfidence) || 0) < 0.75
-            ) {
-              const avgC = Array.from(this.liveChromaAccum, (v) => v / this.liveChromaFrames);
-              const detectedLive = detectKeyFromChroma(avgC);
-              if (
-                detectedLive?.keyId
-                && detectedLive.keyId === keyCtx?.key?.id
-                && (detectedLive.focusMode || 'major') === (keyCtx?.focusMode || 'major')
-              ) {
-                const liveConf = Math.max(0, Math.min(1, Number(detectedLive.score ?? 0)));
-                if (liveConf > (Number(this.analysis.keyConfidence) || 0)) {
-                  this.analysis.keyConfidence = liveConf;
+            if (this.liveChromaFrames >= 12 && this.liveChromaFrames % 12 === 0) {
+              if (this.analysis) {
+                const liveTuning = estimateTuningFromPeaks(this.liveTuningAccum);
+                if (liveTuning.confidence >= TUNING_CONFIG.minConfidence) {
+                  this.analysis.tuning = liveTuning;
+                  this.renderTuningBadge();
                 }
               }
+              this.evaluateLiveKeyUpdate(keyCtx);
             }
           }
           this.updateChromaBars(chroma);
@@ -3555,6 +3833,9 @@ export class YouTubeChordStudio {
     this.liveSmoothedChroma = null;
     this.liveSilentFrames = 0;
     this.liveCaptureStartedAt = 0;
+    this.liveCapturePausedForSaved = false;
+    this.liveAutoKeyCandidate = null;
+    this.liveAutoKeyLocked = false;
     this.emitUpcomingChord(null);
     this.onMelodyHint?.(null);
     if (shouldAutoShare) {

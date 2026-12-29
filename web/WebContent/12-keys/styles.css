@@ -3002,6 +3002,75 @@ body.has-chords-fullscreen {
   color: #0f172a;
 }
 
+/* Scanner v2 Phase 1: Non-standard A=440 tuning calibration warning pill */
+.yt-tuning-pill {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.72);
+  color: #fde68a;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: help;
+}
+
+[data-theme="print"] .yt-tuning-pill {
+  background: #fef3c7;
+  border-color: #b45309;
+  color: #92400e;
+}
+
+[data-theme="print"][data-ink="bw"] .yt-tuning-pill {
+  background: #ffffff;
+  border: 1px dashed #0f172a;
+  color: #0f172a;
+}
+
+/* Scanner v2 Phase 3: Distorted rock / power-chord mode pill */
+.yt-genre-pill {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(245, 158, 11, 0.16));
+  border: 1px solid rgba(165, 180, 252, 0.58);
+  color: #e0e7ff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: help;
+}
+
+[data-theme="print"] .yt-genre-pill {
+  background: #eef2ff;
+  border-color: #4f46e5;
+  color: #312e81;
+}
+
+[data-theme="print"][data-ink="bw"] .yt-genre-pill {
+  background: #ffffff;
+  border: 1px solid #0f172a;
+  color: #0f172a;
+}
+
+.yt-menu-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 8px 2px;
+}
+
+.yt-menu-field-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.yt-menu-select {
+  min-width: 0;
+  width: 100%;
+  font-size: 0.78rem;
+  padding: 6px 8px;
+}
+
+[data-theme="print"] .yt-menu-field-label {
+  color: #334155;
+}
+
 /* TODO #57 Beta: Experimental Drums & Sheet Music Dialog */
 .drums-beta-dialog {
   width: min(980px, calc(100vw - 28px));
@@ -4201,12 +4270,60 @@ html[data-show-tips="false"] .studio-inline-tip {
 .yt-lap-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   flex-shrink: 0;
 }
 
+.yt-lap-cta-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.yt-share-nudge-bubble {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #facc15, #f59e0b);
+  color: #0f172a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 18px rgba(250, 204, 21, 0.35);
+  animation: ytShareBubbleJiggle 2.6s ease-in-out infinite;
+}
+
+.yt-share-nudge-bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #f59e0b;
+}
+
 .yt-lap-cta {
   font-weight: 800;
+}
+
+#yt-live-audio-prompt:not([hidden]) .yt-lap-cta {
+  animation: ytShareCtaJiggle 2.6s ease-in-out infinite;
+}
+
+#btn-yt-prompt-share:hover,
+#btn-yt-prompt-share:focus-visible,
+#btn-yt-tab-capture.is-needs-scan:hover,
+#btn-yt-tab-capture.is-needs-scan:focus-visible {
+  animation-play-state: paused;
 }
 
 #btn-yt-tab-capture.is-needs-scan {
@@ -4214,6 +4331,87 @@ html[data-show-tips="false"] .studio-inline-tip {
   background: rgba(250, 204, 21, 0.22);
   color: #fef08a;
   box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.28);
+  animation: ytShareRingPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes ytShareCtaJiggle {
+  0%, 62%, 100% {
+    transform: translateX(0) rotate(0deg) scale(1);
+    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.0);
+  }
+  66% {
+    transform: translateX(-2px) rotate(-1.5deg) scale(1.04);
+    box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.42);
+  }
+  70% {
+    transform: translateX(2px) rotate(1.5deg) scale(1.04);
+    box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.26);
+  }
+  74% {
+    transform: translateX(-2px) rotate(-1.2deg) scale(1.03);
+  }
+  78% {
+    transform: translateX(2px) rotate(1.2deg) scale(1.02);
+  }
+  82% {
+    transform: translateX(0) rotate(0deg) scale(1);
+    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.0);
+  }
+}
+
+@keyframes ytShareBubbleJiggle {
+  0%, 60%, 100% {
+    transform: translateX(-50%) translateY(0) rotate(0deg);
+  }
+  66% {
+    transform: translateX(-50%) translateY(-4px) rotate(-2.5deg);
+  }
+  72% {
+    transform: translateX(-50%) translateY(-2px) rotate(2.5deg);
+  }
+  78% {
+    transform: translateX(-50%) translateY(-4px) rotate(-1.8deg);
+  }
+  84% {
+    transform: translateX(-50%) translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes ytShareRingPulse {
+  0%, 62%, 100% {
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.28);
+  }
+  72% {
+    box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.48);
+  }
+  84% {
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.28);
+  }
+}
+
+[data-theme="print"] .yt-share-nudge-bubble {
+  background: #fef08a;
+  color: #78350f;
+  border: 1px solid #d97706;
+  box-shadow: none;
+}
+
+[data-theme="print"] .yt-share-nudge-bubble::after {
+  border-top-color: #d97706;
+}
+
+@media print {
+  .yt-share-nudge-bubble {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yt-share-nudge-bubble,
+  .yt-lap-cta,
+  #btn-yt-tab-capture.is-needs-scan {
+    animation: none !important;
+  }
 }
 
 [data-theme="print"] .yt-live-audio-prompt {

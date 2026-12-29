@@ -226,6 +226,84 @@ export function spellPitch(midi, keyCtxOrId = null) {
   };
 }
 
+const TERTIAN_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const DEFAULT_FLAT_ROOT_PCS = new Set([1, 3, 8, 10]); // Db, Eb, Ab, Bb
+
+/**
+ * Circle-of-Fifths chord root spelling helper:
+ * - Prefers active key-signature diatonic spelling (e.g. Bb in Gm/Bb Major, F# in G Major/Em).
+ * - Avoids awkward 9–10-sharp roots (A#/D# major/7/maj7/5) in sharp keys.
+ * - Uses standard Circle-of-Fifths defaults in C Major / A minor (Db, Eb, F#, Ab, Bb).
+ */
+export function spellChordRoot(rootPc, keyCtx = null, quality = 'maj') {
+  const pc = ((Math.round(Number(rootPc) || 0) % 12) + 12) % 12;
+  if (keyCtx?.pcMap?.has(pc)) {
+    return keyCtx.pcMap.get(pc).display;
+  }
+  const sigType = keyCtx?.key?.sigType;
+  if (sigType === 'flat') return FLAT_NAMES[pc];
+  if (sigType === 'sharp') {
+    if ((pc === 10 || pc === 3) && (quality === 'maj' || quality === '7' || quality === 'maj7' || quality === '5')) {
+      return FLAT_NAMES[pc];
+    }
+    return SHARP_NAMES[pc];
+  }
+  if (DEFAULT_FLAT_ROOT_PCS.has(pc)) return FLAT_NAMES[pc];
+  if (pc === 6) return SHARP_NAMES[pc];
+  return SHARP_NAMES[pc];
+}
+
+/**
+ * Spell chord tones in strict tertian letter-name order (stacked 3rds) from the root spelling
+ * so e.g. Gmaj7 -> ['G', 'B', 'D', 'F♯'] (never 'G♭'), Gm7 -> ['G', 'B♭', 'D', 'F'], B♭ -> ['B♭', 'D', 'F'].
+ */
+export function spellChordTonesTertian(rootName, quality = 'maj', intervals = null) {
+  const safeRoot = String(rootName || 'C').trim() || 'C';
+  const rootLetter = safeRoot[0].toUpperCase();
+  const rootLetterIdx = TERTIAN_LETTERS.indexOf(rootLetter);
+  const safeIdx = rootLetterIdx >= 0 ? rootLetterIdx : 0;
+  const rootPc = noteNameToPitchClass(safeRoot);
+  const ivList = Array.isArray(intervals) && intervals.length ? intervals : [0, 4, 7];
+  const rootIsFlat = /[♭b]/.test(safeRoot);
+
+  const stepForInterval = (iv) => {
+    const normIv = ((Math.round(Number(iv) || 0) % 12) + 12) % 12;
+    switch (normIv) {
+      case 0: return 0;
+      case 1: return 1;
+      case 2: return 1;
+      case 3: return (quality === '7s9' || quality === '7alt') ? 1 : 2;
+      case 4: return 2;
+      case 5: return 3;
+      case 6: return (quality === 'dim' || quality === 'dim7' || quality === 'm7b5' || quality === '7b5') ? 4 : 3;
+      case 7: return 4;
+      case 8: return (quality === 'aug' || quality === 'augMaj7' || quality === '7s5' || quality === '7alt') ? 4 : 5;
+      case 9: return quality === 'dim7' ? 6 : 5;
+      case 10: return 6;
+      case 11: return 6;
+      default: return 0;
+    }
+  };
+
+  const out = [];
+  const seen = new Set();
+  for (const iv of ivList) {
+    const targetPc = (rootPc + ((Math.round(Number(iv) || 0) % 12) + 12) % 12) % 12;
+    if (seen.has(targetPc)) continue;
+    seen.add(targetPc);
+    const step = stepForInterval(iv);
+    const targetLetter = TERTIAN_LETTERS[(safeIdx + step) % 7];
+    const natPc = LETTER_TO_PC[targetLetter];
+    const diff = ((targetPc - natPc + 18) % 12) - 6;
+    if (diff === 0) out.push(targetLetter);
+    else if (diff === 1) out.push(`${targetLetter}♯`);
+    else if (diff === -1) out.push(`${targetLetter}♭`);
+    else if (diff === -2 && quality === 'dim7') out.push(`${targetLetter}𝄫`);
+    else out.push((rootIsFlat ? FLAT_NAMES : SHARP_NAMES)[targetPc]);
+  }
+  return out;
+}
+
 /**
  * Compute treble-clef staff step relative to E4 (bottom line = 0) for written guitar pitch.
  * Guitar sounds one octave lower than written, so concert C3 (MIDI 48) is written C4 (step -2).

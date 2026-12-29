@@ -10,10 +10,11 @@ import {
   noteNameToPitchClass,
   formatDisplayNote,
   spellPitch,
+  spellChordTonesTertian,
   SHARP_NAMES,
   FLAT_NAMES,
   getCapoKeyContext,
-} from './music-theory.js?v=63';
+} from './music-theory.js?v=66';
 
 // Open MIDI pitches ordered Low E (string 6) -> High E (string 1)
 const OPEN_MIDIS_6_TO_1 = [40, 45, 50, 55, 59, 64];
@@ -2003,7 +2004,10 @@ export function normalizeChordPcs(rawPcs, rootPc = 0, quality = 'maj') {
   return new Set(intervals.map((iv) => (Number(rootPc) + iv) % 12));
 }
 
-function buildChordToneNames(chordPcs, ctx, useFlats = false) {
+function buildChordToneNames(chordPcs, ctx, useFlats = false, rootDisplay = null, quality = null) {
+  if (rootDisplay && quality && CHORD_INTERVALS[quality]) {
+    return spellChordTonesTertian(rootDisplay, quality, CHORD_INTERVALS[quality]);
+  }
   const pcs = chordPcs instanceof Set ? [...chordPcs] : (Array.isArray(chordPcs) ? chordPcs : []);
   const names = [];
   const seen = new Set();
@@ -2052,13 +2056,13 @@ export function ensurePlayableChord(raw, ctx, options = {}) {
   const useFlats = ctx?.key?.sigType === 'flat'
     || (ctx?.key?.sigType !== 'sharp' && /[b♭]/.test(String(rawSymbol)));
   const rawChordPcs = normalizeChordPcs(raw.rawChordPcs ?? raw.chordPcs, soundingRootPc, rawQuality);
+  const soundingRootDisplay = extractRootFromSymbol(rawSymbol, soundingRootPc, useFlats);
   const rawChordToneNames = Array.isArray(raw.rawChordToneNames) && raw.rawChordToneNames.length
     ? [...raw.rawChordToneNames]
     : (Array.isArray(raw.chordToneNames) && raw.chordToneNames.length
       ? [...raw.chordToneNames]
-      : buildChordToneNames(rawChordPcs, ctx, useFlats));
+      : buildChordToneNames(rawChordPcs, ctx, useFlats, soundingRootDisplay, rawQuality));
   const chordPcs = new Set(rawChordPcs);
-  const soundingRootDisplay = extractRootFromSymbol(rawSymbol, soundingRootPc, useFlats);
   const shapeCtx = (safeCapo > 0 && ctx?.key?.id)
     ? getCapoKeyContext(ctx.key.id, ctx.focusMode, safeCapo, instrument)
     : ctx;
@@ -2099,7 +2103,7 @@ export function ensurePlayableChord(raw, ctx, options = {}) {
       stringCount: expectedStrings,
       quality: raw.quality || quality,
       chordPcs: new Set(activePcs),
-      chordToneNames: buildChordToneNames(activePcs, ctx, useFlats),
+      chordToneNames: buildChordToneNames(activePcs, ctx, useFlats, soundingRootDisplay, raw.quality || quality),
       frets: [...raw.frets],
       midis: Array.isArray(raw.midis) ? [...raw.midis] : raw.midis,
       baseFret: raw.baseFret,
@@ -2135,7 +2139,7 @@ export function ensurePlayableChord(raw, ctx, options = {}) {
       const displaySymbol = safeCapo > 0 ? match.symbol : `${soundingRootDisplay}${suffix}`;
       const soundingSym = `${soundingRootDisplay}${suffix}`;
       const activeChordPcs = new Set(match.chordPcs || chordPcs);
-      const recomputedToneNames = buildChordToneNames(activeChordPcs, ctx, useFlats);
+      const recomputedToneNames = buildChordToneNames(activeChordPcs, ctx, useFlats, soundingRootDisplay, match.quality);
       return {
         ...raw,
         ...preservedMeta,
@@ -2198,7 +2202,7 @@ export function ensurePlayableChord(raw, ctx, options = {}) {
       stringCount: expectedStrings,
       quality,
       chordPcs: new Set(chordPcs),
-      chordToneNames: buildChordToneNames(chordPcs, ctx, useFlats),
+      chordToneNames: buildChordToneNames(chordPcs, ctx, useFlats, soundingRootDisplay, quality),
     };
   }
   const suffix = typeof voicing.voicingSuffix === 'string'
@@ -2210,7 +2214,7 @@ export function ensurePlayableChord(raw, ctx, options = {}) {
   const soundingMidis = safeCapo > 0
     ? (voicing.midis || []).map((m) => m + safeCapo)
     : (Array.isArray(voicing.midis) ? [...voicing.midis] : voicing.midis);
-  const recomputedToneNames = buildChordToneNames(soundingPcs, ctx, useFlats);
+  const recomputedToneNames = buildChordToneNames(soundingPcs, ctx, useFlats, soundingRootDisplay, quality);
   return {
     ...raw,
     ...preservedMeta,

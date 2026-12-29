@@ -4,7 +4,7 @@
  * file compatible with Ableton, Logic, MuseScore, and the companion midi-manipulator/ toolset.
  */
 
-import { jamLoopToClipV1, validateClipV1 } from './clip-contract.js?v=63';
+import { jamLoopToClipV1, validateClipV1 } from './clip-contract.js?v=66';
 
 function encodeVarLen(value) {
   let v = Math.max(0, Math.floor(value));

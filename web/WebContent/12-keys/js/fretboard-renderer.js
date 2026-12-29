@@ -17,8 +17,8 @@ import {
   FLAT_NAMES,
   formatDisplayNote,
   noteNameToPitchClass,
-} from './music-theory.js?v=63';
-import { MODE_SOLFEGE_DEGREES } from './notation-renderer.js?v=63';
+} from './music-theory.js?v=66';
+import { MODE_SOLFEGE_DEGREES } from './notation-renderer.js?v=66';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const CHROMATIC_DEGREES_FLAT = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
