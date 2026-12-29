@@ -1,11 +1,11 @@
 {
   "action": "sell",
   "symbol": "ETH/USD",
-  "quantity": 0.12849728,
-  "price": 1538.55,
+  "quantity": 0.0,
+  "price": 1543.39,
   "source": "MASTER_BOT_162",
-  "note": "🔴 HMM Extreme (regime-only, no JSON confirmation needed)",
-  "timestamp": "2026-12-29T16:38:22.507640Z",
-  "received_at": "2026-12-29T16:38:22.507660Z",
-  "id": "2026-12-29T16:38:22.507660Z-ETH/USD-sell"
+  "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+  "timestamp": "2026-12-29T17:05:51.813123Z",
+  "received_at": "2026-12-29T17:05:51.813141Z",
+  "id": "2026-12-29T17:05:51.813141Z-ETH/USD-sell"
 }
