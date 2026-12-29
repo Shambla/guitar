@@ -460,7 +460,7 @@
 			<div class="fade-in-up" style="margin-top: 30px; margin-bottom: 50px; padding: 24px; background: rgba(0, 0, 0, 0.35); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.6);">
 				<h2 style="color: #fff; margin: 0 0 12px 0; font-size: 28px; display: flex; align-items: center; gap: 10px;">
 					<i class='fa fa-envelope-o' style="font-size: 22px;"></i>
-					Free $18.00 value!
+					Join the mailing list for free PDF giveaways
 				</h2>
 				<p style="color: rgba(255, 255, 255, 0.9); font-size: 15px; margin: 0 0 10px 0; line-height: 1.6;">
 					Enter your email and you'll automatically receive:
@@ -495,7 +495,7 @@
 						onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(102, 126, 234, 0.4)';"
 						onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';"
 					>
-						Get the freebies
+						Subscribe
 					</button>
 				</form>
 				<div class="email-list-message" style="margin-top: 10px; font-size: 14px; min-height: 20px;"></div>
@@ -503,77 +503,6 @@
 					No spam. Unsubscribe anytime.
 				</div>
 			</div>
-
-			<!-- 72h giveaway: set data-giveaway-start to when the offer goes live (ISO UTC). Download ends 72 hours after that moment for everyone. -->
-			<section id="gift" class="fade-in-up" data-giveaway-start="2026-04-15T18:45:00Z" aria-labelledby="giveaway-heading">
-				<div class="giveaway-inner">
-					<h2 id="giveaway-heading">&#127873; Free download</h2>
-					<p class="giveaway-sub">No sign up, no email, no credit card. My gift to you for visiting my site.</p>
-					<p class="giveaway-sub">Get <strong>All Chord Progression Generators</strong> — a PDF of progression-building tools for writing and jamming. Limited-time download below.</p>
-					<div id="giveaway-countdown-wrap">
-						<p class="giveaway-sub" style="margin-bottom: 8px; font-size: 13px; opacity: 0.9;">Time left:</p>
-						<div id="giveaway-countdown" aria-live="polite"></div>
-					</div>
-					<div id="giveaway-active">
-						<a id="giveaway-download-link" class="giveaway-btn" href="giveaway/All%20Chord%20Progression%20Generators.pdf" download="All Chord Progression Generators.pdf">Download PDF</a>
-					</div>
-					<p id="giveaway-expired-msg">This limited giveaway has ended. Thanks for visiting!</p>
-				</div>
-			</section>
-			<script>
-				(function () {
-					var box = document.getElementById('gift');
-					var el = document.getElementById('giveaway-countdown');
-					var link = document.getElementById('giveaway-download-link');
-					if (!box || !el) return;
-					var H72 = 72 * 60 * 60 * 1000;
-					var startStr = (box.getAttribute('data-giveaway-start') || '').trim();
-					var START_MS = Date.parse(startStr);
-					var END_MS = !isNaN(START_MS) ? START_MS + H72 : NaN;
-					function pad(n) { return n < 10 ? '0' + n : String(n); }
-					function endGiveaway() {
-						box.classList.add('giveaway-ended');
-						if (link) {
-							link.removeAttribute('href');
-							link.classList.remove('giveaway-btn');
-							link.style.pointerEvents = 'none';
-							link.style.opacity = '0.5';
-							link.textContent = 'Ended';
-						}
-						el.innerHTML = '';
-					}
-					function tick() {
-						if (isNaN(END_MS)) {
-							el.innerHTML = '<span style="color:#e8b4b4;font-size:12px;">Set <code style="font-size:11px;">data-giveaway-start</code> on #gift (ISO UTC).</span>';
-							if (link) {
-								link.removeAttribute('href');
-								link.style.pointerEvents = 'none';
-								link.style.opacity = '0.6';
-							}
-							return;
-						}
-						var now = Date.now();
-						var ms = Math.max(0, END_MS - now);
-						if (ms <= 0) {
-							endGiveaway();
-							return;
-						}
-						var s = Math.floor(ms / 1000);
-						var d = Math.floor(s / 86400);
-						var h = Math.floor((s % 86400) / 3600);
-						var m = Math.floor((s % 3600) / 60);
-						var sec = s % 60;
-						el.innerHTML =
-							'<span class="cd-label">Time left</span>' +
-							'<span title="Days">' + d + '<small style="display:block;font-size:10px;font-weight:600;opacity:0.75">days</small></span>' +
-							'<span title="Hours">' + pad(h) + '<small style="display:block;font-size:10px;font-weight:600;opacity:0.75">hrs</small></span>' +
-							'<span title="Minutes">' + pad(m) + '<small style="display:block;font-size:10px;font-weight:600;opacity:0.75">min</small></span>' +
-							'<span title="Seconds">' + pad(sec) + '<small style="display:block;font-size:10px;font-weight:600;opacity:0.75">sec</small></span>';
-					}
-					tick();
-					setInterval(tick, 1000);
-				})();
-			</script>
 
 			<div id="media-section">
 				<h1 id="music-publications" class="fade-in-up">Music Publications</h1>
