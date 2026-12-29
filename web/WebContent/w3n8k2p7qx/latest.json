@@ -1,11 +1,11 @@
 {
   "action": "sell",
-  "symbol": "BTC/USD",
-  "quantity": 0.00204129,
-  "price": 49142.26,
-  "source": "MASTER_BOT_162",
-  "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
-  "timestamp": "2026-12-29T04:16:06.508843Z",
-  "received_at": "2026-12-29T04:16:06.508863Z",
-  "id": "2026-12-29T04:16:06.508863Z-BTC/USD-sell"
+  "symbol": "PRVX/DAI",
+  "quantity": 100.0,
+  "price": 1.0000366854535498,
+  "source": "PulseChain DeFi",
+  "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+  "timestamp": "2026-12-29T04:18:27.383154Z",
+  "received_at": "2026-12-29T04:18:27.383172Z",
+  "id": "2026-12-29T04:18:27.383172Z-PRVX/DAI-sell"
 }
