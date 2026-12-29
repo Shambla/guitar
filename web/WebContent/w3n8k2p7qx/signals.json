@@ -1,5 +1,16 @@
 [
   {
+    "action": "buy",
+    "symbol": "BTC/USD",
+    "quantity": 0.0020413079068020462,
+    "price": 48939.21,
+    "source": "MASTER_BOT_162",
+    "note": "🟢 Pure JSON Trade (standalone, no confluence required)",
+    "timestamp": "2026-12-29T01:41:42.619383Z",
+    "received_at": "2026-12-29T01:41:42.619417Z",
+    "id": "2026-12-29T01:41:42.619417Z-BTC/USD-buy"
+  },
+  {
     "action": "sell",
     "symbol": "PRVX/DAI",
     "quantity": 100.0,
