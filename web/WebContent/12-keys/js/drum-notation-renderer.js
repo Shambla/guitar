@@ -48,6 +48,8 @@ export function renderDrumSheetSVG(bars, options = {}) {
   const [tsTop, tsBot] = String(timeSig || '4/4').split('/');
 
   const safeBars = Array.isArray(bars) ? bars.slice(0, maxBars) : [];
+  const hasSticking = (Array.isArray(sticking) && sticking.some(Boolean))
+    || safeBars.some((b) => Array.isArray(b.steps) && b.steps.some((h) => h && (h.hand === 'R' || h.hand === 'L')));
   const perLine = Math.max(1, Math.min(4, Math.floor(barsPerLine) || 4));
   const systemCount = Math.max(1, Math.ceil(Math.max(1, safeBars.length) / perLine));
 
@@ -57,7 +59,7 @@ export function renderDrumSheetSVG(bars, options = {}) {
   const clefWidth = 62;
   const staffHeight = 40; // 5 lines, 10px spacing
   const lineGap = 10;
-  const topPad = title || bpm ? 54 : 34;
+  const topPad = title || bpm || hasSticking ? 54 : 34;
   const systemGap = 112;
   const viewH = topPad + systemCount * systemGap + 18;
   const usableW = viewW - leftMargin - rightMargin - clefWidth;
@@ -92,6 +94,16 @@ export function renderDrumSheetSVG(bars, options = {}) {
       'text-anchor': title ? 'end' : 'start',
       class: 'drum-sheet-tempo',
     }, `♩ = ${Math.round(Number(bpm))}`);
+  }
+  if (hasSticking) {
+    const hasBpm = Number.isFinite(Number(bpm)) && Number(bpm) > 0;
+    const lx = hasBpm && title ? viewW - rightMargin - 196 : viewW - rightMargin - 122;
+    addRaw('rect', { x: lx, y: 12, width: 16, height: 14, rx: 4, class: 'drum-sticking-pill', 'data-hand': 'R' });
+    addRaw('text', { x: lx + 8, y: 23, 'text-anchor': 'middle', 'data-hand': 'R', class: 'drum-hand-legend-text' }, 'R');
+    addRaw('text', { x: lx + 21, y: 23, class: 'drum-hand-legend-label' }, 'Right');
+    addRaw('rect', { x: lx + 60, y: 12, width: 16, height: 14, rx: 4, class: 'drum-sticking-pill', 'data-hand': 'L' });
+    addRaw('text', { x: lx + 68, y: 23, 'text-anchor': 'middle', 'data-hand': 'L', class: 'drum-hand-legend-text' }, 'L');
+    addRaw('text', { x: lx + 81, y: 23, class: 'drum-hand-legend-label' }, 'Left');
   }
 
   for (let sys = 0; sys < systemCount; sys += 1) {
@@ -231,14 +243,17 @@ export function renderDrumSheetSVG(bars, options = {}) {
                 addRaw('line', { x1: g1 + 2.1, y1: gy - 10, x2: g2 + 2.1, y2: gy - 10, class: 'drum-grace-beam' });
               }
 
-              addRaw('ellipse', {
+              const snareHand = hit.hand === 'L' ? 'L' : (hit.hand === 'R' ? 'R' : '');
+              const snareAttrs = {
                 cx,
                 cy,
                 rx: 4.8,
                 ry: 3.5,
                 transform: `rotate(-18 ${cx} ${cy})`,
                 class: 'drum-notehead drum-note-snare',
-              });
+              };
+              if (snareHand) snareAttrs['data-hand'] = snareHand;
+              addRaw('ellipse', snareAttrs);
               addRaw('line', {
                 x1: cx + 4.1,
                 y1: cy,
@@ -275,12 +290,37 @@ export function renderDrumSheetSVG(bars, options = {}) {
               }
               if (hit.hand) {
                 const handLbl = hit.graceHand ? `${hit.graceHand}${hit.hand}` : hit.hand;
-                addRaw('text', {
+                const handKey = hit.hand === 'L' ? 'L' : (hit.hand === 'R' ? 'R' : '');
+                if (handKey) {
+                  const pillW = String(handLbl).length >= 2 ? 22 : 16;
+                  addRaw('rect', {
+                    x: cx - pillW / 2,
+                    y: yTop + staffHeight + 17,
+                    width: pillW,
+                    height: 14,
+                    rx: 4,
+                    'data-hand': handKey,
+                    class: 'drum-sticking-pill',
+                  });
+                }
+                const stickingAttrs = {
                   x: cx,
                   y: yTop + staffHeight + 28,
                   'text-anchor': 'middle',
                   class: 'drum-sticking',
-                }, handLbl);
+                };
+                if (handKey) {
+                  // Keep data-hand before class so existing regex assertions match class="drum-sticking">R</text>
+                  addRaw('text', {
+                    x: cx,
+                    y: yTop + staffHeight + 28,
+                    'text-anchor': 'middle',
+                    'data-hand': handKey,
+                    class: 'drum-sticking',
+                  }, handLbl);
+                } else {
+                  addRaw('text', stickingAttrs, handLbl);
+                }
               }
             } else if (v === 'hh' || v === 'ride') {
               const cy = yTop - 5; // above top line
@@ -303,12 +343,33 @@ export function renderDrumSheetSVG(bars, options = {}) {
             const ch = sticking[s];
             if (!ch) continue;
             const cx = bx + padLeft + (s + 0.5) * slotW;
-            addRaw('text', {
-              x: cx,
-              y: yTop + staffHeight + 28,
-              'text-anchor': 'middle',
-              class: 'drum-sticking',
-            }, ch);
+            const handKey = String(ch).endsWith('L') ? 'L' : (String(ch).endsWith('R') ? 'R' : '');
+            if (handKey) {
+              const pillW = String(ch).length >= 2 ? 22 : 16;
+              addRaw('rect', {
+                x: cx - pillW / 2,
+                y: yTop + staffHeight + 17,
+                width: pillW,
+                height: 14,
+                rx: 4,
+                'data-hand': handKey,
+                class: 'drum-sticking-pill',
+              });
+              addRaw('text', {
+                x: cx,
+                y: yTop + staffHeight + 28,
+                'text-anchor': 'middle',
+                'data-hand': handKey,
+                class: 'drum-sticking',
+              }, ch);
+            } else {
+              addRaw('text', {
+                x: cx,
+                y: yTop + staffHeight + 28,
+                'text-anchor': 'middle',
+                class: 'drum-sticking',
+              }, ch);
+            }
           }
         }
 

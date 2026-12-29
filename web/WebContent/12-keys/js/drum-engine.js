@@ -451,38 +451,55 @@ export class DrumEngine {
     const lofi = this.kit === 'lofi';
 
     if (voice === 'kick') {
+      // Deep sub-bass fundamental
       const osc = ctx.createOscillator();
       osc.type = lofi ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(lofi ? 115 : 152, time);
-      osc.frequency.exponentialRampToValueAtTime(lofi ? 42 : 48, time + 0.09);
+      osc.frequency.setValueAtTime(lofi ? 125 : 165, time);
+      osc.frequency.exponentialRampToValueAtTime(lofi ? 44 : 48, time + 0.085);
 
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.linearRampToValueAtTime(velocity * (lofi ? 0.78 : 0.88), time + 0.004);
-      gain.gain.exponentialRampToValueAtTime(0.0008, time + (lofi ? 0.22 : 0.28));
+      gain.gain.linearRampToValueAtTime(velocity * (lofi ? 1.05 : 1.25), time + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0008, time + (lofi ? 0.24 : 0.30));
 
       osc.connect(gain);
       gain.connect(out);
       osc.start(time);
-      osc.stop(time + 0.3);
+      osc.stop(time + 0.32);
 
-      // Subtle beater click on acoustic kit
-      if (!lofi) {
-        const click = ctx.createBufferSource();
-        click.buffer = this.noiseBuffer;
-        const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 2600;
-        bp.Q.value = 1.8;
-        const cg = ctx.createGain();
-        cg.gain.setValueAtTime(velocity * 0.14, time);
-        cg.gain.exponentialRampToValueAtTime(0.001, time + 0.012);
-        click.connect(bp);
-        bp.connect(cg);
-        cg.connect(out);
-        click.start(time);
-        click.stop(time + 0.015);
-      }
+      // Upper-harmonic punch layer (helps laptop/phone/iPad speakers reproduce kick thump)
+      const punchOsc = ctx.createOscillator();
+      punchOsc.type = 'triangle';
+      punchOsc.frequency.setValueAtTime(lofi ? 260 : 310, time);
+      punchOsc.frequency.exponentialRampToValueAtTime(lofi ? 105 : 118, time + 0.055);
+      const punchLp = ctx.createBiquadFilter();
+      punchLp.type = 'lowpass';
+      punchLp.frequency.value = 950;
+      const punchGain = ctx.createGain();
+      punchGain.gain.setValueAtTime(0.0001, time);
+      punchGain.gain.linearRampToValueAtTime(velocity * (lofi ? 0.36 : 0.48), time + 0.002);
+      punchGain.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
+      punchOsc.connect(punchLp);
+      punchLp.connect(punchGain);
+      punchGain.connect(out);
+      punchOsc.start(time);
+      punchOsc.stop(time + 0.12);
+
+      // Crisp beater slap click (audible cut-through on everyday speakers)
+      const click = ctx.createBufferSource();
+      click.buffer = this.noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = lofi ? 2200 : 2800;
+      bp.Q.value = 1.4;
+      const cg = ctx.createGain();
+      cg.gain.setValueAtTime(velocity * (lofi ? 0.16 : 0.34), time);
+      cg.gain.exponentialRampToValueAtTime(0.001, time + 0.018);
+      click.connect(bp);
+      bp.connect(cg);
+      cg.connect(out);
+      click.start(time);
+      click.stop(time + 0.022);
       return;
     }
 

@@ -3218,7 +3218,7 @@ body.has-chords-fullscreen {
 }
 
 .drums-kit-svg {
-  width: min(620px, 100%);
+  width: min(700px, 100%);
   height: auto;
   display: block;
   touch-action: manipulation;
@@ -3231,10 +3231,149 @@ body.has-chords-fullscreen {
   text-align: center;
 }
 
-.drum-kit-mat {
-  fill: rgba(15, 23, 42, 0.55);
-  stroke: rgba(148, 163, 184, 0.2);
+.drums-yt-scan-btn.is-recording {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(248, 113, 113, 0.85);
+  color: #fecaca;
+  animation: ytShareRingPulse 1.6s ease-in-out infinite;
+}
+
+.drum-kit-rug {
+  fill: url(#dk-rug);
+  stroke: rgba(148, 163, 184, 0.28);
   stroke-width: 1.5;
+}
+
+.drum-kit-rug-stitch {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.16);
+  stroke-width: 1.2;
+  stroke-dasharray: 6 5;
+}
+
+.drum-shadow {
+  fill: rgba(2, 6, 23, 0.56);
+}
+
+.drum-stand-pipe {
+  stroke: #cbd5e1;
+  stroke-width: 4;
+}
+
+.drum-stand-pipe-thick {
+  stroke: #e2e8f0;
+  stroke-width: 6.5;
+}
+
+.drum-stand-rod {
+  stroke: #94a3b8;
+  stroke-width: 2.2;
+}
+
+.drum-stand-leg {
+  stroke: #94a3b8;
+  stroke-width: 3.4;
+}
+
+.drum-pedal-board {
+  fill: #334155;
+  stroke: #cbd5e1;
+  stroke-width: 1.2;
+}
+
+.drum-beater {
+  fill: #f8fafc;
+  stroke: #475569;
+  stroke-width: 1.2;
+}
+
+.drum-shell {
+  stroke: rgba(15, 23, 42, 0.65);
+  stroke-width: 1.2;
+}
+
+.drum-hoop {
+  stroke: rgba(15, 23, 42, 0.55);
+  stroke-width: 0.9;
+}
+
+.drum-kick-hoop {
+  stroke: rgba(63, 38, 15, 0.72);
+  stroke-width: 1.4;
+}
+
+.drum-kick-ring {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.24);
+  stroke-width: 1.4;
+}
+
+.drum-kick-port {
+  fill: #020617;
+  stroke: #64748b;
+  stroke-width: 2.2;
+}
+
+.drum-gloss-arc {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.drum-tension-rod {
+  stroke: rgba(241, 245, 249, 0.72);
+  stroke-width: 1.3;
+}
+
+.drum-strainer {
+  fill: #cbd5e1;
+  stroke: #1e293b;
+  stroke-width: 1;
+}
+
+.drum-head-wear {
+  fill: rgba(100, 116, 139, 0.12);
+}
+
+.drum-cymbal-bottom {
+  stroke: rgba(92, 40, 8, 0.7);
+  stroke-width: 1.2;
+}
+
+.drum-label-pill {
+  fill: rgba(15, 23, 42, 0.84);
+  stroke: rgba(148, 163, 184, 0.42);
+  stroke-width: 1;
+}
+
+.drum-label-text {
+  fill: #f8fafc;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.drum-pad.drum-kind-cymbal.is-hit {
+  transform: scale(0.97) rotate(1.6deg);
+}
+
+[data-theme="print"] .drum-label-pill {
+  fill: #f8fafc;
+  stroke: #475569;
+}
+
+[data-theme="print"] .drum-label-text {
+  fill: #0f172a;
+}
+
+[data-theme="print"] .drum-kit-rug {
+  fill: #f1f5f9;
+  stroke: #94a3b8;
+}
+
+[data-theme="print"] .drum-shadow {
+  fill: rgba(15, 23, 42, 0.12);
 }
 
 .drum-pad {
@@ -3252,9 +3391,8 @@ body.has-chords-fullscreen {
 }
 
 .drum-pad-rim {
-  fill: #1e293b;
   stroke: rgba(226, 232, 240, 0.55);
-  stroke-width: 3;
+  stroke-width: 2.5;
 }
 
 .drum-pad-ripple {
@@ -3398,6 +3536,47 @@ body.has-chords-fullscreen {
 .drum-buzz-mark { fill: #fbbf24; font-size: 11px; font-weight: 800; font-style: italic; }
 .drum-tuplet { fill: #93c5fd; font-size: 10px; font-weight: 800; }
 
+/* Color-coded Right (Cyan) vs Left (Coral-Orange) rudiment stickings & snare noteheads */
+.drum-sticking-pill[data-hand="R"] {
+  fill: rgba(14, 165, 233, 0.24);
+  stroke: #38bdf8;
+  stroke-width: 1.1;
+}
+.drum-sticking-pill[data-hand="L"] {
+  fill: rgba(249, 115, 22, 0.24);
+  stroke: #fb923c;
+  stroke-width: 1.1;
+}
+.drum-sticking[data-hand="R"] {
+  fill: #bae6fd;
+  font-weight: 800;
+}
+.drum-sticking[data-hand="L"] {
+  fill: #fed7aa;
+  font-weight: 800;
+}
+.drum-note-snare[data-hand="R"] {
+  fill: #38bdf8;
+}
+.drum-note-snare[data-hand="L"] {
+  fill: #fb923c;
+}
+.drum-hand-legend-label {
+  fill: #cbd5e1;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.drum-hand-legend-text[data-hand="R"] {
+  fill: #bae6fd;
+  font-size: 10px;
+  font-weight: 800;
+}
+.drum-hand-legend-text[data-hand="L"] {
+  fill: #fed7aa;
+  font-size: 10px;
+  font-weight: 800;
+}
+
 [data-theme="print"] .drums-rudiment-meta {
   background: #f8fafc;
   border-color: #cbd5e1;
@@ -3414,6 +3593,21 @@ body.has-chords-fullscreen {
 [data-theme="print"] .drum-grace-stem,
 [data-theme="print"] .drum-grace-beam,
 [data-theme="print"] .drum-diddle-slash { stroke: #0f172a; }
+[data-theme="print"] .drum-sticking-pill[data-hand="R"] {
+  fill: #e0f2fe;
+  stroke: #0369a1;
+}
+[data-theme="print"] .drum-sticking-pill[data-hand="L"] {
+  fill: #ffedd5;
+  stroke: #c2410c;
+}
+[data-theme="print"] .drum-sticking[data-hand="R"],
+[data-theme="print"] .drum-hand-legend-text[data-hand="R"] { fill: #0369a1; }
+[data-theme="print"] .drum-sticking[data-hand="L"],
+[data-theme="print"] .drum-hand-legend-text[data-hand="L"] { fill: #c2410c; }
+[data-theme="print"] .drum-note-snare[data-hand="R"] { fill: #0284c7; }
+[data-theme="print"] .drum-note-snare[data-hand="L"] { fill: #ea580c; }
+[data-theme="print"] .drum-hand-legend-label { fill: #334155; }
 
 /* Hideable Inline ? Tooltips & 5-Step Guided Studio Tutorial (TODO #25) */
 html[data-show-tips="false"] .studio-inline-tip {

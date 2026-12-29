@@ -14,7 +14,7 @@ import {
   getKeyContext,
   getPentatonicPitchClasses,
   noteNameToPitchClass,
-} from './music-theory.js?v=66';
+} from './music-theory.js?v=67';
 import {
   getDiatonicChords,
   getProgressionPresets,
@@ -22,27 +22,32 @@ import {
   DIFFICULTY_TIERS,
   CHORD_INTERVALS,
   QUALITY_SUFFIX,
-} from './chord-engine.js?v=66';
-import { GuitarAudioEngine } from './audio-engine.js?v=66';
-import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=66';
+} from './chord-engine.js?v=67';
+import { GuitarAudioEngine } from './audio-engine.js?v=67';
+import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=67';
 import {
   renderNotationSVG,
   renderClipNotationSVG,
   updateClipNotationPlayhead,
-} from './notation-renderer.js?v=66';
-import { renderFretboardSVG } from './fretboard-renderer.js?v=66';
-import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js?v=66';
-import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=66';
-import { MicPitchDetector } from './mic-tuner.js?v=66';
-import { YouTubeChordStudio } from './youtube-sync.js?v=66';
-import { downloadJamLoopMidi } from './midi-export.js?v=66';
-import { ImprovCoach } from './improv-coach.js?v=66';
-import { CLIP_SCHEMA_ID } from './clip-contract.js?v=66';
-import { StudioTutorial } from './studio-tutorial.js?v=66';
-import { LibraryStudio } from './library-studio.js?v=66';
-import { DRUM_RUDIMENTS, PAS_RUDIMENT_FAMILIES, transcribeDrumsFromAudioBuffer } from './drum-transcriber.js?v=66';
-import { renderDrumSheetSVG } from './drum-notation-renderer.js?v=66';
-import { renderDrumKitSVG, flashDrumKitPiece } from './drum-kit-svg.js?v=66';
+} from './notation-renderer.js?v=67';
+import { renderFretboardSVG } from './fretboard-renderer.js?v=67';
+import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js?v=67';
+import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=67';
+import { MicPitchDetector } from './mic-tuner.js?v=67';
+import { YouTubeChordStudio } from './youtube-sync.js?v=67';
+import { downloadJamLoopMidi } from './midi-export.js?v=67';
+import { ImprovCoach } from './improv-coach.js?v=67';
+import { CLIP_SCHEMA_ID } from './clip-contract.js?v=67';
+import { StudioTutorial } from './studio-tutorial.js?v=67';
+import { LibraryStudio } from './library-studio.js?v=67';
+import {
+  DRUM_RUDIMENTS,
+  PAS_RUDIMENT_FAMILIES,
+  buildAudioBufferFromChunks,
+  transcribeDrumsFromAudioBuffer,
+} from './drum-transcriber.js?v=67';
+import { renderDrumSheetSVG } from './drum-notation-renderer.js?v=67';
+import { renderDrumKitSVG, flashDrumKitPiece } from './drum-kit-svg.js?v=67';
 
 const state = {
   keyId: 'C',
@@ -2277,6 +2282,7 @@ function wireEvents() {
   window.addEventListener('keydown', (ev) => {
     if (ev.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(ev.target.tagName)) return;
     if (flowDialog?.open) return;
+    if (document.getElementById('drums-beta-dialog')?.open) return;
 
     if (ev.code === 'Space') {
       ev.preventDefault();
@@ -2949,6 +2955,7 @@ function initDrumsBetaDialog() {
   const closeBtn = document.getElementById('btn-close-drums-beta');
   const fileInput = document.getElementById('input-drums-audio-file');
   const scanBtn = document.getElementById('btn-drums-scan-file');
+  const scanYtBtn = document.getElementById('btn-drums-scan-yt');
   const rudimentSel = document.getElementById('select-drums-rudiment');
   const bpmInput = document.getElementById('input-drums-bpm');
   const bpmVal = document.getElementById('drums-bpm-val');
@@ -2969,6 +2976,51 @@ function initDrumsBetaDialog() {
   let isAuditioning = false;
   let leftHanded = false;
   let kitSvgEl = null;
+  let ytDrumRec = null;
+
+  const stopYtDrumScan = (transcribe = false) => {
+    if (!ytDrumRec) return;
+    const rec = ytDrumRec;
+    ytDrumRec = null;
+    if (rec.timer) clearInterval(rec.timer);
+    if (rec.autoStop) clearTimeout(rec.autoStop);
+    try { rec.proc?.disconnect?.(); } catch { /* ignore */ }
+    try { rec.src?.disconnect?.(); } catch { /* ignore */ }
+    try { rec.sink?.disconnect?.(); } catch { /* ignore */ }
+    rec.ctx?.close?.().catch?.(() => {});
+    if (rec.ownsStream) {
+      rec.stream?.getTracks?.().forEach((t) => t.stop());
+    }
+    if (scanYtBtn) {
+      scanYtBtn.classList.remove('is-recording');
+      scanYtBtn.textContent = '🎧 Scan YouTube Tab (10s)';
+    }
+    if (!transcribe) return;
+    const audioBuf = buildAudioBufferFromChunks(rec.chunks, rec.sampleRate);
+    if (!audioBuf || audioBuf.duration < 1.5) {
+      if (statusEl) statusEl.textContent = 'Recording too short — play the YouTube video and capture at least 2 seconds.';
+      return;
+    }
+    const res = transcribeDrumsFromAudioBuffer(audioBuf, {
+      maxBars: 8,
+      bpm: rec.bpmHint || undefined,
+    });
+    activeBars = res.bars || [];
+    activeTitle = `${rec.videoTitle || 'YouTube Tab'} (Beta Scan)`;
+    activeSticking = [];
+    activeStepsPerBar = 16;
+    activeTimeSig = '4/4';
+    renderRudimentMeta(null);
+    setBpmUI(res.bpm || rec.bpmHint || 120);
+    const s = res.stats || {};
+    const sparseHint = (s.totalHits || 0) < 4
+      ? ' — Few clear transients detected; try capturing a louder drum groove or switching to a rudiment sheet.'
+      : ' · Click ▶ Audition to hear & watch the kit!';
+    if (statusEl) {
+      statusEl.textContent = `Transcribed ${s.barCount || 0} bar(s) from YouTube Tab at ${activeBpm} BPM · Kick: ${s.kickCount || 0} · Snare: ${s.snareCount || 0} · Hi-Hat: ${s.hhCount || 0}${sparseHint}`;
+    }
+    renderSheet();
+  };
 
   const playPadVoice = (voice, vel = 0.85) => {
     const bus = drums?.ensureBus?.();
@@ -3121,6 +3173,8 @@ function initDrumsBetaDialog() {
 
   const PAD_KEYS = {
     ' ': 'kick',
+    b: 'kick',
+    v: 'kick',
     f: 'snare',
     j: 'snare',
     h: 'hh',
@@ -3137,17 +3191,23 @@ function initDrumsBetaDialog() {
     const voice = PAD_KEYS[String(ev.key || '').toLowerCase()];
     if (!voice) return;
     ev.preventDefault();
+    ev.stopPropagation();
     flashDrumKitPiece(kitSvgEl, voice);
     playPadVoice(voice, 0.85);
   });
 
   closeBtn?.addEventListener('click', () => {
+    stopYtDrumScan(false);
     stopAudition();
     if (dlg.open) dlg.close();
   });
-  dlg.addEventListener('close', stopAudition);
+  dlg.addEventListener('close', () => {
+    stopYtDrumScan(false);
+    stopAudition();
+  });
   dlg.addEventListener('click', (ev) => {
     if (ev.target === dlg) {
+      stopYtDrumScan(false);
       stopAudition();
       dlg.close();
     }
@@ -3180,6 +3240,57 @@ function initDrumsBetaDialog() {
       },
     });
     if (!started) stopAudition();
+  });
+
+  scanYtBtn?.addEventListener('click', async () => {
+    if (ytDrumRec) {
+      stopYtDrumScan(true);
+      return;
+    }
+    stopAudition();
+    if (!ytStudio?.getOrRequestTabAudioStream) {
+      if (statusEl) statusEl.textContent = 'YouTube Tab audio capture is unavailable right now.';
+      return;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) {
+      if (statusEl) statusEl.textContent = 'Web Audio API is unavailable in this browser.';
+      return;
+    }
+    try {
+      const { stream, ownsStream, videoTitle, bpmHint } = await ytStudio.getOrRequestTabAudioStream();
+      const ctx = new AudioCtx();
+      if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
+      const src = ctx.createMediaStreamSource(stream);
+      const proc = ctx.createScriptProcessor(4096, 1, 1);
+      const sink = ctx.createGain();
+      sink.gain.value = 0;
+      const chunks = [];
+      proc.onaudioprocess = (ev) => {
+        const input = ev.inputBuffer?.getChannelData?.(0);
+        if (input && input.length) chunks.push(new Float32Array(input));
+      };
+      src.connect(proc);
+      proc.connect(sink);
+      sink.connect(ctx.destination);
+
+      let remaining = 10;
+      scanYtBtn.classList.add('is-recording');
+      scanYtBtn.textContent = `⏹ Stop & Transcribe (${remaining}s)`;
+      if (statusEl) statusEl.textContent = `Recording YouTube Tab audio (${remaining}s left)… let the groove play!`;
+
+      const timer = setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0) {
+          scanYtBtn.textContent = `⏹ Stop & Transcribe (${remaining}s)`;
+          if (statusEl) statusEl.textContent = `Recording YouTube Tab audio (${remaining}s left)… let the groove play!`;
+        }
+      }, 1000);
+      const autoStop = setTimeout(() => stopYtDrumScan(true), 10000);
+      ytDrumRec = { ctx, src, proc, sink, stream, ownsStream, chunks, sampleRate: ctx.sampleRate, videoTitle, bpmHint, timer, autoStop };
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `YouTube Tab scan cancelled: ${err?.message || 'Unknown error'}`;
+    }
   });
 
   scanBtn?.addEventListener('click', () => fileInput?.click());

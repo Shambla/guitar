@@ -13,8 +13,8 @@ import {
   formatDisplayNote,
   spellChordRoot,
   spellChordTonesTertian,
-} from './music-theory.js?v=66';
-import { getDiatonicChords, CHORD_INTERVALS, QUALITY_SUFFIX } from './chord-engine.js?v=66';
+} from './music-theory.js?v=67';
+import { getDiatonicChords, CHORD_INTERVALS, QUALITY_SUFFIX } from './chord-engine.js?v=67';
 
 /**
  * Backtested ITU-R BS.1770 momentary loudness (LUFS) & harmonic tonalness thresholds (TODO #16).

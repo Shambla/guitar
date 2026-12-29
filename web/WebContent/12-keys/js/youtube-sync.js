@@ -15,7 +15,7 @@ import {
   estimateLiveBeatGrid,
   estimateTuningFromPeaks,
   TUNING_CONFIG,
-} from './chord-detector.js?v=66';
+} from './chord-detector.js?v=67';
 import {
   CHORD_INTERVALS,
   QUALITY_SUFFIX,
@@ -23,9 +23,9 @@ import {
   getDiatonicChords,
   normalizeChordPcs,
   renderMiniChordSVG,
-} from './chord-engine.js?v=66';
-import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=66';
-import { PlaybackClock } from './playback-clock.js?v=66';
+} from './chord-engine.js?v=67';
+import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=67';
+import { PlaybackClock } from './playback-clock.js?v=67';
 
 /** Live Tab: require this many agreeing frames (~160ms each) before flipping the chord. */
 const LIVE_CONFIRM_FRAMES = 3;
@@ -3808,6 +3808,38 @@ export class YouTubeChordStudio {
       this.setStatus(`Tab capture cancelled: ${err?.message || ''}`, 'idle');
       return false;
     }
+  }
+
+  async getOrRequestTabAudioStream() {
+    if (this.hasActiveTabCapture()) {
+      return {
+        stream: this.tabStream,
+        ownsStream: false,
+        videoTitle: this.videoMeta?.title || '',
+        bpmHint: Number(this.analysis?.bpm) || null,
+      };
+    }
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      throw new Error('Tab audio capture is not supported in this browser.');
+    }
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: true,
+      audio: true,
+      preferCurrentTab: true,
+    });
+    const audioTracks = typeof stream.getAudioTracks === 'function'
+      ? stream.getAudioTracks().filter((t) => t && t.readyState === 'live')
+      : [];
+    if (!audioTracks.length) {
+      stream.getTracks?.().forEach((t) => t.stop());
+      throw new Error('No audio track received — turn ON “Also share tab audio” before clicking Share.');
+    }
+    return {
+      stream,
+      ownsStream: true,
+      videoTitle: this.videoMeta?.title || '',
+      bpmHint: Number(this.analysis?.bpm) || null,
+    };
   }
 
   stopTabCapture({ autoShare = true } = {}) {

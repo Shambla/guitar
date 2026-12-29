@@ -6,13 +6,13 @@
  * 16th-note 4/4 measure grid for SVG drum sheet music rendering.
  */
 
-import { estimateBeatGrid } from './chord-detector.js?v=66';
+import { estimateBeatGrid } from './chord-detector.js?v=67';
 export {
   ALL_DRUM_PATTERNS as DRUM_RUDIMENTS,
   PAS_40_RUDIMENTS,
   COMMON_DRUM_BEATS,
   PAS_RUDIMENT_FAMILIES,
-} from './drum-rudiments.js?v=66';
+} from './drum-rudiments.js?v=67';
 
 function fftRadix2(re, im) {
   const n = re.length;
@@ -337,5 +337,33 @@ export function transcribeDrumsFromAudioBuffer(audioBuffer, options = {}) {
       totalHits: kickCount + snareCount + hhCount,
       barCount: bars.length,
     },
+  };
+}
+
+/**
+ * Concatenate mono Float32Array PCM chunks (e.g. from a live YouTube Tab capture)
+ * into an AudioBuffer-compatible object for `transcribeDrumsFromAudioBuffer()`.
+ */
+export function buildAudioBufferFromChunks(chunks, sampleRate = 44100) {
+  if (!Array.isArray(chunks) || chunks.length === 0) return null;
+  let totalLen = 0;
+  for (const ch of chunks) {
+    if (ch && ch.length) totalLen += ch.length;
+  }
+  if (totalLen === 0) return null;
+  const sr = Number.isFinite(sampleRate) && sampleRate > 0 ? sampleRate : 44100;
+  const mono = new Float32Array(totalLen);
+  let offset = 0;
+  for (const ch of chunks) {
+    if (!ch || !ch.length) continue;
+    mono.set(ch, offset);
+    offset += ch.length;
+  }
+  return {
+    sampleRate: sr,
+    numberOfChannels: 1,
+    length: totalLen,
+    duration: totalLen / sr,
+    getChannelData: () => mono,
   };
 }

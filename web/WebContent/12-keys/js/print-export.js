@@ -2,10 +2,10 @@
  * Print-Friendly single-key and full 12-key landscape PDF packet builder.
  */
 
-import { KEYS, FUNCTION_META, getModeLegend, getKeyContext } from './music-theory.js?v=66';
-import { getDiatonicChords, renderMiniChordSVG } from './chord-engine.js?v=66';
-import { renderNotationSVG } from './notation-renderer.js?v=66';
-import { renderFretboardSVG } from './fretboard-renderer.js?v=66';
+import { KEYS, FUNCTION_META, getModeLegend, getKeyContext } from './music-theory.js?v=67';
+import { getDiatonicChords, renderMiniChordSVG } from './chord-engine.js?v=67';
+import { renderNotationSVG } from './notation-renderer.js?v=67';
+import { renderFretboardSVG } from './fretboard-renderer.js?v=67';
 
 function normalizePacketOptions(optionsOrCapo = {}, instrumentArg = 'guitar') {
   if (optionsOrCapo && typeof optionsOrCapo === 'object') {

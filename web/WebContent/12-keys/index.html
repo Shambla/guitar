@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>12 Keys Guitar Studio — Brian Streckfus</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23fbbf24'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles.css?v=66" />
+  <link rel="stylesheet" href="./styles.css?v=67" />
 </head>
 <body>
   <!-- 3-Plane 2.5D Background Stage (z-scene) -->
@@ -919,7 +919,7 @@
           <h2 id="drums-beta-title">🥁 Drums &amp; Sheet Music</h2>
           <span class="drums-beta-badge">BETA</span>
         </div>
-        <p class="dialog-sub">Experimental · Local audio-to-drum transcription (Kick / Snare / Hi-Hat) &amp; rudiment training sheets.</p>
+        <p class="dialog-sub">Experimental · Local or YouTube Tab audio-to-drum transcription (Kick / Snare / Hi-Hat) &amp; PAS 40 rudiment training sheets.</p>
       </div>
       <button type="button" id="btn-close-drums-beta" class="tool-btn" aria-label="Close">✕</button>
     </div>
@@ -928,6 +928,7 @@
         <div class="drums-beta-control-group">
           <input type="file" id="input-drums-audio-file" accept="audio/*" hidden />
           <button type="button" id="btn-drums-scan-file" class="jam-btn" title="Select a local audio file to transcribe Kick, Snare &amp; Hi-Hat onto drum sheet music">📂 Scan Audio to Sheet</button>
+          <button type="button" id="btn-drums-scan-yt" class="tool-btn drums-yt-scan-btn" title="Record up to 10 seconds of live YouTube tab audio and transcribe Kick, Snare &amp; Hi-Hat onto drum sheet music">🎧 Scan YouTube Tab (10s)</button>
         </div>
         <label class="drums-beta-control-group">
           <span class="drums-beta-label">Training / Rudiment</span>
@@ -945,7 +946,7 @@
       </div>
       <div id="drums-rudiment-meta" class="drums-rudiment-meta" hidden></div>
       <div id="drums-kit-mount" class="drums-kit-mount"></div>
-      <div class="drums-kit-hint">Tap any drum/cymbal to play · Keys while open: <code>Space</code> Kick · <code>F</code>/<code>J</code> Snare · <code>H</code> Hi-Hat · <code>R</code> Ride · <code>C</code> Crash · <code>T</code>/<code>Y</code>/<code>G</code> Toms</div>
+      <div class="drums-kit-hint">Tap any drum/cymbal to play · Keys while open: <code>Space</code>/<code>B</code> Kick · <code>F</code>/<code>J</code> Snare · <code>H</code> Hi-Hat · <code>R</code> Ride · <code>C</code> Crash · <code>T</code>/<code>Y</code>/<code>G</code> Toms</div>
       <div id="drums-sheet-mount" class="drums-sheet-mount"></div>
     </div>
   </dialog>
@@ -963,7 +964,7 @@
   <!-- Dedicated Hidden Print Container for Full 12-Key Landscape PDF Packet -->
   <div id="print-packet" class="print-packet" aria-hidden="true"></div>
 
-  <script type="module" src="./js/app.js?v=66"></script>
+  <script type="module" src="./js/app.js?v=67"></script>
   <script>
   (function () {
     var STRIPE_12KEYS_MEMBERSHIP = {
