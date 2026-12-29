@@ -1,5 +1,31 @@
 [
   {
+    "action": "buy",
+    "symbol": "PRVX/DAI",
+    "quantity": 100.0,
+    "price": 0.99897640279935,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-29T08:15:53.054003Z",
+    "received_at": "2026-12-29T08:15:53.054155Z",
+    "id": "2026-12-29T08:15:53.054155Z-PRVX/DAI-buy"
+  },
+  {
+    "action": "buy",
+    "symbol": "PRVX/DAI",
+    "quantity": 100.0,
+    "price": 0.99897640279935,
+    "source": "python_pulse_prvx_dai",
+    "note": "pulse: chart entry_long → PulseChain spot buy (PRVX/DAI) | branch=pulse_long_entry",
+    "timestamp": "2026-12-29T07:00:00",
+    "received_at": "2026-12-29T08:15:53.018685Z",
+    "id": "2026-12-29T08:15:53.018685Z-PRVX/DAI-buy",
+    "branch": "pulse_long_entry",
+    "exchange": "pulsechain",
+    "event_id": "b9969053-3b0d-4d1a-8f68-51eee597296e",
+    "bus_ts": "2026-12-29T08:15:53.008772Z"
+  },
+  {
     "action": "info",
     "symbol": "XLK",
     "price": 167.55999755859375,
