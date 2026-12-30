@@ -44,7 +44,63 @@ function getDirectSale(item) {
     return item.direct_sale;
 }
 
-/** Build CTA HTML for a catalog card — sheet music unchanged unless direct_sale applies. */
+function getPrimaryCardUrl(item) {
+    const ds = getDirectSale(item);
+    const smd = (item && item.sheet_music_direct_url ? String(item.sheet_music_direct_url) : '').trim();
+    const purchasePage = ds && (ds.purchase_page || `audio-purchase.html?track=${encodeURIComponent(item.id)}`);
+    const showDirectUi =
+        ds &&
+        (DIRECT_AUDIO_SALES_LIVE || catalogPreviewModeEnabled()) &&
+        purchasePage;
+
+    if (showDirectUi) {
+        return { url: purchasePage, external: false };
+    }
+    if (smd) {
+        return { url: smd, external: true };
+    }
+    if (ds && purchasePage) {
+        return { url: purchasePage, external: false };
+    }
+    return null;
+}
+
+function getCardFilterLabels(item) {
+    const cats = getItemCategoriesList(item);
+    const tags = getItemTags(item);
+    const labels = [...cats];
+    tags.forEach((t) => {
+        if (!labels.some((c) => c.toLowerCase() === t.toLowerCase())) {
+            labels.push(t);
+        }
+    });
+    return labels;
+}
+
+function buildCategoryTagsHtml(item) {
+    const labels = getCardFilterLabels(item);
+    if (labels.length === 0) return '';
+    return `<div class="category-tags">${labels.map((label) => {
+        const safeLabel = escapeHtmlAttr(label);
+        const filterKey = escapeHtmlAttr(normalizeSearchText(label));
+        return `<button type="button" class="category-tag clickable-filter-pill" data-filter="${filterKey}" title="Filter by ${safeLabel}">${safeLabel}</button>`;
+    }).join('')}</div>`;
+}
+
+function applyCardFilter(filterKey) {
+    if (!filterKey) return;
+    // Clear search bar so clicking a genre/difficulty pill reliably shows matching items
+    const sb = document.getElementById('search-bar');
+    if (sb && sb.value) sb.value = '';
+    filterBy(filterKey, null);
+    const toolbar = document.querySelector('.catalog-toolbar');
+    if (toolbar) {
+        const rect = toolbar.getBoundingClientRect();
+        if (rect.top < 0 || rect.top > window.innerHeight * 0.5) {
+            toolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+}
 function buildCatalogCtaHtml(item) {
     const ds = getDirectSale(item);
     const smd = (item.sheet_music_direct_url || '').trim();
@@ -394,21 +450,45 @@ function displayCatalog(items) {
             const captionText = isMp3Audio ? 'MP3 audio file' : 'Preview image';
 
             const imgAlt = isMp3Audio ? `MP3 audio: ${item.title}` : `Preview of ${item.title}`;
-            const difficultyHtml = isMp3Audio ? '' : `<p class="difficulty ${difficultyClass}">${item.difficulty}</p>`;
-            itemDiv.innerHTML = `
-                <div class="preview-screen">
-                    <img class="live-preview" src="${previewImageSrc}" alt="${imgAlt}"
+            const primaryLink = getPrimaryCardUrl(item);
+            const linkAttrs = primaryLink
+                ? `href="${escapeHtmlAttr(primaryLink.url)}"${primaryLink.external ? ' target="_blank" rel="noopener"' : ''}`
+                : '';
+
+            const previewImgHtml = `<img class="live-preview" src="${previewImageSrc}" alt="${escapeHtmlAttr(imgAlt)}"
                          onload="restorePreviewCaption(this);"
                          onerror="handleImageError(this, '${previewImageSrc}', '${basePath}');">
-                    <span class="preview-caption">${captionText}</span>
-                </div>
-                <div class="composer">${item.composer}</div>
-                <h3>${item.title}</h3>
-                <span class="category-tag">${categoryTagLabel}</span>
+                    <span class="preview-caption">${captionText}</span>`;
+
+            const previewHtml = primaryLink
+                ? `<a class="preview-screen preview-screen-link" ${linkAttrs} title="Open ${escapeHtmlAttr(item.title)}">${previewImgHtml}</a>`
+                : `<div class="preview-screen">${previewImgHtml}</div>`;
+
+            const titleHtml = primaryLink
+                ? `<h3><a class="card-title-link" ${linkAttrs}>${escapeHtmlAttr(item.title)}</a></h3>`
+                : `<h3>${escapeHtmlAttr(item.title)}</h3>`;
+
+            const rawDifficulty = (item.difficulty || '').toString().trim();
+            const difficultyFilter = escapeHtmlAttr(normalizeSearchText(rawDifficulty));
+            const difficultyHtml = (isMp3Audio || !rawDifficulty)
+                ? ''
+                : `<button type="button" class="difficulty ${difficultyClass} clickable-filter-pill" data-filter="${difficultyFilter}" title="Filter by ${escapeHtmlAttr(rawDifficulty)}">${escapeHtmlAttr(rawDifficulty)}</button>`;
+
+            itemDiv.innerHTML = `
+                ${previewHtml}
+                <div class="composer">${escapeHtmlAttr(item.composer)}</div>
+                ${titleHtml}
+                ${buildCategoryTagsHtml(item)}
                 ${difficultyHtml}
-                <p class="price">${item.price}</p>
+                <p class="price">${escapeHtmlAttr(item.price)}</p>
                 ${buildCatalogCtaHtml(item)}
             `;
+
+            itemDiv.querySelectorAll('.clickable-filter-pill').forEach((pill) => {
+                pill.addEventListener('click', function () {
+                    applyCardFilter(this.getAttribute('data-filter'));
+                });
+            });
 
             itemDiv.style.display = 'flex';
             itemDiv.style.visibility = 'visible';
@@ -489,6 +569,14 @@ function filterBy(category, evt) {
 
     if (evt && evt.target) {
         evt.target.classList.add('active');
+    } else {
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            const onclick = btn.getAttribute('onclick') || '';
+            const match = onclick.match(/filterBy\(['"]([^'"]+)['"]/);
+            if (match && normalizeSearchText(match[1]) === currentFilter) {
+                btn.classList.add('active');
+            }
+        });
     }
 
     const items = document.querySelectorAll('.catalog-item');

@@ -452,6 +452,7 @@ body.catalog-page .catalog-footer a:visited {
 /* Dark gallery frame so bright white sheet music thumbnails pop */
 .preview-screen {
     position: relative;
+    display: block;
     width: 100%;
     box-sizing: border-box;
     background: #0d0a08;
@@ -460,6 +461,62 @@ body.catalog-page .catalog-footer a:visited {
     padding: 14px 12px 34px 12px;
     box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.65);
     margin-bottom: 16px;
+    text-decoration: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.preview-screen-link {
+    cursor: pointer;
+}
+
+.preview-screen-link:hover,
+.preview-screen-link:focus-visible {
+    border-color: var(--ms-gold-border-strong);
+    box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.65), 0 6px 18px rgba(212, 175, 90, 0.22);
+    transform: translateY(-2px);
+    outline: none;
+}
+
+.preview-screen-link:hover .preview-caption,
+.preview-screen-link:focus-visible .preview-caption {
+    color: var(--ms-parchment-bright);
+    border-color: var(--ms-gold-border-strong);
+}
+
+.catalog-item .card-title-link,
+.catalog-item .card-title-link:visited {
+    color: var(--ms-parchment-bright) !important;
+    text-decoration: none;
+    transition: color 0.18s ease;
+}
+
+.catalog-item .card-title-link:hover,
+.catalog-item .card-title-link:focus-visible {
+    color: #f6e3b0 !important;
+    text-decoration: underline;
+    outline: none;
+}
+
+.catalog-item .category-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 4px auto;
+}
+
+.catalog-item .clickable-filter-pill {
+    cursor: pointer;
+    font-family: inherit;
+    transition: filter 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.catalog-item .clickable-filter-pill:hover,
+.catalog-item .clickable-filter-pill:focus-visible {
+    filter: brightness(1.18);
+    border-color: var(--ms-gold-border-strong);
+    transform: translateY(-1px);
+    outline: none;
 }
 
 .preview-screen::before {
