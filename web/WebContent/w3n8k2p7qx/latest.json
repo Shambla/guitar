@@ -1,11 +1,15 @@
 {
-  "action": "sell",
-  "symbol": "ETH/USD",
-  "quantity": 0.0,
-  "price": 1539.91,
-  "source": "MASTER_BOT_162",
-  "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
-  "timestamp": "2026-12-29T22:24:36.812008Z",
-  "received_at": "2026-12-29T22:24:36.812031Z",
-  "id": "2026-12-29T22:24:36.812031Z-ETH/USD-sell"
+  "action": "buy",
+  "symbol": "PRVX/DAI",
+  "quantity": 100.0,
+  "price": 0.997748095607375,
+  "source": "python_pulse_prvx_dai",
+  "note": "pulse: chart entry_long → PulseChain spot buy (PRVX/DAI) | branch=pulse_long_entry",
+  "timestamp": "2026-12-30T00:00:00",
+  "received_at": "2026-12-30T01:27:55.047841Z",
+  "id": "2026-12-30T01:27:55.047841Z-PRVX/DAI-buy",
+  "branch": "pulse_long_entry",
+  "exchange": "pulsechain",
+  "event_id": "b3c135b9-bfbd-41d6-baf6-5614a2597d38",
+  "bus_ts": "2026-12-30T01:27:54.830620Z"
 }
