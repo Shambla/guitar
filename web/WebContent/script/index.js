@@ -5,7 +5,41 @@ var playlistId = "PLHk58iPhFqsZSl02DYiEHnWL4IYgKekIR";
 var res;
 
 var barTimeout;
-var playing = true;
+var playing = false;
+var BG_MUTE_KEY = "site-bg-audio-muted";
+
+function getBgAudio() {
+	return document.getElementById("site-bg-audio");
+}
+
+function isBgMutedPref() {
+	try {
+		return localStorage.getItem(BG_MUTE_KEY) === "1";
+	} catch (e) {
+		return false;
+	}
+}
+
+function setBgMutedPref(muted) {
+	try {
+		localStorage.setItem(BG_MUTE_KEY, muted ? "1" : "0");
+	} catch (e) {}
+}
+
+function setBarsPlaying(isPlaying) {
+	playing = isPlaying;
+	if (isPlaying) {
+		$("#paused").hide();
+		clearTimeout(barTimeout);
+		randomizeBars();
+	} else {
+		$("#paused").show();
+		clearTimeout(barTimeout);
+		$(".bar").each(function() {
+			$(this).css("height", "0px").css("margin-top", "20px");
+		});
+	}
+}
 
 var thumbColumns = 4;
 var thumbRows = 3;
@@ -35,7 +69,32 @@ $(document).ready(function() {
 	
 	setTimeout(function() {$("#addy").html(e1 + e2 + e3 + e4)}, 3000);
 	
-	randomizeBars();
+	var bgAudio = getBgAudio();
+	if (bgAudio) {
+		bgAudio.addEventListener("play", function() {
+			setBarsPlaying(true);
+		});
+		bgAudio.addEventListener("pause", function() {
+			setBarsPlaying(false);
+		});
+		bgAudio.addEventListener("ended", function() {
+			setBarsPlaying(false);
+		});
+		if (isBgMutedPref()) {
+			bgAudio.pause();
+			setBarsPlaying(false);
+		} else {
+			setBarsPlaying(false);
+			var startPromise = bgAudio.play();
+			if (startPromise && typeof startPromise.catch === "function") {
+				startPromise.catch(function() {
+					setBarsPlaying(false);
+				});
+			}
+		}
+	} else {
+		setBarsPlaying(false);
+	}
 	
 	heights.bio = $("#bio").offset().top;
 	heights.performances = $("#performances").offset().top;
@@ -45,14 +104,14 @@ $(document).ready(function() {
 	
 	$("#music").on("click", function() {
 		if(playing) {
-			pause();
+			pause(true);
 		} else {
 			play();
 		}
 	});
 	
 	$("#featured").on("click", function() {
-		pause();
+		pause(false);
 	});
 	
 	$(function() {
@@ -90,25 +149,30 @@ function randomizeBars() {
 	barTimeout = setTimeout(randomizeBars, 200);
 }
 
-function pause() {
-	$("audio")[0].pause();
-	$("#paused").show();
-	clearTimeout(barTimeout);
-		
-	$(".bar").each(function(i) {
-		$(this).css("height", "0px").css("margin-top", "20px");
-	});
-	
-	playing = false;
+function pause(rememberMute) {
+	if (rememberMute === true) {
+		setBgMutedPref(true);
+	}
+	var bgAudio = getBgAudio();
+	if (bgAudio) {
+		bgAudio.pause();
+	}
+	setBarsPlaying(false);
 }
 
 function play() {
-	$("audio")[0].play();
-	$("#paused").hide();
-	
-	randomizeBars();
-	
-	playing = true;
+	setBgMutedPref(false);
+	var bgAudio = getBgAudio();
+	if (!bgAudio) {
+		setBarsPlaying(false);
+		return;
+	}
+	var playPromise = bgAudio.play();
+	if (playPromise && typeof playPromise.catch === "function") {
+		playPromise.catch(function() {
+			setBarsPlaying(false);
+		});
+	}
 }
 
 function loadYoutube() {

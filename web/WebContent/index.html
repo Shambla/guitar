@@ -1033,7 +1033,7 @@
 		<footer class="fade-in" style="text-align: center; padding: 40px 20px; margin-top: 60px; background: #f5f5f5; border-top: 1px solid #ddd;">
 			<p>&copy; 2024 Brian Streckfus</p>
 		</footer>
-		<audio id="site-bg-audio" autoplay loop>
+		<audio id="site-bg-audio" loop>
 			<source src="audio/audio2.mp3" type="audio/mpeg"/>
 		</audio>
 		<script>
@@ -1070,8 +1070,11 @@
 						seek.style.setProperty('--pct', pct + '%');
 					}
 					function stopBackground() {
-						if (!bg) return;
-						bg.pause();
+						if (typeof window.pause === 'function') {
+							window.pause(false);
+						} else if (bg) {
+							bg.pause();
+						}
 					}
 					btn.addEventListener('click', function () {
 						if (audio.paused) {
