@@ -14,7 +14,7 @@ import {
   getKeyContext,
   getPentatonicPitchClasses,
   noteNameToPitchClass,
-} from './music-theory.js?v=67';
+} from './music-theory.js?v=71';
 import {
   getDiatonicChords,
   getProgressionPresets,
@@ -22,32 +22,32 @@ import {
   DIFFICULTY_TIERS,
   CHORD_INTERVALS,
   QUALITY_SUFFIX,
-} from './chord-engine.js?v=67';
-import { GuitarAudioEngine } from './audio-engine.js?v=67';
-import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=67';
+} from './chord-engine.js?v=71';
+import { GuitarAudioEngine } from './audio-engine.js?v=71';
+import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=71';
 import {
   renderNotationSVG,
   renderClipNotationSVG,
   updateClipNotationPlayhead,
-} from './notation-renderer.js?v=67';
-import { renderFretboardSVG } from './fretboard-renderer.js?v=67';
-import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js?v=67';
-import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=67';
-import { MicPitchDetector } from './mic-tuner.js?v=67';
-import { YouTubeChordStudio } from './youtube-sync.js?v=67';
-import { downloadJamLoopMidi } from './midi-export.js?v=67';
-import { ImprovCoach } from './improv-coach.js?v=67';
-import { CLIP_SCHEMA_ID } from './clip-contract.js?v=67';
-import { StudioTutorial } from './studio-tutorial.js?v=67';
-import { LibraryStudio } from './library-studio.js?v=67';
+} from './notation-renderer.js?v=71';
+import { renderFretboardSVG } from './fretboard-renderer.js?v=71';
+import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js?v=71';
+import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=71';
+import { MicPitchDetector } from './mic-tuner.js?v=71';
+import { YouTubeChordStudio } from './youtube-sync.js?v=71';
+import { downloadJamLoopMidi } from './midi-export.js?v=71';
+import { ImprovCoach } from './improv-coach.js?v=71';
+import { CLIP_SCHEMA_ID } from './clip-contract.js?v=71';
+import { StudioTutorial } from './studio-tutorial.js?v=71';
+import { LibraryStudio } from './library-studio.js?v=71';
 import {
   DRUM_RUDIMENTS,
   PAS_RUDIMENT_FAMILIES,
   buildAudioBufferFromChunks,
   transcribeDrumsFromAudioBuffer,
-} from './drum-transcriber.js?v=67';
-import { renderDrumSheetSVG } from './drum-notation-renderer.js?v=67';
-import { renderDrumKitSVG, flashDrumKitPiece } from './drum-kit-svg.js?v=67';
+} from './drum-transcriber.js?v=71';
+import { renderDrumSheetSVG } from './drum-notation-renderer.js?v=71';
+import { renderDrumKitSVG, flashDrumKitPiece } from './drum-kit-svg.js?v=71';
 
 const state = {
   keyId: 'C',

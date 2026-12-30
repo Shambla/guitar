@@ -15,7 +15,7 @@ import {
   estimateLiveBeatGrid,
   estimateTuningFromPeaks,
   TUNING_CONFIG,
-} from './chord-detector.js?v=67';
+} from './chord-detector.js?v=71';
 import {
   CHORD_INTERVALS,
   QUALITY_SUFFIX,
@@ -23,9 +23,9 @@ import {
   getDiatonicChords,
   normalizeChordPcs,
   renderMiniChordSVG,
-} from './chord-engine.js?v=67';
-import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=67';
-import { PlaybackClock } from './playback-clock.js?v=67';
+} from './chord-engine.js?v=71';
+import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=71';
+import { PlaybackClock } from './playback-clock.js?v=71';
 
 /** Live Tab: require this many agreeing frames (~160ms each) before flipping the chord. */
 const LIVE_CONFIRM_FRAMES = 3;
@@ -77,17 +77,84 @@ export function mapTimeToRibbonX(timeSec, layout) {
 
   for (let i = 0; i < layout.length; i += 1) {
     const item = layout[i];
-    if (t >= item.start && t <= item.end) {
+    const isLast = i === layout.length - 1;
+    if (t >= item.start && (t < item.end || (isLast && t <= item.end))) {
       const frac = Math.max(0, Math.min(1, (t - item.start) / Math.max(0.05, item.end - item.start)));
       return item.x + frac * item.width;
     }
-    if (i < layout.length - 1 && t > item.end && t < layout[i + 1].start) {
-      const gapDur = Math.max(0.001, layout[i + 1].start - item.end);
+    if (!isLast && t >= item.end && t < layout[i + 1].start) {
+      const nextItem = layout[i + 1];
+      const gapDur = Math.max(0.001, nextItem.start - item.end);
       const gapFrac = Math.max(0, Math.min(1, (t - item.end) / gapDur));
-      return item.x + item.width + gapFrac * RIBBON_GAP_PX;
+      const gapSpanPx = Math.max(0, nextItem.x - (item.x + item.width));
+      return item.x + item.width + gapFrac * gapSpanPx;
     }
   }
   return last.x + last.width;
+}
+
+/**
+ * Compute deterministic ribbon scroll state (active index, fill fraction, exact track X,
+ * and translate3d offset) using the exact same piecewise interpolation as mapTimeToRibbonX().
+ * Guarantees 0.00px drift between barlines, chord block boundaries, and the playhead needle
+ * across normal blocks, minimum-width clamped blocks, pre-song intro lead-ins, and mid-song gaps.
+ */
+export function computeRibbonScrollState(timeSec, layout, needleOffsetPx = RIBBON_PLAYHEAD_OFFSET_PX) {
+  if (!Array.isArray(layout) || !layout.length) return null;
+  const t = Math.max(0, Number(timeSec) || 0);
+  const needleX = Number.isFinite(needleOffsetPx) && needleOffsetPx > 0
+    ? needleOffsetPx
+    : RIBBON_PLAYHEAD_OFFSET_PX;
+  const first = layout[0];
+  const last = layout[layout.length - 1];
+
+  let activeIdx = 0;
+  let frac = 0;
+  let playheadTrackX = first.x;
+  let fillRemaining = 0;
+
+  if (t < first.start) {
+    activeIdx = 0;
+    frac = 0;
+    const leadInPx = Math.min(240, (first.start - t) * RIBBON_PX_PER_SEC);
+    playheadTrackX = first.x - leadInPx;
+    fillRemaining = 0;
+  } else if (t >= last.end) {
+    activeIdx = layout.length - 1;
+    frac = 1;
+    playheadTrackX = last.x + last.width;
+    fillRemaining = 0;
+  } else {
+    for (let i = 0; i < layout.length; i += 1) {
+      const item = layout[i];
+      if (t >= item.start && t < item.end) {
+        activeIdx = i;
+        frac = Math.max(0, Math.min(1, (t - item.start) / Math.max(0.05, item.end - item.start)));
+        playheadTrackX = item.x + frac * item.width;
+        fillRemaining = Math.max(0, Math.min(1, 1 - frac));
+        break;
+      }
+      if (i < layout.length - 1 && t >= item.end && t < layout[i + 1].start) {
+        activeIdx = i;
+        frac = 1;
+        const nextItem = layout[i + 1];
+        const gapDur = Math.max(0.001, nextItem.start - item.end);
+        const gapFrac = Math.max(0, Math.min(1, (t - item.end) / gapDur));
+        const gapSpanPx = Math.max(0, nextItem.x - (item.x + item.width));
+        playheadTrackX = item.x + item.width + gapFrac * gapSpanPx;
+        fillRemaining = 0;
+        break;
+      }
+    }
+  }
+
+  return {
+    activeIdx,
+    frac,
+    playheadTrackX,
+    tx: needleX - playheadTrackX,
+    fillRemaining,
+  };
 }
 
 /**
@@ -476,6 +543,8 @@ export class YouTubeChordStudio {
     this.lastNonZeroVolume = 100;
     this.playbackRate = 1.0;
     this.effectiveYtRate = 1.0;
+    this.rateVerifyTimer = null;
+    this.resizeRibbonTimer = null;
     this.loopA = null;
     this.loopB = null;
     this.lastLoopSeekAt = 0;
@@ -686,6 +755,23 @@ export class YouTubeChordStudio {
           this.toggleChordsFullscreen(false);
         }
         this.hideSearchResults();
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (this.resizeRibbonTimer) clearTimeout(this.resizeRibbonTimer);
+      this.resizeRibbonTimer = setTimeout(() => {
+        this.resizeRibbonTimer = null;
+        if (!this.ribbonLayout.length) return;
+        const changed = this.syncRibbonLayoutFromDOM();
+        if (changed) this.renderBarRails();
+        const { time } = this.getInterpolatedPlaybackTime();
+        this.updateRibbonPosition(time);
+      }, 90);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        this.playbackClock?.markVisibilityResume?.();
+        this.syncPlayheadUI();
       }
     });
     document.addEventListener('click', (ev) => {
@@ -1099,6 +1185,10 @@ export class YouTubeChordStudio {
     }
     if (stagePlayBtn) stagePlayBtn.hidden = !next;
     if (stageMeta) stageMeta.hidden = !next;
+    if (this.ribbonLayout.length) {
+      const changed = this.syncRibbonLayoutFromDOM();
+      if (changed) this.renderBarRails();
+    }
     this.syncPlayheadUI();
   }
 
@@ -1128,27 +1218,49 @@ export class YouTubeChordStudio {
   }
 
   applyPlaybackRateToPlayers() {
+    if (this.rateVerifyTimer) {
+      clearTimeout(this.rateVerifyTimer);
+      this.rateVerifyTimer = null;
+    }
     const audioEl = document.getElementById('yt-fallback-audio');
     if (audioEl) {
       audioEl.playbackRate = this.playbackRate;
     }
     this.effectiveYtRate = this.playbackRate;
+    const nowPerf = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    this.playbackClock?.setRate?.(this.effectiveYtRate, nowPerf);
     if (this.ytPlayer && typeof this.ytPlayer.setPlaybackRate === 'function') {
       try {
-        // Attempt the exact 0.05x step first (supported by modern YouTube HTML5 players);
-        // read back the player's actual rate so PlaybackClock & JSON timeline stay 100% locked.
-        this.ytPlayer.setPlaybackRate(this.playbackRate);
+        // Request the exact 0.05x step first. Because YT IFrame setPlaybackRate() is
+        // asynchronous over postMessage, do NOT overwrite effectiveYtRate synchronously
+        // with the pre-message getPlaybackRate() reading; verify after the iframe settles
+        // (and onPlaybackRateChange will confirm immediately when supported).
+        const requestedRate = this.playbackRate;
+        this.ytPlayer.setPlaybackRate(requestedRate);
         if (typeof this.ytPlayer.getPlaybackRate === 'function') {
-          const actual = Number(this.ytPlayer.getPlaybackRate());
-          if (Number.isFinite(actual) && actual > 0) {
-            this.effectiveYtRate = actual;
-            if (Math.abs(actual - this.playbackRate) > 0.02) {
-              this.setStatus(
-                `YouTube embed snapped ${this.playbackRate.toFixed(2)}× → ${actual.toFixed(2)}×; chord timeline stays locked to ${actual.toFixed(2)}×.`,
-                'ready',
-              );
+          this.rateVerifyTimer = setTimeout(() => {
+            this.rateVerifyTimer = null;
+            if (!this.ytPlayer || typeof this.ytPlayer.getPlaybackRate !== 'function') return;
+            try {
+              const actual = Number(this.ytPlayer.getPlaybackRate());
+              if (Number.isFinite(actual) && actual > 0) {
+                const prev = this.effectiveYtRate;
+                this.effectiveYtRate = actual;
+                if (Math.abs(actual - prev) > 0.005) {
+                  this.playbackClock?.setRate?.(actual, typeof performance !== 'undefined' ? performance.now() : Date.now());
+                  if (this.analysis) this.renderAnalysisSummary();
+                }
+                if (Math.abs(actual - requestedRate) > 0.02) {
+                  this.setStatus(
+                    `YouTube embed snapped ${requestedRate.toFixed(2)}× → ${actual.toFixed(2)}×; chord timeline stays locked to ${actual.toFixed(2)}×.`,
+                    'ready',
+                  );
+                }
+              }
+            } catch {
+              /* ignore */
             }
-          }
+          }, 350);
         }
       } catch {
         // YT player may not be ready yet; onReady will re-apply
@@ -1486,7 +1598,12 @@ export class YouTubeChordStudio {
           onPlaybackRateChange: (ev) => {
             const r = Number(ev?.data);
             if (Number.isFinite(r) && r > 0) {
+              if (this.rateVerifyTimer) {
+                clearTimeout(this.rateVerifyTimer);
+                this.rateVerifyTimer = null;
+              }
               this.effectiveYtRate = r;
+              this.playbackClock?.setRate?.(r, typeof performance !== 'undefined' ? performance.now() : Date.now());
               if (this.analysis) this.renderAnalysisSummary();
             }
           },
@@ -1496,9 +1613,12 @@ export class YouTubeChordStudio {
               this.clearPlayWatchdog();
               const audioEl = document.getElementById('yt-fallback-audio');
               if (audioEl && !audioEl.paused) audioEl.pause();
-              if (this.ytPlayer && typeof this.ytPlayer.getPlaybackRate === 'function') {
+              if (!this.rateVerifyTimer && this.ytPlayer && typeof this.ytPlayer.getPlaybackRate === 'function') {
                 const r = Number(this.ytPlayer.getPlaybackRate());
-                if (Number.isFinite(r) && r > 0) this.effectiveYtRate = r;
+                if (Number.isFinite(r) && r > 0) {
+                  this.effectiveYtRate = r;
+                  this.playbackClock?.setRate?.(r, typeof performance !== 'undefined' ? performance.now() : Date.now());
+                }
               }
               this.applyVolumeToPlayers();
               this.syncPlayheadUI();
@@ -2143,7 +2263,12 @@ export class YouTubeChordStudio {
       );
       this.activeSegIdx = Math.min(this.activeSegIdx, this.analysis.segments.length - 1);
       this.renderTimeline();
-      if (this.activeSegIdx >= 0) this.updateRibbonPosition(this.analysis.segments[this.activeSegIdx].start);
+      const { time: liveTime, playing: livePlaying } = this.getCurrentPlaybackTime();
+      if (livePlaying || liveTime > 0) {
+        this.updateRibbonPosition(liveTime);
+      } else if (this.activeSegIdx >= 0) {
+        this.updateRibbonPosition(this.analysis.segments[this.activeSegIdx].start);
+      }
     }
 
     const body = this.timelinePayload(meta);
@@ -3045,60 +3170,71 @@ export class YouTubeChordStudio {
       cursorX += width + RIBBON_GAP_PX;
     });
 
+    // Calibrate layout coordinates against rendered DOM positions to eliminate sub-pixel / DPI zoom drift
+    this.syncRibbonLayoutFromDOM();
     this.renderBarRails();
 
+    const { time: nowTime, playing: nowPlaying } = this.getCurrentPlaybackTime();
     const curSeg = this.analysis.segments[this.activeSegIdx];
-    this.updateRibbonPosition(curSeg ? curSeg.start : 0);
+    const initialRibbonSec = (nowPlaying || nowTime > 0) ? nowTime : (curSeg ? curSeg.start : 0);
+    this.updateRibbonPosition(initialRibbonSec);
+  }
+
+  /**
+   * Measure actual rendered offsetLeft/offsetWidth of each chord block when visible in the DOM
+   * so browser DPI scaling (110%/125%/150%), border rounding, or fullscreen font changes never
+   * accumulate horizontal pixel drift over long songs. Returns true if any coordinate updated.
+   */
+  syncRibbonLayoutFromDOM() {
+    if (!this.ribbonTrackEl || !this.ribbonLayout.length) return false;
+    let changed = false;
+    for (let i = 0; i < this.ribbonLayout.length; i += 1) {
+      const item = this.ribbonLayout[i];
+      const el = item?.el;
+      if (!el) continue;
+      const domW = Number(el.offsetWidth);
+      const domX = Number(el.offsetLeft);
+      if (Number.isFinite(domW) && domW > 0 && Number.isFinite(domX) && domX >= 0) {
+        if (Math.abs(item.x - domX) > 0.25 || Math.abs(item.width - domW) > 0.25) {
+          item.x = domX;
+          item.width = domW;
+          changed = true;
+        }
+      }
+    }
+    return changed;
+  }
+
+  getNeedleOffsetPx() {
+    const domOffset = Number(this.ribbonNeedleEl?.offsetLeft);
+    if (Number.isFinite(domOffset) && domOffset > 0) return domOffset;
+    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      const mount = document.getElementById('yt-timeline');
+      if (mount) {
+        const cssVar = parseFloat(window.getComputedStyle(mount).getPropertyValue('--yt-needle-x'));
+        if (Number.isFinite(cssVar) && cssVar > 0) return cssVar;
+      }
+    }
+    return RIBBON_PLAYHEAD_OFFSET_PX;
   }
 
   updateRibbonPosition(timeSec) {
     if (!this.ribbonTrackEl || !this.ribbonLayout.length) return;
-    const t = Math.max(0, Number(timeSec) || 0);
-    let activeIdx = 0;
-    let frac = 0;
-    let leadInPx = 0;
-    const first = this.ribbonLayout[0];
-    const last = this.ribbonLayout[this.ribbonLayout.length - 1];
+    const needleOffset = this.getNeedleOffsetPx();
+    const state = computeRibbonScrollState(timeSec, this.ribbonLayout, needleOffset);
+    if (!state) return;
 
-    if (t < first.start) {
-      activeIdx = 0;
-      frac = 0;
-      // Keep upcoming first chord visible to the right of the needle and glide it in smoothly
-      leadInPx = Math.min(240, (first.start - t) * RIBBON_PX_PER_SEC);
-    } else if (t >= last.end) {
-      activeIdx = this.ribbonLayout.length - 1;
-      frac = 1;
-    } else {
-      for (let i = 0; i < this.ribbonLayout.length; i += 1) {
-        const item = this.ribbonLayout[i];
-        if (t >= item.start && t < item.end) {
-          activeIdx = i;
-          frac = Math.max(0, Math.min(1, (t - item.start) / Math.max(0.05, item.end - item.start)));
-          break;
-        }
-        if (i < this.ribbonLayout.length - 1 && t >= item.end && t < this.ribbonLayout[i + 1].start) {
-          activeIdx = i;
-          frac = 1;
-          break;
-        }
-      }
-    }
+    this.ribbonTrackEl.style.transform = `translate3d(${state.tx.toFixed(2)}px, 0, 0)`;
 
-    const active = this.ribbonLayout[activeIdx];
-    const playheadTrackX = active.x + frac * active.width - leadInPx;
-    const needleOffset = this.ribbonNeedleEl?.offsetLeft || RIBBON_PLAYHEAD_OFFSET_PX;
-    const tx = needleOffset - playheadTrackX;
-    this.ribbonTrackEl.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0)`;
-
-    if (this.lastFilledSegIdx >= 0 && this.lastFilledSegIdx !== activeIdx) {
+    const active = this.ribbonLayout[state.activeIdx];
+    if (this.lastFilledSegIdx >= 0 && this.lastFilledSegIdx !== state.activeIdx) {
       const prev = this.ribbonLayout[this.lastFilledSegIdx];
       if (prev?.fillEl) prev.fillEl.style.transform = 'scaleX(0)';
     }
     if (active?.fillEl) {
-      const remaining = Math.max(0, Math.min(1, 1 - frac));
-      active.fillEl.style.transform = `scaleX(${remaining.toFixed(3)})`;
+      active.fillEl.style.transform = `scaleX(${state.fillRemaining.toFixed(3)})`;
     }
-    this.lastFilledSegIdx = activeIdx;
+    this.lastFilledSegIdx = state.activeIdx;
   }
 
   getEffectiveDuration() {
@@ -3127,7 +3263,7 @@ export class YouTubeChordStudio {
     const audioEl = document.getElementById('yt-fallback-audio');
     const ytPlaying = this.ytPlayer && typeof this.ytPlayer.getPlayerState === 'function' && this.ytPlayer.getPlayerState() === 1;
 
-    this.playbackClock.beginSeek(targetSec, performance.now(), 700);
+    this.playbackClock.beginSeek(targetSec, performance.now(), 900);
 
     if (audioEl && (!audioEl.paused || (!this.ytPlayer && audioEl.src))) {
       audioEl.currentTime = targetSec;
@@ -3167,6 +3303,14 @@ export class YouTubeChordStudio {
     if (this.ytPlayer && typeof this.ytPlayer.getCurrentTime === 'function') {
       try {
         const st = typeof this.ytPlayer.getPlayerState === 'function' ? this.ytPlayer.getPlayerState() : -1;
+        // Keep effectiveYtRate synced even if user changed speed inside YouTube's own gear menu
+        if (!this.rateVerifyTimer && typeof this.ytPlayer.getPlaybackRate === 'function') {
+          const liveRate = Number(this.ytPlayer.getPlaybackRate());
+          if (Number.isFinite(liveRate) && liveRate > 0 && Math.abs(liveRate - this.effectiveYtRate) > 0.01) {
+            this.effectiveYtRate = liveRate;
+            this.playbackClock?.setRate?.(liveRate, typeof performance !== 'undefined' ? performance.now() : Date.now());
+          }
+        }
         return {
           time: this.ytPlayer.getCurrentTime() || 0,
           playing: st === 1,

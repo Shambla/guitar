@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>12 Keys Guitar Studio — Brian Streckfus</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23fbbf24'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles.css?v=67" />
+  <link rel="stylesheet" href="./styles.css?v=71" />
 </head>
 <body>
   <!-- 3-Plane 2.5D Background Stage (z-scene) -->
@@ -940,6 +940,8 @@
         </label>
         <button type="button" id="btn-drums-audition" class="tool-btn drums-audition-btn">▶ Audition</button>
         <button type="button" id="btn-drums-lefty" class="tool-btn" aria-pressed="false" title="Mirror drum kit for left-handed drummers">⇄ Left-Handed</button>
+        <a id="link-drums-guide-pdf" class="tool-btn drums-guide-pdf-link" href="./assets/Complete_Drum_Kit_Guide.pdf" target="_blank" rel="noopener" title="Open the free 14-page Complete Drum Kit &amp; Genre Guide PDF (acoustic &amp; electronic, $300–$1,000 picks, sizing &amp; tuning)">📄 Free Kit Guide (PDF)</a>
+        <a id="link-drums-technique-pdf" class="tool-btn drums-guide-pdf-link" href="./assets/Complete_Drum_Technique_Guide.pdf" target="_blank" rel="noopener" title="Open the free 12-page Complete Drum Kit Technique Guide PDF (posture, grips, Moeller, 4 strokes, footwork &amp; cymbal safety)">📘 Free Technique Guide (PDF)</a>
       </div>
       <div id="drums-beta-status" class="drums-beta-status" role="status" aria-live="polite">
         Select a local audio file to transcribe drums onto a 5-line percussion staff, or practice a built-in beat/rudiment below.
@@ -964,7 +966,7 @@
   <!-- Dedicated Hidden Print Container for Full 12-Key Landscape PDF Packet -->
   <div id="print-packet" class="print-packet" aria-hidden="true"></div>
 
-  <script type="module" src="./js/app.js?v=67"></script>
+  <script type="module" src="./js/app.js?v=71"></script>
   <script>
   (function () {
     var STRIPE_12KEYS_MEMBERSHIP = {

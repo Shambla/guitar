@@ -6,13 +6,13 @@
  * 16th-note 4/4 measure grid for SVG drum sheet music rendering.
  */
 
-import { estimateBeatGrid } from './chord-detector.js?v=67';
+import { estimateBeatGrid } from './chord-detector.js?v=71';
 export {
   ALL_DRUM_PATTERNS as DRUM_RUDIMENTS,
   PAS_40_RUDIMENTS,
   COMMON_DRUM_BEATS,
   PAS_RUDIMENT_FAMILIES,
-} from './drum-rudiments.js?v=67';
+} from './drum-rudiments.js?v=71';
 
 function fftRadix2(re, im) {
   const n = re.length;
