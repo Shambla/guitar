@@ -101,6 +101,92 @@ function applyCardFilter(filterKey) {
         }
     }
 }
+
+function ensurePreviewModal() {
+    let modal = document.getElementById('catalog-preview-modal');
+    if (modal) return modal;
+
+    modal = document.createElement('div');
+    modal.id = 'catalog-preview-modal';
+    modal.className = 'catalog-preview-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML = `
+        <div class="catalog-preview-backdrop" data-close="1"></div>
+        <div class="catalog-preview-dialog">
+            <button type="button" class="catalog-preview-close" data-close="1" aria-label="Close preview">&times;</button>
+            <div class="catalog-preview-meta">
+                <div class="catalog-preview-composer"></div>
+                <h2 class="catalog-preview-title"></h2>
+            </div>
+            <div class="catalog-preview-image-wrap">
+                <img class="catalog-preview-img" src="" alt="" />
+            </div>
+            <div class="catalog-preview-footer">
+                <span class="catalog-preview-price"></span>
+                <a class="link-button catalog-preview-cta" href="#" target="_blank" rel="noopener">Open on Sheet Music Direct</a>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+
+    modal.addEventListener('click', function (e) {
+        if (e.target && e.target.getAttribute('data-close') === '1') {
+            closePreviewModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+            closePreviewModal();
+        }
+    });
+
+    return modal;
+}
+
+function openPreviewModal(opts) {
+    const modal = ensurePreviewModal();
+    const img = modal.querySelector('.catalog-preview-img');
+    const titleEl = modal.querySelector('.catalog-preview-title');
+    const composerEl = modal.querySelector('.catalog-preview-composer');
+    const priceEl = modal.querySelector('.catalog-preview-price');
+    const ctaEl = modal.querySelector('.catalog-preview-cta');
+
+    img.src = opts.src || '';
+    img.alt = opts.alt || opts.title || 'Preview';
+    titleEl.textContent = opts.title || '';
+    composerEl.textContent = opts.composer || '';
+    priceEl.textContent = opts.price || '';
+
+    if (opts.url) {
+        ctaEl.style.display = 'inline-block';
+        ctaEl.href = opts.url;
+        ctaEl.textContent = opts.ctaLabel || 'Open on Sheet Music Direct';
+        if (opts.external) {
+            ctaEl.setAttribute('target', '_blank');
+            ctaEl.setAttribute('rel', 'noopener');
+        } else {
+            ctaEl.removeAttribute('target');
+            ctaEl.removeAttribute('rel');
+        }
+    } else {
+        ctaEl.style.display = 'none';
+    }
+
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+}
+
+function closePreviewModal() {
+    const modal = document.getElementById('catalog-preview-modal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+}
 function buildCatalogCtaHtml(item) {
     const ds = getDirectSale(item);
     const smd = (item.sheet_music_direct_url || '').trim();
@@ -284,7 +370,7 @@ function restorePreviewCaption(img) {
         setPreviewCaption(img, 'Preview image not found');
         return;
     }
-    setPreviewCaption(img, src.includes('mp3_logo') ? 'MP3 audio file' : 'Preview image');
+    setPreviewCaption(img, src.includes('mp3_logo') ? 'MP3 audio file' : 'Click to enlarge preview');
 }
 
 // Handle image loading errors - try fallback paths
@@ -458,11 +544,9 @@ function displayCatalog(items) {
             const previewImgHtml = `<img class="live-preview" src="${previewImageSrc}" alt="${escapeHtmlAttr(imgAlt)}"
                          onload="restorePreviewCaption(this);"
                          onerror="handleImageError(this, '${previewImageSrc}', '${basePath}');">
-                    <span class="preview-caption">${captionText}</span>`;
+                    <span class="preview-caption">${isMp3Audio ? 'MP3 audio file' : 'Click to enlarge preview'}</span>`;
 
-            const previewHtml = primaryLink
-                ? `<a class="preview-screen preview-screen-link" ${linkAttrs} title="Open ${escapeHtmlAttr(item.title)}">${previewImgHtml}</a>`
-                : `<div class="preview-screen">${previewImgHtml}</div>`;
+            const previewHtml = `<button type="button" class="preview-screen preview-screen-link preview-enlarge-btn" aria-label="Enlarge preview of ${escapeHtmlAttr(item.title)}" title="Click to enlarge preview">${previewImgHtml}</button>`;
 
             const titleHtml = primaryLink
                 ? `<h3><a class="card-title-link" ${linkAttrs}>${escapeHtmlAttr(item.title)}</a></h3>`
@@ -483,6 +567,27 @@ function displayCatalog(items) {
                 <p class="price">${escapeHtmlAttr(item.price)}</p>
                 ${buildCatalogCtaHtml(item)}
             `;
+
+            const enlargeBtn = itemDiv.querySelector('.preview-enlarge-btn');
+            if (enlargeBtn) {
+                enlargeBtn.addEventListener('click', function () {
+                    const liveImg = enlargeBtn.querySelector('.live-preview');
+                    const activeSrc = (liveImg && (liveImg.currentSrc || liveImg.src)) || previewImageSrc;
+                    const ctaLabel = (primaryLink && !primaryLink.external)
+                        ? 'Listen / Buy'
+                        : 'Open on Sheet Music Direct';
+                    openPreviewModal({
+                        src: activeSrc,
+                        alt: imgAlt,
+                        title: item.title,
+                        composer: item.composer,
+                        price: item.price,
+                        url: primaryLink ? primaryLink.url : '',
+                        external: primaryLink ? primaryLink.external : false,
+                        ctaLabel: ctaLabel,
+                    });
+                });
+            }
 
             itemDiv.querySelectorAll('.clickable-filter-pill').forEach((pill) => {
                 pill.addEventListener('click', function () {

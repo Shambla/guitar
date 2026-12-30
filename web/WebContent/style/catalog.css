@@ -519,6 +519,144 @@ body.catalog-page .catalog-footer a:visited {
     outline: none;
 }
 
+.preview-enlarge-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    font: inherit;
+    text-align: center;
+}
+
+/* Nearly full-screen sheet music preview lightbox */
+.catalog-preview-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    box-sizing: border-box;
+}
+
+.catalog-preview-modal.is-open {
+    display: flex;
+}
+
+.catalog-preview-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 6, 4, 0.88);
+    backdrop-filter: blur(4px);
+}
+
+.catalog-preview-dialog {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: 94vw;
+    max-height: 94vh;
+    width: auto;
+    min-width: min(360px, 92vw);
+    padding: 16px 20px 18px;
+    background: linear-gradient(180deg, rgba(28, 21, 16, 0.98) 0%, rgba(16, 12, 9, 0.99) 100%);
+    border: 1px solid var(--ms-gold-border-strong);
+    border-radius: 12px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+    box-sizing: border-box;
+}
+
+.catalog-preview-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--ms-gold-border);
+    background: rgba(18, 13, 10, 0.85);
+    color: var(--ms-parchment-bright);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.catalog-preview-close:hover {
+    border-color: var(--ms-gold-border-strong);
+    background: rgba(212, 175, 90, 0.18);
+}
+
+.catalog-preview-meta {
+    padding-right: 40px;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.catalog-preview-composer {
+    font-family: var(--ms-font-serif);
+    font-style: italic;
+    color: var(--ms-parchment-muted);
+    font-size: 0.95em;
+}
+
+.catalog-preview-title {
+    font-family: var(--ms-font-serif);
+    color: var(--ms-parchment-bright);
+    font-size: 1.45em;
+    font-weight: 600;
+    margin: 2px 0 0 0;
+    line-height: 1.2;
+}
+
+.catalog-preview-image-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    background: #0d0a08;
+    border: 1px solid rgba(212, 175, 90, 0.25);
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.catalog-preview-img {
+    max-width: 100%;
+    max-height: 70vh;
+    width: auto;
+    height: auto;
+    display: block;
+    border-radius: 4px;
+    background: #faf6ec;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+}
+
+.catalog-preview-footer {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.catalog-preview-price {
+    font-family: var(--ms-font-serif);
+    font-size: 1.35em;
+    font-weight: 700;
+    color: var(--ms-parchment-paper-top);
+}
+
+.catalog-preview-cta {
+    font-size: 0.92em !important;
+    padding: 8px 16px !important;
+    margin: 0 !important;
+}
+
 .preview-screen::before {
     content: '';
     position: absolute;
