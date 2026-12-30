@@ -1,5 +1,22 @@
 [
   {
+    "action": "sell",
+    "symbol": "ADA/USD",
+    "quantity": 1.0,
+    "price": 0.12331,
+    "source": "python_crypto_version_two:ADA/USD",
+    "note": "crypto v1 invert: exit_long → FRM short | TP exit 2 — ADX mega (signalBar4) | trend exit — ADX short + mega-short path / soft PnL (signalBar4); not divergences | branch=crypto_short_open | brain=python_crypto_version_one | asset=crypto",
+    "timestamp": "2026-12-30T17:00:00",
+    "received_at": "2026-12-30T18:59:02.257806Z",
+    "id": "2026-12-30T18:59:02.257806Z-ADA/USD-sell",
+    "branch": "crypto_short_open",
+    "brain": "python_crypto_version_one",
+    "asset_class": "crypto",
+    "exchange": "futures",
+    "event_id": "da80bf5a-2e61-42c6-bc1b-7eb41d252b25",
+    "bus_ts": "2026-12-30T18:59:02.207698Z"
+  },
+  {
     "action": "buy",
     "symbol": "PRVX/DAI",
     "quantity": 100.0,
