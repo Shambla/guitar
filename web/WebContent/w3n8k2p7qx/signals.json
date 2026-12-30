@@ -1,6 +1,17 @@
 [
   {
     "action": "buy",
+    "symbol": "HEX/DAI",
+    "quantity": 100.0,
+    "price": 0.0011343262220190299,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-30T09:08:09.329077Z",
+    "received_at": "2026-12-30T09:08:09.329124Z",
+    "id": "2026-12-30T09:08:09.329124Z-HEX/DAI-buy"
+  },
+  {
+    "action": "buy",
     "symbol": "PRVX/DAI",
     "quantity": 100.0,
     "price": 1.00038042919864,
@@ -436,6 +447,11 @@
     "quantity": null,
     "source": "MAIN_stock_strat14",
     "note": "buy 9/41 | sell 13/40 | Strength=1/10 | MTF:D-only (no higher timeframe confirmation) | Reasons: trend down, strong trend (ADX), RSI extended, volume present, price not extremely extended, SuperTrend bearish, MACD cross down, Williams %R overbought, below VWAP or volume falling, volume rate of change negative, ATR bearish divergence, Kalman moving average resistance, middle of the Treasury curve is in the top 6% of the last 2 years (13-week 100th, 5-year 94th, 10-year 94th, 30-year 96th)",
+    "timestamp": "2026-12-29T04:13:55.915773Z",
+    "received_at": "2026-12-29T04:13:55.915773Z",
+    "id": "2026-12-29T04:13:55.915773Z-NVDA-sell",
+    "buy_score": 9,
+    "sell_score": ,
     "timestamp": "2026-12-29T04:13:55.915773Z",
     "received_at": "2026-12-29T04:13:55.915773Z",
     "id": "2026-12-29T04:13:55.915773Z-NVDA-sell",

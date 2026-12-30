@@ -1,11 +1,11 @@
 {
   "action": "buy",
-  "symbol": "PRVX/DAI",
+  "symbol": "HEX/DAI",
   "quantity": 100.0,
-  "price": 1.00038042919864,
+  "price": 0.0011343262220190299,
   "source": "PulseChain DeFi",
   "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-  "timestamp": "2026-12-30T08:35:18.482618Z",
-  "received_at": "2026-12-30T08:35:18.482945Z",
-  "id": "2026-12-30T08:35:18.482945Z-PRVX/DAI-buy"
+  "timestamp": "2026-12-30T09:08:09.329077Z",
+  "received_at": "2026-12-30T09:08:09.329124Z",
+  "id": "2026-12-30T09:08:09.329124Z-HEX/DAI-buy"
 }
