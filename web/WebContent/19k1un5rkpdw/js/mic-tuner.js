@@ -3,7 +3,7 @@
  * 100% offline in-browser Web Audio DSP (Guitar: 72 Hz .. 1080 Hz; Bass: 38 Hz E1 .. 1080 Hz).
  */
 
-import { spellPitch } from './music-theory.js?v=79';
+import { spellPitch } from './music-theory.js?v=81';
 
 const DEFAULT_GUITAR_MIN_FREQ = 72;
 const DEFAULT_BASS_MIN_FREQ = 38;

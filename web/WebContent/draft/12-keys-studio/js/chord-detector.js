@@ -13,8 +13,8 @@ import {
   formatDisplayNote,
   spellChordRoot,
   spellChordTonesTertian,
-} from './music-theory.js?v=79';
-import { getDiatonicChords, CHORD_INTERVALS, QUALITY_SUFFIX } from './chord-engine.js?v=79';
+} from './music-theory.js?v=81';
+import { getDiatonicChords, CHORD_INTERVALS, QUALITY_SUFFIX } from './chord-engine.js?v=81';
 
 /**
  * Backtested ITU-R BS.1770 momentary loudness (LUFS) & harmonic tonalness thresholds (TODO #16).
@@ -775,7 +775,7 @@ export function computeAccompanimentSpectrum(midMag, sideMag, sampleRate, fftSiz
 }
 
 /**
- * Pure-JS Sparse-Kernel Constant-Q Transform (CQT) + Harmonic Change Detection Function (HCDF) (?v=79).
+ * Pure-JS Sparse-Kernel Constant-Q Transform (CQT) + Harmonic Change Detection Function (HCDF) (?v=81).
  *
  * Why this beats uniform 8192-point FFT bins (5.38 Hz/bin @ 44.1 kHz):
  * - Bass semitones E1 (41.20 Hz) and F1 (43.65 Hz) are < 0.5 FFT bins apart, causing Hann main-lobe overlap.
@@ -1143,6 +1143,8 @@ export function passesMusicalFrameGate(
 // Krumhansl-Schmuckler key profiles (C = index 0)
 const KS_MAJOR = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
 const KS_MINOR = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+// Harmonic Minor (1, 2, b3, 4, 5, b6, nat7): rewards b3 + b6 + raised leading tone nat7 (e.g. V7 -> i)
+const KS_HARMONIC_MINOR = [6.33, 2.45, 3.52, 5.38, 2.45, 3.55, 2.50, 4.85, 4.05, 2.40, 2.35, 4.25];
 // Modal profiles derived from characteristic tendency tones (used to vet ±1 accidental / modal neighbors)
 const KS_DORIAN = [6.10, 2.35, 3.65, 5.15, 2.25, 3.85, 2.35, 4.85, 2.40, 4.10, 3.50, 2.45];
 const KS_MIXOLYDIAN = [6.20, 2.25, 3.50, 2.30, 4.45, 3.95, 2.30, 5.10, 2.30, 3.65, 4.15, 2.35];
@@ -1463,22 +1465,61 @@ export function getCircleOfFifthsAlternates(keyId, focusMode = 'major') {
  * Returns Circle-of-Fifths ±1 accidental and modal alternates for quick human vetting.
  */
 export function detectKeyAndMode(chromaSum, segments = []) {
-  // Accumulate chord-duration weighted pitch-class evidence when segments are available
+  // Accumulate chord-duration weighted pitch-class evidence when segments are available,
+  // de-weighting a short dominant pickup measure (anacrusis) and rewarding V->i cadences + final chord.
   const chordGravity = new Float64Array(12);
   const rootBonus = new Float64Array(12);
+  const harmMinorCadence = new Float64Array(12);
+  const majorCadence = new Float64Array(12);
+  let finalMajorPc = -1;
+  let finalMinorPc = -1;
   let hasSegments = false;
   if (Array.isArray(segments) && segments.length > 0) {
-    for (const seg of segments) {
+    const firstIsPickup = segments.length >= 3
+      && Number.isInteger(segments[0]?.rootPc)
+      && Number.isInteger(segments[1]?.rootPc)
+      && Math.max(0, Number(segments[0].end) - Number(segments[0].start)) < 1.8
+      && ((segments[0].rootPc - segments[1].rootPc + 12) % 12 === 7)
+      && (segments[0].quality === 'maj' || segments[0].quality === '7');
+
+    for (let si = 0; si < segments.length; si += 1) {
+      const seg = segments[si];
       const dur = Math.max(0, Number(seg.end) - Number(seg.start));
       if (!Number.isFinite(dur) || dur <= 0) continue;
       if (Number.isInteger(seg.rootPc) && seg.rootPc >= 0 && seg.rootPc < 12) {
         hasSegments = true;
-        rootBonus[seg.rootPc] += dur;
+        const w = (si === 0 && firstIsPickup) ? 0.35 : 1.0;
+        rootBonus[seg.rootPc] += dur * w;
         const spec = TEMPLATE_SPECS.find((sp) => sp.quality === seg.quality) || TEMPLATE_SPECS[0];
         for (const iv of spec.intervals) {
-          chordGravity[(seg.rootPc + iv) % 12] += dur * 0.5;
+          chordGravity[(seg.rootPc + iv) % 12] += dur * 0.5 * w;
+        }
+        if (si > 0) {
+          const prev = segments[si - 1];
+          if (
+            Number.isInteger(prev?.rootPc)
+            && ((prev.rootPc - seg.rootPc + 12) % 12 === 7)
+            && (prev.quality === 'maj' || prev.quality === '7')
+          ) {
+            if (seg.quality === 'min' || seg.quality === 'm7') harmMinorCadence[seg.rootPc] += 1;
+            else if (seg.quality === 'maj' || seg.quality === 'maj7') majorCadence[seg.rootPc] += 1;
+          }
         }
       }
+    }
+
+    // Last-chord finality: prefer the last segment with duration >= 0.6s
+    let finalSeg = segments[segments.length - 1];
+    for (let si = segments.length - 1; si >= 0; si -= 1) {
+      const d = Math.max(0, Number(segments[si].end) - Number(segments[si].start));
+      if (d >= 0.6) {
+        finalSeg = segments[si];
+        break;
+      }
+    }
+    if (finalSeg && Number.isInteger(finalSeg.rootPc)) {
+      if (finalSeg.quality === 'min' || finalSeg.quality === 'm7') finalMinorPc = finalSeg.rootPc;
+      else if (finalSeg.quality === 'maj' || finalSeg.quality === 'maj7') finalMajorPc = finalSeg.rootPc;
     }
   }
 
@@ -1495,48 +1536,70 @@ export function detectKeyAndMode(chromaSum, segments = []) {
   for (let pc = 0; pc < 12; pc += 1) {
     const relMajPc = (pc + 3) % 12;
     const rBoost = totalDur > 0 ? 0.04 * (rootBonus[pc] / totalDur) : 0;
+    const harmCadenceBoost = Math.min(0.12, harmMinorCadence[pc] * 0.045);
+    const majCadenceBoost = Math.min(0.07, majorCadence[pc] * 0.025);
+    const finalMajBoost = finalMajorPc === pc ? 0.035 : 0;
+    const finalMinBoost = finalMinorPc === pc ? 0.035 : 0;
+    const majRaw = scoreProfile(combined, pc, KS_MAJOR) + rBoost;
     candidates.push({
       keyId: PC_TO_KEY_ID[pc],
       focusMode: 'major',
       rootPc: pc,
-      score: scoreProfile(combined, pc, KS_MAJOR) + rBoost,
+      rawScore: majRaw,
+      rankScore: majRaw + majCadenceBoost + finalMajBoost,
     });
+    const minRaw = scoreProfile(combined, pc, KS_MINOR) + rBoost * 0.9;
     candidates.push({
       keyId: PC_TO_KEY_ID[relMajPc],
       focusMode: 'minor',
       rootPc: pc,
-      score: scoreProfile(combined, pc, KS_MINOR) + rBoost * 0.9,
+      rawScore: minRaw,
+      rankScore: minRaw + finalMinBoost,
+    });
+    const harmRaw = scoreProfile(combined, pc, KS_HARMONIC_MINOR) + rBoost * 0.92;
+    candidates.push({
+      keyId: PC_TO_KEY_ID[relMajPc],
+      focusMode: 'harmonicMinor',
+      rootPc: pc,
+      rawScore: harmRaw,
+      rankScore: harmRaw + harmCadenceBoost + finalMinBoost - 0.015,
     });
     // Modal candidates require a small extra margin (-0.035) so pure Major/Minor stay clean unless mode truly fits
+    const dorRaw = scoreProfile(combined, pc, KS_DORIAN) + rBoost * 0.8 - 0.035;
     candidates.push({
       keyId: PC_TO_KEY_ID[(pc + 10) % 12],
       focusMode: 'dorian',
       rootPc: pc,
-      score: scoreProfile(combined, pc, KS_DORIAN) + rBoost * 0.8 - 0.035,
+      rawScore: dorRaw,
+      rankScore: dorRaw,
     });
+    const mixRaw = scoreProfile(combined, pc, KS_MIXOLYDIAN) + rBoost * 0.8 - 0.035;
     candidates.push({
       keyId: PC_TO_KEY_ID[(pc + 5) % 12],
       focusMode: 'mixolydian',
       rootPc: pc,
-      score: scoreProfile(combined, pc, KS_MIXOLYDIAN) + rBoost * 0.8 - 0.035,
+      rawScore: mixRaw,
+      rankScore: mixRaw,
     });
+    const lydRaw = scoreProfile(combined, pc, KS_LYDIAN) + rBoost * 0.8 - 0.045;
     candidates.push({
       keyId: PC_TO_KEY_ID[(pc + 7) % 12],
       focusMode: 'lydian',
       rootPc: pc,
-      score: scoreProfile(combined, pc, KS_LYDIAN) + rBoost * 0.8 - 0.045,
+      rawScore: lydRaw,
+      rankScore: lydRaw,
     });
   }
 
-  candidates.sort((a, b) => b.score - a.score);
-  const best = candidates[0] || { keyId: 'C', focusMode: 'major', rootPc: 0, score: 0 };
+  candidates.sort((a, b) => b.rankScore - a.rankScore);
+  const best = candidates[0] || { keyId: 'C', focusMode: 'major', rootPc: 0, rawScore: 0, rankScore: 0 };
   const alternates = getCircleOfFifthsAlternates(best.keyId, best.focusMode);
 
   return {
     keyId: best.keyId,
     focusMode: best.focusMode,
     rootPc: best.rootPc,
-    score: best.score,
+    score: best.rawScore,
     keyLabel: formatKeyLabel(best.keyId, best.focusMode),
     alternates,
   };
@@ -1556,12 +1619,19 @@ export function detectKeyFromChroma(chromaSum) {
       const relMajPc = (pc + 3) % 12;
       best = { keyId: PC_TO_KEY_ID[relMajPc], focusMode: 'minor', score: minScore, rootPc: pc };
     }
+    const harmScore = scoreProfile(chromaSum, pc, KS_HARMONIC_MINOR) - 0.02;
+    if (harmScore > best.score) {
+      const relMajPc = (pc + 3) % 12;
+      best = { keyId: PC_TO_KEY_ID[relMajPc], focusMode: 'harmonicMinor', score: harmScore, rootPc: pc };
+    }
   }
   return best;
 }
 
 function scoreKeyFromChroma(chromaSum, rootPc, focusMode) {
-  const profile = focusMode === 'minor' ? KS_MINOR : KS_MAJOR;
+  const profile = focusMode === 'harmonicMinor'
+    ? KS_HARMONIC_MINOR
+    : (focusMode === 'minor' ? KS_MINOR : KS_MAJOR);
   const rot = new Float32Array(12);
   for (let i = 0; i < 12; i += 1) {
     rot[(rootPc + i) % 12] = profile[i];
@@ -2326,6 +2396,21 @@ function scoreAllTemplatesForFrame(chroma, diatonicMap, priorWeight = 0.08, bass
         overtonePenalty = 0.055;
       }
     }
+    // Tonic-minor parallel-major overtone guard: prevent bass 5th-harmonic bleed (e.g. G->B)
+    // from flipping the tonic Gm into G Major inside a minor / harmonic minor song.
+    if (
+      diatonicMap
+      && (diatonicMap._focusMode === 'minor' || diatonicMap._focusMode === 'harmonicMinor')
+      && Number.isInteger(diatonicMap._tonicPc)
+      && tpl.rootPc === diatonicMap._tonicPc
+      && (tpl.quality === 'maj' || tpl.quality === 'maj7')
+    ) {
+      const minorThirdVal = centered[(tpl.rootPc + 3) % 12];
+      const majorThirdVal = centered[(tpl.rootPc + 4) % 12];
+      if (minorThirdVal >= majorThirdVal * 0.90) {
+        overtonePenalty = Math.max(overtonePenalty, 0.06);
+      }
+    }
     const score = dot + harmonicAdj.adjustment + simplicity + seventhAdj + bassAnchor - overtonePenalty;
     scores[k] = score;
     rawDots[k] = dot;
@@ -2776,6 +2861,163 @@ export function estimateBeatGridFromEnvelope(rmsEnv, frameRate, startOffsetSec =
     beatsPerBar: 4,
     beatConfidence,
   };
+}
+
+/**
+ * Align Beat 1 across the full song by scoring all candidate bar-phase shifts
+ * (`shift = 0..beatsPerBar-1`) using:
+ *   1. Chord-change alignment (Beat 1 & Beat 3 strongly preferred; short opening pickup ignored)
+ *   2. Repeated 4-beat / 8-beat loop downbeats
+ *   3. Optional 4-beat RMS / dB accent profile (`rmsSamples` = [{ t, rms }])
+ */
+export function alignDownbeatPhase(beatGrid, segments = [], rmsSamples = null) {
+  if (!beatGrid || !Number.isFinite(Number(beatGrid.bpm)) || Number(beatGrid.bpm) < 40) {
+    return beatGrid;
+  }
+  const bpm = Number(beatGrid.bpm);
+  const beatSec = 60 / bpm;
+  const bpb = Math.max(2, Math.min(12, Math.round(Number(beatGrid.beatsPerBar) || 4)));
+  const baseFirst = Math.max(0, Number(beatGrid.firstBeatSec) || 0);
+  const segs = Array.isArray(segments) ? segments : [];
+
+  const hasRms = Array.isArray(rmsSamples) && rmsSamples.length >= 20;
+  const beatRmsSum = new Float64Array(bpb);
+  const beatRmsCnt = new Float64Array(bpb);
+  if (hasRms) {
+    for (let i = 0; i < rmsSamples.length; i += 1) {
+      const s = rmsSamples[i];
+      if (!s || !Number.isFinite(s.t) || !Number.isFinite(s.rms)) continue;
+      const relBeat = (s.t - baseFirst) / beatSec;
+      const k = Math.round(relBeat);
+      if (Math.abs(relBeat - k) <= 0.25) {
+        const pos = ((k % bpb) + bpb) % bpb;
+        beatRmsSum[pos] += Math.max(0, s.rms);
+        beatRmsCnt[pos] += 1;
+      }
+    }
+  }
+  let overallMeanRms = 0;
+  let totalRmsBuckets = 0;
+  for (let p = 0; p < bpb; p += 1) {
+    if (beatRmsCnt[p] > 0) {
+      overallMeanRms += beatRmsSum[p] / beatRmsCnt[p];
+      totalRmsBuckets += 1;
+    }
+  }
+  if (totalRmsBuckets > 0) overallMeanRms /= totalRmsBuckets;
+
+  const firstIsPickup = segs.length >= 4
+    && (Number(segs[0].end) - Number(segs[0].start)) < beatSec * 2.1;
+
+  let bestShift = 0;
+  let bestScore = -Infinity;
+  for (let shift = 0; shift < bpb; shift += 1) {
+    const candFirst = baseFirst + shift * beatSec;
+    let score = 0;
+
+    for (let si = 0; si < segs.length; si += 1) {
+      if (si === 0 && firstIsPickup) continue;
+      const seg = segs[si];
+      const relBeat = (Number(seg.start) - candFirst) / beatSec;
+      const k = Math.round(relBeat);
+      const dist = Math.abs(relBeat - k);
+      if (dist > 0.42) continue;
+      const posInBar = ((k % bpb) + bpb) % bpb;
+      const prox = 1 - dist / 0.45;
+      if (posInBar === 0) {
+        score += 1.0 * prox;
+        // Extra reward if the chord repeats cleanly at a 4-beat or 8-beat loop boundary
+        if (si > 0) {
+          for (let j = si - 1; j >= Math.max(0, si - 8); j -= 1) {
+            if (segs[j].id === seg.id || segs[j].rootPc === seg.rootPc) {
+              const beatGap = Math.round((Number(seg.start) - Number(segs[j].start)) / beatSec);
+              if (beatGap === bpb || beatGap === bpb * 2) {
+                score += 0.30 * prox;
+                break;
+              }
+            }
+          }
+        }
+      } else if (bpb === 4 && posInBar === 2) {
+        score += 0.35 * prox;
+      } else {
+        score -= 0.15 * prox;
+      }
+    }
+
+    if (overallMeanRms > 1e-6 && beatRmsCnt[shift] > 0) {
+      const shiftMean = beatRmsSum[shift] / beatRmsCnt[shift];
+      score += 0.45 * ((shiftMean / overallMeanRms) - 1);
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestShift = shift;
+    }
+  }
+
+  return {
+    ...beatGrid,
+    firstBeatSec: Number((baseFirst + bestShift * beatSec).toFixed(3)),
+    downbeatShift: bestShift,
+  };
+}
+
+/**
+ * Pure, non-mutating chord quantizer: snaps chord changes onto the nearest beat
+ * (with optional Live Tab confirmation lag compensation) and merges sub-beat slivers.
+ */
+export function quantizeSegmentsToBeatGrid(segments, beatGrid, {
+  lagCompensationSec = 0,
+  snapThresholdBeats = 0.48,
+} = {}) {
+  if (!Array.isArray(segments) || !segments.length) return [];
+  const bpm = Number(beatGrid?.bpm);
+  if (!Number.isFinite(bpm) || bpm < 40) {
+    return segments.map((s) => ({ ...s }));
+  }
+  const beatSec = 60 / bpm;
+  const origin = Math.max(0, Number(beatGrid.firstBeatSec) || 0);
+  const lag = Math.max(0, Number(lagCompensationSec) || 0);
+
+  const snapTime = (t) => {
+    const shifted = Math.max(0, Number(t) - lag);
+    const nearest = origin + Math.round((shifted - origin) / beatSec) * beatSec;
+    const clampedNearest = Math.max(0, nearest);
+    const distBeats = Math.abs(shifted - clampedNearest) / beatSec;
+    return distBeats <= snapThresholdBeats ? clampedNearest : shifted;
+  };
+
+  const snapped = [];
+  for (const seg of segments) {
+    const st = snapTime(seg.start);
+    let en = snapTime(seg.end);
+    if (en - st < beatSec * 0.4) {
+      en = st + beatSec * 0.5;
+    }
+    snapped.push({
+      ...seg,
+      start: Number(st.toFixed(3)),
+      end: Number(en.toFixed(3)),
+    });
+  }
+
+  // Keep adjacent segments contiguous and merge consecutive identical chord IDs
+  const out = [];
+  for (const seg of snapped) {
+    const prev = out[out.length - 1];
+    if (prev) {
+      if (seg.start < prev.end || seg.start - prev.end <= beatSec * 0.5) {
+        prev.end = Number(Math.max(prev.start + beatSec * 0.25, seg.start).toFixed(3));
+      }
+      if (prev.id && seg.id && prev.id === seg.id && seg.start - prev.end <= beatSec * 0.5) {
+        prev.end = Number(Math.max(prev.end, seg.end).toFixed(3));
+        continue;
+      }
+    }
+    out.push(seg);
+  }
+  return out;
 }
 
 /**

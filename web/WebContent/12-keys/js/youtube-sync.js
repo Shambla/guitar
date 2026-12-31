@@ -7,6 +7,7 @@
  */
 
 import {
+  alignDownbeatPhase,
   analyzeAudioBuffer,
   analyzeLiveAnalyser,
   buildKeyNeighborhood,
@@ -14,8 +15,9 @@ import {
   detectKeyFromChroma,
   estimateLiveBeatGrid,
   estimateTuningFromPeaks,
+  quantizeSegmentsToBeatGrid,
   TUNING_CONFIG,
-} from './chord-detector.js?v=79';
+} from './chord-detector.js?v=81';
 import {
   CHORD_INTERVALS,
   QUALITY_SUFFIX,
@@ -23,9 +25,9 @@ import {
   getDiatonicChords,
   normalizeChordPcs,
   renderMiniChordSVG,
-} from './chord-engine.js?v=79';
-import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=79';
-import { PlaybackClock } from './playback-clock.js?v=79';
+} from './chord-engine.js?v=81';
+import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=81';
+import { PlaybackClock } from './playback-clock.js?v=81';
 
 /** Live Tab: require this many agreeing frames (~160ms each) before flipping the chord. */
 const LIVE_CONFIRM_FRAMES = 3;
@@ -651,7 +653,13 @@ export class YouTubeChordStudio {
     this.liveLastYtTime = -1;
     this.liveFrozenClockTicks = 0;
     this.liveLastGuardReason = null;
+    this.quantizeChordsEnabled = true;
+    try {
+      const savedQ = localStorage.getItem('12keys_yt_quantize_v1');
+      if (savedQ === 'false') this.quantizeChordsEnabled = false;
+    } catch { /* ignore storage errors */ }
     this.wireLookaheadToggle();
+    this.wireQuantizeToggle();
 
     // Composition Focus (Vocal / Lyrics Rejection — TODO #22, reversible toggle)
     this.vocalSuppressionEnabled = true;
@@ -1238,6 +1246,7 @@ export class YouTubeChordStudio {
       };
     }
 
+    this.applyBeatAlignmentAndQuantization({ rerender: false });
     this.activeSegIdx = -1;
     this.activeNoChordKey = null;
     this.lastUpcomingKey = null;
@@ -1954,6 +1963,7 @@ export class YouTubeChordStudio {
         beatsPerBar: Number.isInteger(parsedBpb) && parsedBpb >= 2 && parsedBpb <= 12 ? parsedBpb : 4,
       } : {}),
     };
+    this.applyBeatAlignmentAndQuantization({ rerender: false });
     this.activeSegIdx = -1;
     this.activeNoChordKey = null;
     this.activeKeyChangeIdx = this.findKeyChangeIndex(0);
@@ -2657,6 +2667,7 @@ export class YouTubeChordStudio {
 
   clearAnalysisUI({ preserveLiveCapture = false } = {}) {
     this.analysis = null;
+    this.applyBeatAlignmentAndQuantization({ rerender: false });
     this.activeSegIdx = -1;
     this.activeNoChordKey = null;
     this.activeKeyChangeIdx = -1;
@@ -2997,6 +3008,7 @@ export class YouTubeChordStudio {
       this.analysis.baseFocusMode = this.analysis.focusMode || 'major';
       this.analysis.activeModalOffset = neighborhood.initialOffset;
     }
+    this.applyBeatAlignmentAndQuantization({ rerender: false });
     this.activeSegIdx = -1;
     this.activeNoChordKey = null;
     this.activeKeyChangeIdx = this.findKeyChangeIndex(0);
@@ -3860,6 +3872,58 @@ export class YouTubeChordStudio {
       this.syncLookaheadToggleUI();
       this.applyLiveLookaheadState({ userInitiated: true });
     });
+  }
+
+  wireQuantizeToggle() {
+    if (typeof document === 'undefined') return;
+    const chk = document.getElementById('chk-yt-quantize');
+    if (!chk) return;
+    chk.checked = Boolean(this.quantizeChordsEnabled);
+    chk.addEventListener('change', () => {
+      this.quantizeChordsEnabled = Boolean(chk.checked);
+      try {
+        localStorage.setItem('12keys_yt_quantize_v1', String(this.quantizeChordsEnabled));
+      } catch { /* ignore storage errors */ }
+      this.applyBeatAlignmentAndQuantization({ rerender: true });
+    });
+  }
+
+  applyBeatAlignmentAndQuantization({ rerender = true } = {}) {
+    if (!this.analysis || !Array.isArray(this.analysis.segments)) return;
+    if (!Array.isArray(this.analysis.rawSegments)) {
+      this.analysis.rawSegments = this.analysis.segments.map((s) => ({ ...s }));
+    }
+    const bpm = Number(this.analysis.bpm);
+    if (Number.isFinite(bpm) && bpm >= 40) {
+      if (!Number.isFinite(this.analysis.rawFirstBeatSec)) {
+        this.analysis.rawFirstBeatSec = Math.max(0, Number(this.analysis.firstBeatSec) || 0);
+      }
+      const aligned = alignDownbeatPhase(
+        {
+          bpm,
+          firstBeatSec: this.analysis.rawFirstBeatSec,
+          beatsPerBar: this.analysis.beatsPerBar || 4,
+        },
+        this.analysis.rawSegments,
+        this.liveRmsSamples,
+      );
+      this.analysis.firstBeatSec = aligned.firstBeatSec;
+      if (this.quantizeChordsEnabled) {
+        const lagComp = this.analysis.source === 'live-tab' ? 0.35 : 0;
+        this.analysis.segments = quantizeSegmentsToBeatGrid(
+          this.analysis.rawSegments,
+          aligned,
+          { lagCompensationSec: lagComp },
+        );
+      } else {
+        this.analysis.segments = this.analysis.rawSegments.map((s) => ({ ...s }));
+      }
+    }
+    if (rerender) {
+      this.renderTimeline();
+      this.renderBarRails();
+      this.syncPlayheadUI();
+    }
   }
 
   shouldUseLookahead4s() {
