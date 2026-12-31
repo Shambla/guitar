@@ -1,11 +1,11 @@
 {
   "action": "sell",
-  "symbol": "PLSX/DAI",
+  "symbol": "PRVX/DAI",
   "quantity": 100.0,
-  "price": 3.07020755757495e-06,
+  "price": 1.0023714872501,
   "source": "PulseChain DeFi",
   "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
-  "timestamp": "2026-12-31T13:32:00.930040Z",
-  "received_at": "2026-12-31T13:32:00.930604Z",
-  "id": "2026-12-31T13:32:00.930604Z-PLSX/DAI-sell"
+  "timestamp": "2026-12-31T16:17:32.370915Z",
+  "received_at": "2026-12-31T16:17:32.371180Z",
+  "id": "2026-12-31T16:17:32.371180Z-PRVX/DAI-sell"
 }
