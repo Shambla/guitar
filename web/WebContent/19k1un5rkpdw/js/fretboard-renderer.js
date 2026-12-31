@@ -7,13 +7,18 @@
 
 import {
   STRINGS,
+  BASS_STRINGS,
+  MANDOLIN_STRINGS,
+  BANJO_STRINGS,
+  UKULELE_STRINGS,
+  getStringFretMidi,
   FRET_COUNT,
   SHARP_NAMES,
   FLAT_NAMES,
   formatDisplayNote,
   noteNameToPitchClass,
-} from './music-theory.js?v=38';
-import { MODE_SOLFEGE_DEGREES } from './notation-renderer.js?v=38';
+} from './music-theory.js?v=79';
+import { MODE_SOLFEGE_DEGREES } from './notation-renderer.js?v=79';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const CHROMATIC_DEGREES_FLAT = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
@@ -121,13 +126,13 @@ const FLOW_NEON_GEOMETRY = {
   badgeRadius: 11.6,
 };
 
-function getStringYAtX(sIdx, x, useFlowGeom, fallbackStringYs, yScale = 1) {
+function getStringYAtX(sIdx, x, useFlowGeom, fallbackStringYs, yScale = 1, stringCount = STRINGS.length) {
   if (!useFlowGeom) return fallbackStringYs[sIdx];
   const { fretXs, nutTopY, nutBotY, fret12TopY, fret12BotY } = FLOW_NEON_GEOMETRY;
   const t = Math.max(0, Math.min(1, (x - fretXs[0]) / (fretXs[12] - fretXs[0])));
   const topY = (nutTopY + (fret12TopY - nutTopY) * t) * yScale;
   const botY = (nutBotY + (fret12BotY - nutBotY) * t) * yScale;
-  return topY + (sIdx / (STRINGS.length - 1)) * (botY - topY);
+  return topY + (sIdx / Math.max(1, stringCount - 1)) * (botY - topY);
 }
 
 const BOX_WINDOWS = {
@@ -195,6 +200,9 @@ export function getPositionWindow(boxFilter, difficulty, ctx, capo = 0) {
 }
 
 export function renderFretboardSVG(ctx, options = {}) {
+  if (ctx?.instrument === 'piano') {
+    return renderPianoKeyboardSVG(ctx, options);
+  }
   const {
     labelMode = 'notes',
     interactive = true,
@@ -209,8 +217,20 @@ export function renderFretboardSVG(ctx, options = {}) {
     difficulty = 'beginner',
     capo = 0,
     melodyHints = null,
+    modalColorHalo = false,
   } = options;
   const safeCapo = Math.max(0, Math.min(7, Math.round(Number(capo) || 0)));
+
+  const isBass = ctx?.instrument === 'bass';
+  const isMandolin = ctx?.instrument === 'mandolin';
+  const isBanjo = ctx?.instrument === 'banjo';
+  const isUkulele = ctx?.instrument === 'ukulele';
+  const isFourCourse = isBass || isMandolin || isUkulele;
+  const activeStrings = Array.isArray(ctx?.strings) && ctx.strings.length
+    ? ctx.strings
+    : (isBass ? BASS_STRINGS : (isMandolin ? MANDOLIN_STRINGS : (isBanjo ? BANJO_STRINGS : (isUkulele ? UKULELE_STRINGS : STRINGS))));
+  // In Bass, Mandolin, Banjo, or Ukulele mode, use the realistic procedural neck rather than the 6-string Flow PNG
+  const useFlowGeom = hasFlowNeck && !isFourCourse && !isBanjo;
 
   const isPrintTheme = typeof document !== 'undefined'
     && document.documentElement?.getAttribute('data-theme') === 'print';
@@ -218,28 +238,28 @@ export function renderFretboardSVG(ctx, options = {}) {
   const yScale = 1.42;
   const width = 1200;
   const height = Math.round(310 * yScale);
-  const nutX = hasFlowNeck ? FLOW_NEON_GEOMETRY.fretXs[0] : 114;
-  const fret12X = hasFlowNeck ? FLOW_NEON_GEOMETRY.fretXs[12] : 1152;
+  const nutX = useFlowGeom ? FLOW_NEON_GEOMETRY.fretXs[0] : 114;
+  const fret12X = useFlowGeom ? FLOW_NEON_GEOMETRY.fretXs[12] : 1152;
   const neckTop = 36;
   const neckBottom = 374;
   const neckHeight = neckBottom - neckTop;
 
-  const fretXs = hasFlowNeck
+  const fretXs = useFlowGeom
     ? FLOW_NEON_GEOMETRY.fretXs
     : computeFretPositions(nutX, fret12X, FRET_COUNT);
-  const stringYs = STRINGS.map((_, idx) => {
-    const pad = 28;
-    return neckTop + pad + (idx / (STRINGS.length - 1)) * (neckHeight - pad * 2);
+  const stringYs = activeStrings.map((_, idx) => {
+    const pad = isFourCourse ? 44 : (isBanjo ? 34 : 28);
+    return neckTop + pad + (idx / Math.max(1, activeStrings.length - 1)) * (neckHeight - pad * 2);
   });
-  const fretNumY = hasFlowNeck ? Math.round(FLOW_NEON_GEOMETRY.fretNumY * yScale) : neckBottom + 44;
-  const openX = hasFlowNeck ? FLOW_NEON_GEOMETRY.openX : nutX - 36;
-  const r = hasFlowNeck ? FLOW_NEON_GEOMETRY.badgeRadius * 1.24 : 18.5;
+  const fretNumY = useFlowGeom ? Math.round(FLOW_NEON_GEOMETRY.fretNumY * yScale) : neckBottom + 44;
+  const openX = useFlowGeom ? FLOW_NEON_GEOMETRY.openX : nutX - 36;
+  const r = useFlowGeom ? FLOW_NEON_GEOMETRY.badgeRadius * 1.24 : (isFourCourse ? 20.5 : (isBanjo ? 19.2 : 18.5));
 
   const svg = el('svg', {
-    class: `fretboard-svg is-tall-neck${hasFlowNeck ? ' has-flow-neck' : ''}`,
+    class: `fretboard-svg is-tall-neck${useFlowGeom ? ' has-flow-neck' : ''}${isBass ? ' is-bass-neck' : ''}${isMandolin ? ' is-mandolin-neck' : ''}${isBanjo ? ' is-banjo-neck' : ''}${isUkulele ? ' is-ukulele-neck' : ''}`,
     viewBox: `0 0 ${width} ${height}`,
     role: 'img',
-    'aria-label': `${ctx.headline} 12-fret interactive guitar fretboard`,
+    'aria-label': `${ctx.headline} 12-fret interactive ${isBass ? '4-string bass' : (isMandolin ? '4-course mandolin' : (isBanjo ? '5-string banjo' : (isUkulele ? '4-string ukulele' : 'guitar')))} fretboard`,
   });
 
   // Defs for wood grain, neon edge sheen, and vivid iridescent Mother-of-Pearl inlays
@@ -279,6 +299,13 @@ export function renderFretboardSVG(ctx, options = {}) {
       <stop offset="82%" stop-color="#e9d5ff" />
       <stop offset="100%" stop-color="#94a3b8" />
     </radialGradient>
+    <linearGradient id="bassStringGrad" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="1170" y2="0">
+      <stop offset="0%" stop-color="#e2e8f0" />
+      <stop offset="28%" stop-color="#f8fafc" />
+      <stop offset="62%" stop-color="#94a3b8" />
+      <stop offset="85%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
   `;
   svg.appendChild(defs);
 
@@ -343,12 +370,12 @@ export function renderFretboardSVG(ctx, options = {}) {
 
     // Vivid tall ornate Mother-of-Pearl inlays ON the fretboard + classic marker dots at frets 3, 5, 7, 9, 12
     if (inlayFrets.includes(f)) {
-      const topS = getStringYAtX(0, midX, hasFlowNeck, stringYs, yScale);
-      const botS = getStringYAtX(STRINGS.length - 1, midX, hasFlowNeck, stringYs, yScale);
+      const topS = getStringYAtX(0, midX, useFlowGeom, stringYs, yScale, activeStrings.length);
+      const botS = getStringYAtX(activeStrings.length - 1, midX, useFlowGeom, stringYs, yScale, activeStrings.length);
       const spanY = botS - topS;
       const midY = (topS + botS) / 2;
       const fretW = x - fretXs[f - 1];
-      const dotY = hasFlowNeck ? botS + 34 : neckBottom + 18;
+      const dotY = useFlowGeom ? botS + 34 : neckBottom + 18;
 
       const drawOrnateMopInlay = (cx, cy, halfW, halfH) => {
         // Ornate crowned split-diamond mother-of-pearl silhouette
@@ -413,24 +440,92 @@ export function renderFretboardSVG(ctx, options = {}) {
   }
   svg.appendChild(fretsGroup);
 
-  // 6 Strings (graduated thickness, vibratable on pluck)
-  const stringsGroup = el('g', { class: 'guitar-strings' });
-  STRINGS.forEach((s, idx) => {
-    const yStart = getStringYAtX(idx, nutX, hasFlowNeck, stringYs, yScale);
-    const yEnd = getStringYAtX(idx, fret12X, hasFlowNeck, stringYs, yScale);
-    stringsGroup.appendChild(el('line', {
-      x1: hasFlowNeck ? nutX : 24,
-      y1: yStart,
-      x2: hasFlowNeck ? fret12X : fret12X + 18,
-      y2: yEnd,
-      class: 'guitar-string',
-      'data-string-line': s.number,
-      'stroke-width': s.gauge,
-    }));
+  // Strings (6 guitar, 4 roundwound bass, 4 paired mandolin courses, or 5-string banjo with 5th-fret drone peg)
+  const stringsGroup = el('g', {
+    class: isBass
+      ? 'guitar-strings is-bass-strings'
+      : (isMandolin ? 'guitar-strings is-mandolin-strings' : (isBanjo ? 'guitar-strings is-banjo-strings' : 'guitar-strings')),
+  });
+  activeStrings.forEach((s, idx) => {
+    const startFret = s.startFret || 0;
+    const yStart = getStringYAtX(idx, nutX, useFlowGeom, stringYs, yScale, activeStrings.length);
+    const yEnd = getStringYAtX(idx, fret12X, useFlowGeom, stringYs, yScale, activeStrings.length);
+    const x1 = startFret > 0 ? fretXs[startFret] : (useFlowGeom ? nutX : 24);
+    const x2 = useFlowGeom ? fret12X : fret12X + 18;
 
-    // Subtle open string letter on headstock far left
+    if (startFret > 0) {
+      // Authentic 5th-string Banjo drone tuner peg & pip at fret 5
+      stringsGroup.appendChild(el('circle', {
+        cx: x1 - 5,
+        cy: yStart,
+        r: 7.5,
+        class: 'banjo-drone-peg',
+      }));
+      stringsGroup.appendChild(el('rect', {
+        x: x1 - 2,
+        y: yStart - 4,
+        width: 4,
+        height: 8,
+        rx: 1.5,
+        class: 'banjo-drone-pip',
+      }));
+    }
+
+    if (isBass) {
+      // Soft physical drop shadow beneath the thick wound bass string
+      stringsGroup.appendChild(el('line', {
+        x1,
+        y1: yStart + 2.4,
+        x2,
+        y2: yEnd + 2.4,
+        class: 'bass-string-shadow',
+        'stroke-width': (s.gauge + 1.1).toFixed(2),
+      }));
+    }
+
+    if (isMandolin) {
+      // Authentic paired double-strings (2 unison strings per course)
+      const pairOffset = 2.05;
+      [-pairOffset, pairOffset].forEach((dy, pIdx) => {
+        stringsGroup.appendChild(el('line', {
+          x1,
+          y1: yStart + dy,
+          x2,
+          y2: yEnd + dy,
+          class: `guitar-string mandolin-string-pair${idx >= 2 ? ' is-wound-course' : ''}`,
+          'data-string-line': pIdx === 0 ? s.number : null,
+          'stroke-width': s.gauge,
+        }));
+      });
+    } else {
+      stringsGroup.appendChild(el('line', {
+        x1,
+        y1: yStart,
+        x2,
+        y2: yEnd,
+        class: isBass ? 'guitar-string bass-string-core' : (isUkulele ? 'guitar-string ukulele-string-nylon' : 'guitar-string'),
+        'data-string-line': s.number,
+        stroke: isBass ? (isPrintTheme ? '#475569' : 'url(#bassStringGrad)') : null,
+        'stroke-width': s.gauge,
+      }));
+    }
+
+    if (isBass) {
+      // Subtle roundwound metallic coil texture sheen along the string
+      stringsGroup.appendChild(el('line', {
+        x1,
+        y1: yStart - 0.35,
+        x2,
+        y2: yEnd - 0.35,
+        class: 'bass-string-winding',
+        'stroke-width': Math.max(1.2, s.gauge * 0.62).toFixed(2),
+        'stroke-dasharray': `${(2.0 + idx * 0.45).toFixed(2)} ${(1.5 + idx * 0.3).toFixed(2)}`,
+      }));
+    }
+
+    // Subtle open string letter on headstock far left (or beside 5th-fret drone peg for banjo string 5)
     stringsGroup.appendChild(el('text', {
-      x: 34,
+      x: startFret > 0 ? x1 - 22 : 34,
       y: yStart + 4.5,
       class: 'open-string-label',
       'text-anchor': 'middle',
@@ -448,9 +543,9 @@ export function renderFretboardSVG(ctx, options = {}) {
     const capoWireX = fretXs[safeCapo];
     const clampW = 14;
     const clampX = capoWireX - clampW + 2;
-    const yTop = hasFlowNeck ? FLOW_NEON_GEOMETRY.fret12TopY * yScale - 16 : neckTop - 10;
-    const yBot = hasFlowNeck ? FLOW_NEON_GEOMETRY.fret12BotY * yScale + 16 : neckBottom + 10;
-    const maskLeft = hasFlowNeck ? openX - 24 : nutX - 6;
+    const yTop = useFlowGeom ? FLOW_NEON_GEOMETRY.fret12TopY * yScale - 16 : neckTop - 10;
+    const yBot = useFlowGeom ? FLOW_NEON_GEOMETRY.fret12BotY * yScale + 16 : neckBottom + 10;
+    const maskLeft = useFlowGeom ? openX - 24 : nutX - 6;
     const maskWidth = Math.max(12, clampX - maskLeft);
 
     // Translucent dark mask over impossible frets below the capo
@@ -532,8 +627,8 @@ export function renderFretboardSVG(ctx, options = {}) {
     const [fMin, fMax] = boxRange;
     const xStart = fMin === 0 ? openX - 24 : fretXs[fMin - 1];
     const xEnd = fretXs[fMax];
-    const yTop = hasFlowNeck ? FLOW_NEON_GEOMETRY.fret12TopY * yScale - 14 : neckTop - 6;
-    const yBot = hasFlowNeck ? FLOW_NEON_GEOMETRY.fret12BotY * yScale + 14 : neckBottom + 6;
+    const yTop = useFlowGeom ? FLOW_NEON_GEOMETRY.fret12TopY * yScale - 14 : neckTop - 6;
+    const yBot = useFlowGeom ? FLOW_NEON_GEOMETRY.fret12BotY * yScale + 14 : neckBottom + 6;
     svg.appendChild(el('rect', {
       x: xStart,
       y: yTop,
@@ -548,7 +643,8 @@ export function renderFretboardSVG(ctx, options = {}) {
   const notesGroup = el('g', { class: 'fretboard-notes' });
   const solfegeList = (MODE_SOLFEGE_DEGREES[ctx.focusMode] || MODE_SOLFEGE_DEGREES.major).solfege;
   const pcToSolfege = new Map();
-  (ctx.scaleSequence || []).slice(0, 7).forEach((sn, i) => {
+  const scaleCount = ctx.activeScale?.length || 7;
+  (ctx.scaleSequence || []).slice(0, scaleCount).forEach((sn, i) => {
     if (!pcToSolfege.has(sn.pc)) pcToSolfege.set(sn.pc, solfegeList[i] || sn.display);
   });
 
@@ -557,13 +653,13 @@ export function renderFretboardSVG(ctx, options = {}) {
     const x = fret === 0
       ? openX
       : (fretXs[fret - 1] + fretXs[fret]) / 2;
-    const y = getStringYAtX(sIdx, x, hasFlowNeck, stringYs, yScale);
+    const y = getStringYAtX(sIdx, x, useFlowGeom, stringYs, yScale, activeStrings.length);
     // Taper badge radius smoothly along the Flow neck so Open strings have crisp breathing room
     // while Frets 3..12 grow even larger and easier to read
-    const neckT = hasFlowNeck
+    const neckT = useFlowGeom
       ? Math.max(0, Math.min(1, (x - fretXs[0]) / (fretXs[12] - fretXs[0])))
       : 0;
-    const noteR = hasFlowNeck
+    const noteR = useFlowGeom
       ? 12.8 + 2.6 * neckT
       : r;
     return { x, y, noteR };
@@ -588,12 +684,14 @@ export function renderFretboardSVG(ctx, options = {}) {
     const isChordTarget = Boolean(activeChord && activeChordPcs.has(n.pc));
     const isChordRoot = Boolean(activeChord && activeChord.rootPc === n.pc);
     const isScalePassing = Boolean(activeChord && !isChordTarget);
+    const showModalHalo = Boolean(modalColorHalo && n.isModalColorTone && !isDimmed);
 
     const classes = [
       'fret-note',
       `func-${n.func}`,
       n.isActiveRoot ? 'is-root' : '',
       n.isRelativeRoot ? 'is-rel-root' : '',
+      showModalHalo ? 'is-modal-color-tone' : '',
       n.fret === 0 ? 'is-open' : '',
       safeCapo > 0 && n.fret === safeCapo ? 'is-capo-open' : '',
       isDimmed ? 'is-dimmed' : '',
@@ -609,12 +707,23 @@ export function renderFretboardSVG(ctx, options = {}) {
       'data-midi': n.midi,
       'data-pc': n.pc,
       'data-func': n.func,
+      'data-modal-color': showModalHalo ? 'true' : null,
       tabindex: interactive ? '0' : null,
       role: interactive ? 'button' : null,
       'aria-label': interactive
-        ? `${n.display} (${n.funcLabel}, degree ${n.degreeLabel}) on string ${n.stringNumber} fret ${n.fret}`
+        ? `${n.display} (${n.funcLabel}, degree ${n.degreeLabel}${showModalHalo ? ', signature modal color tone' : ''}) on string ${n.stringNumber} fret ${n.fret}`
         : null,
     });
+
+    // Optional Modal Color Tone signature halo (highlights ♮6 Dorian, ♯4 Lydian, ♭7 Mixolydian, ♭2 Phrygian, ♭5 Locrian)
+    if (showModalHalo) {
+      g.appendChild(el('circle', {
+        cx: x,
+        cy: y,
+        r: noteR + 4.8,
+        class: 'fret-modal-color-halo',
+      }));
+    }
 
     // Chord-target luminous outer halo (for live Chordify improv targeting)
     if (isChordTarget && !isDimmed) {
@@ -664,7 +773,7 @@ export function renderFretboardSVG(ctx, options = {}) {
         class: 'fret-note-badge shape-predominant',
       }));
     } else if (n.func === 'dominant') {
-      const dBox = noteR * (hasFlowNeck ? 1.62 : 1.82);
+      const dBox = noteR * (useFlowGeom ? 1.62 : 1.82);
       const dHalf = dBox / 2;
       g.appendChild(el('rect', {
         x: x - dHalf,
@@ -691,7 +800,7 @@ export function renderFretboardSVG(ctx, options = {}) {
 
     g.appendChild(el('text', {
       x,
-      y: y + (hasFlowNeck ? 4.4 : 4.8),
+      y: y + (useFlowGeom ? 4.4 : 4.8),
       class: `fret-note-text${label.length >= 2 ? ' is-compact' : ''}`,
       'text-anchor': 'middle',
     }, label));
@@ -713,9 +822,10 @@ export function renderFretboardSVG(ctx, options = {}) {
   // Blues Scale Chromatic Blue Note Overlay (♭3 in Major Blues, ♭5 in Minor Blues)
   if (scaleFilter === 'blues' && bluesInfo && Number.isFinite(bluesInfo.blueNotePc) && !diatonicPcs.has(bluesInfo.blueNotePc)) {
     const bluePc = bluesInfo.blueNotePc;
-    STRINGS.forEach((s) => {
-      for (let fret = safeCapo; fret <= FRET_COUNT; fret += 1) {
-        const midi = s.openMidi + fret;
+    activeStrings.forEach((s) => {
+      const startFret = s.startFret || 0;
+      for (let fret = Math.max(safeCapo, startFret); fret <= FRET_COUNT; fret += 1) {
+        const midi = getStringFretMidi(s, fret);
         if ((midi % 12) !== bluePc) continue;
         const { x, y, noteR } = getNotePosition(s.number, fret);
         const outsideBox = Boolean(boxRange && (fret < boxRange[0] || fret > boxRange[1]));
@@ -765,7 +875,7 @@ export function renderFretboardSVG(ctx, options = {}) {
 
         g.appendChild(el('text', {
           x,
-          y: y + (hasFlowNeck ? 4.4 : 4.8),
+          y: y + (useFlowGeom ? 4.4 : 4.8),
           class: `fret-note-text is-blue-note-text${label.length >= 2 ? ' is-compact' : ''}`,
           'text-anchor': 'middle',
         }, label));
@@ -819,9 +929,10 @@ export function renderFretboardSVG(ctx, options = {}) {
       const borrowedHaloStroke = isPrintTheme ? '#92400e' : '#fbbf24';
       const borrowedTextFill = isPrintTheme ? '#78350f' : '#111827';
 
-      STRINGS.forEach((s) => {
-        for (let fret = safeCapo; fret <= FRET_COUNT; fret += 1) {
-          const midi = s.openMidi + fret;
+      activeStrings.forEach((s) => {
+        const startFret = s.startFret || 0;
+        for (let fret = Math.max(safeCapo, startFret); fret <= FRET_COUNT; fret += 1) {
+          const midi = getStringFretMidi(s, fret);
           const pc = midi % 12;
           if (!borrowedPcs.has(pc)) continue;
 
@@ -902,7 +1013,7 @@ export function renderFretboardSVG(ctx, options = {}) {
 
           g.appendChild(el('text', {
             x,
-            y: y + (hasFlowNeck ? 4.4 : 4.8),
+            y: y + (useFlowGeom ? 4.4 : 4.8),
             class: `fret-note-text is-borrowed-text${label.length >= 2 ? ' is-compact' : ''}`,
             'text-anchor': 'middle',
             fill: borrowedTextFill,
@@ -959,10 +1070,11 @@ export function renderFretboardSVG(ctx, options = {}) {
       const ghostStroke = isPrintTheme ? '#1e293b' : '#38bdf8';
       const ghostGuideStroke = isPrintTheme ? '#0f172a' : '#7dd3fc';
 
-      STRINGS.forEach((s) => {
-        for (let fret = safeCapo; fret <= FRET_COUNT; fret += 1) {
+      activeStrings.forEach((s) => {
+        const startFret = s.startFret || 0;
+        for (let fret = Math.max(safeCapo, startFret); fret <= FRET_COUNT; fret += 1) {
           if (boxRange && (fret < boxRange[0] || fret > boxRange[1])) continue;
-          const pc = (s.openMidi + fret) % 12;
+          const pc = getStringFretMidi(s, fret) % 12;
           if (!nextChordPcs.has(pc)) continue;
 
           const { x, y, noteR } = getNotePosition(s.number, fret);
@@ -1013,9 +1125,10 @@ export function renderFretboardSVG(ctx, options = {}) {
       if (!hint || !Number.isFinite(hint.midi)) return;
       const targetMidi = Math.round(hint.midi);
       const isCurrent = Boolean(hint.isCurrent || idx === 0);
-      STRINGS.forEach((s) => {
-        const fret = targetMidi - s.openMidi;
-        if (fret < safeCapo || fret > FRET_COUNT) return;
+      activeStrings.forEach((s) => {
+        const startFret = s.startFret || 0;
+        const fret = targetMidi - s.openMidi + startFret;
+        if (fret < Math.max(safeCapo, startFret) || fret > FRET_COUNT) return;
         const posKey = `${s.number}:${fret}`;
         if (seenPositions.has(posKey)) return;
         seenPositions.add(posKey);
@@ -1060,6 +1173,361 @@ export function renderFretboardSVG(ctx, options = {}) {
       svg.appendChild(melodyGroup);
     }
   }
+
+  return svg;
+}
+
+const PIANO_WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
+const PIANO_BLACK_SPEC = [
+  { pc: 1, afterWhite: 0 },
+  { pc: 3, afterWhite: 1 },
+  { pc: 6, afterWhite: 3 },
+  { pc: 8, afterWhite: 4 },
+  { pc: 10, afterWhite: 5 },
+];
+
+/**
+ * Render an interactive 2-Octave Piano Keyboard SVG (C3 MIDI 48 .. C5 MIDI 72, 25 keys)
+ * with full functional harmony badges, active chord targets, borrowed-tone amber markers,
+ * 1-second next-chord ghost rings, Modal Color Tone halo, and Melody Hints.
+ */
+export function renderPianoKeyboardSVG(ctx, options = {}) {
+  const {
+    labelMode = 'notes',
+    interactive = true,
+    onNoteClick = null,
+    activeChord = null,
+    nextChord = null,
+    scaleFilter = 'full',
+    pentatonicPcs = null,
+    bluesInfo = null,
+    melodyHints = null,
+    modalColorHalo = false,
+  } = options;
+
+  const width = 1200;
+  const height = 356;
+  const padX = 28;
+  const topRailY = 18;
+  const keyTopY = 44;
+  const whiteH = 278;
+  const blackH = 172;
+  const whiteCount = 15; // C3..C5 inclusive
+  const whiteW = (width - padX * 2) / whiteCount;
+  const blackW = whiteW * 0.62;
+
+  const svg = el('svg', {
+    class: 'fretboard-svg is-piano-keyboard',
+    viewBox: `0 0 ${width} ${height}`,
+    role: 'img',
+    'aria-label': `${ctx.headline} 2-octave interactive piano keyboard (C3 to C5)`,
+  });
+
+  const defs = el('defs');
+  defs.innerHTML = `
+    <linearGradient id="pianoKeybedGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b2238" />
+      <stop offset="100%" stop-color="#0b1020" />
+    </linearGradient>
+    <linearGradient id="pianoWhiteGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="82%" stop-color="#e2e8f0" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+    <linearGradient id="pianoBlackGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#27314a" />
+      <stop offset="35%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#050814" />
+    </linearGradient>
+  `;
+  svg.appendChild(defs);
+
+  // Keybed chassis + velvet strip
+  svg.appendChild(el('rect', {
+    x: padX - 8,
+    y: topRailY,
+    width: width - padX * 2 + 16,
+    height: whiteH + (keyTopY - topRailY) + 12,
+    rx: 14,
+    class: 'piano-chassis',
+  }));
+  svg.appendChild(el('rect', {
+    x: padX,
+    y: keyTopY - 5,
+    width: width - padX * 2,
+    height: 6,
+    rx: 2,
+    class: 'piano-felt-rail',
+  }));
+  svg.appendChild(el('text', {
+    x: padX + 8,
+    y: topRailY + 18,
+    class: 'piano-header-label',
+  }, 'PIANO KEYBOARD · C3 – C5 (CONCERT PITCH)'));
+
+  const modeLabels = MODE_SOLFEGE_DEGREES[ctx.focusMode] || MODE_SOLFEGE_DEGREES.major;
+  const activeChordPcs = toPitchClassSet(activeChord);
+  const nextChordPcs = isDifferentChord(nextChord, activeChord) ? toPitchClassSet(nextChord) : new Set();
+  const activeRootPc = Number.isFinite(activeChord?.rootPc)
+    ? ((Math.round(activeChord.rootPc) % 12) + 12) % 12
+    : null;
+  const nextRootPc = Number.isFinite(nextChord?.rootPc)
+    ? ((Math.round(nextChord.rootPc) % 12) + 12) % 12
+    : null;
+  const borrowedToneMap = buildChordToneNameMap(activeChord);
+  const prefersFlats = ctx?.key?.sigType === 'flat';
+  const rootPc = ctx.scaleSequence?.[0]?.pc ?? 0;
+  const activeBluesPc = (scaleFilter === 'blues' && bluesInfo && Number.isInteger(bluesInfo.blueNotePc))
+    ? bluesInfo.blueNotePc
+    : null;
+
+  const whiteKeys = [];
+  for (let i = 0; i < whiteCount; i += 1) {
+    const oct = Math.floor(i / 7);
+    const wi = i % 7;
+    const pc = PIANO_WHITE_PCS[wi];
+    const midi = 48 + oct * 12 + pc;
+    const x = padX + i * whiteW;
+    whiteKeys.push({
+      midi,
+      pc,
+      x,
+      w: whiteW,
+      h: whiteH,
+      cx: x + whiteW / 2,
+      cy: keyTopY + whiteH - 46,
+      isBlack: false,
+      octaveLabel: pc === 0 ? `C${3 + oct}` : '',
+    });
+  }
+
+  const blackKeys = [];
+  for (let oct = 0; oct < 2; oct += 1) {
+    for (const bk of PIANO_BLACK_SPEC) {
+      const midi = 48 + oct * 12 + bk.pc;
+      const boundaryX = padX + (oct * 7 + bk.afterWhite + 1) * whiteW;
+      const x = boundaryX - blackW / 2;
+      blackKeys.push({
+        midi,
+        pc: bk.pc,
+        x,
+        w: blackW,
+        h: blackH,
+        cx: x + blackW / 2,
+        cy: keyTopY + blackH - 32,
+        isBlack: true,
+        octaveLabel: '',
+      });
+    }
+  }
+
+  const melodyMidiMap = new Map();
+  if (Array.isArray(melodyHints)) {
+    melodyHints.forEach((hint, idx) => {
+      if (!hint || !Number.isFinite(hint.midi)) return;
+      const m = Math.round(hint.midi);
+      if (!melodyMidiMap.has(m)) {
+        melodyMidiMap.set(m, { isCurrent: Boolean(hint.isCurrent || idx === 0), noteName: hint.noteName || '' });
+      }
+    });
+  }
+
+  const renderKey = (k, layer) => {
+    const info = ctx.pcMap.get(k.pc) || null;
+    const isBlueNote = activeBluesPc !== null && k.pc === activeBluesPc && !info;
+    const isBorrowed = !info && activeChordPcs.has(k.pc);
+    const inActiveChord = activeChordPcs.has(k.pc);
+    const inNextChord = nextChordPcs.has(k.pc);
+    const isChordRoot = inActiveChord && activeRootPc !== null && k.pc === activeRootPc;
+    const isNextRoot = inNextChord && nextRootPc !== null && k.pc === nextRootPc;
+    const isGuideTone = inActiveChord && activeRootPc !== null && isGuideToneInterval(k.pc, activeRootPc);
+
+    let inScaleFilter = Boolean(info);
+    if (info && scaleFilter === 'pentatonic' && pentatonicPcs) {
+      inScaleFilter = pentatonicPcs.has(k.pc);
+    } else if (info && scaleFilter === 'blues' && bluesInfo?.pcs) {
+      inScaleFilter = bluesInfo.pcs.has(k.pc);
+    }
+    const isScaleDimmed = Boolean(info && !inScaleFilter && !inActiveChord);
+
+    const funcClass = info ? `func-${info.func}` : (isBorrowed ? 'func-borrowed' : (isBlueNote ? 'func-blue' : 'func-chromatic'));
+    const showModalHalo = Boolean(modalColorHalo && info?.isModalColorTone);
+    const melodyHit = melodyMidiMap.get(k.midi) || null;
+
+    const noteDisplay = info
+      ? info.display
+      : (isBorrowed
+        ? getBorrowedSpelling(k.pc, borrowedToneMap, prefersFlats)
+        : (isBlueNote ? bluesInfo.blueNoteDisplay : (prefersFlats ? FLAT_NAMES[k.pc] : SHARP_NAMES[k.pc])));
+
+    const g = el('g', {
+      class: [
+        'fret-note',
+        'piano-key-group',
+        k.isBlack ? 'is-black-key' : 'is-white-key',
+        funcClass,
+        info ? 'is-in-scale' : 'is-out-scale',
+        info?.isActiveRoot ? 'is-root' : '',
+        isScaleDimmed ? 'is-dimmed-filter' : '',
+        inActiveChord ? 'is-chord-target' : '',
+        isChordRoot ? 'is-chord-root' : '',
+        isGuideTone ? 'is-guide-tone' : '',
+        isBorrowed ? 'is-borrowed-target' : '',
+        isBlueNote ? 'is-blue-note' : '',
+        showModalHalo ? 'is-modal-color-tone' : '',
+        melodyHit ? 'has-melody-hit' : '',
+      ].filter(Boolean).join(' '),
+      'data-midi': k.midi,
+      'data-pc': k.pc,
+      'data-string': 1,
+      'data-fret': k.midi - 48,
+      'data-func': info ? info.func : (isBorrowed ? 'borrowed' : 'chromatic'),
+      tabindex: interactive ? '0' : null,
+      role: interactive ? 'button' : null,
+      'aria-label': interactive ? `${noteDisplay}${Math.floor(k.midi / 12) - 1}${info ? `, degree ${info.degreeLabel}` : ''}` : null,
+    });
+
+    // Key surface rect
+    g.appendChild(el('rect', {
+      x: k.x + (k.isBlack ? 0 : 1),
+      y: keyTopY,
+      width: k.w - (k.isBlack ? 0 : 2),
+      height: k.h,
+      rx: k.isBlack ? 5 : 6,
+      class: k.isBlack ? 'piano-key-rect piano-black-rect' : 'piano-key-rect piano-white-rect',
+    }));
+
+    // Octave caption at bottom of C keys
+    if (k.octaveLabel) {
+      g.appendChild(el('text', {
+        x: k.cx,
+        y: keyTopY + k.h - 10,
+        class: 'piano-octave-label',
+        'text-anchor': 'middle',
+      }, k.octaveLabel));
+    }
+
+    // Next-chord 1-second ghost preview ring
+    if (inNextChord) {
+      g.appendChild(el('circle', {
+        cx: k.cx,
+        cy: k.cy,
+        r: k.isBlack ? 18.5 : 23,
+        class: `next-chord-ghost-ring${isNextRoot ? ' is-next-root' : ''}`,
+      }));
+    }
+
+    // Note badge for in-scale, blue note, or borrowed chord target
+    if (info || isBlueNote || isBorrowed) {
+      const badgeR = k.isBlack ? 15.5 : 19.5;
+      if (info?.isActiveRoot || isChordRoot) {
+        g.appendChild(el('circle', {
+          cx: k.cx,
+          cy: k.cy,
+          r: badgeR + 4.5,
+          class: isChordRoot ? 'chord-root-ring' : 'root-halo-ring',
+        }));
+      } else if (showModalHalo) {
+        g.appendChild(el('circle', {
+          cx: k.cx,
+          cy: k.cy,
+          r: badgeR + 4.5,
+          class: 'modal-color-halo-ring',
+        }));
+      }
+
+      if (info?.func === 'predominant') {
+        const s = badgeR * 1.82;
+        g.appendChild(el('rect', {
+          x: k.cx - s / 2,
+          y: k.cy - s / 2,
+          width: s,
+          height: s,
+          rx: 6,
+          class: 'fret-note-badge shape-predominant',
+        }));
+      } else if (info?.func === 'dominant' || isBorrowed) {
+        const d = badgeR * 1.15;
+        g.appendChild(el('polygon', {
+          points: `${k.cx},${k.cy - d} ${k.cx + d},${k.cy} ${k.cx},${k.cy + d} ${k.cx - d},${k.cy}`,
+          class: isBorrowed ? 'fret-note-badge shape-borrowed' : 'fret-note-badge shape-dominant',
+        }));
+      } else {
+        g.appendChild(el('circle', {
+          cx: k.cx,
+          cy: k.cy,
+          r: badgeR,
+          class: isBlueNote ? 'fret-note-badge shape-blue-note' : 'fret-note-badge shape-tonic',
+        }));
+      }
+
+      let badgeLabel = noteDisplay;
+      if (labelMode === 'degrees') {
+        if (info) badgeLabel = modeLabels.degrees[info.degreeIndex] || info.degreeLabel;
+        else if (isBlueNote) badgeLabel = bluesInfo.blueNoteDegree;
+        else if (isBorrowed) badgeLabel = getChordIntervalLabel(k.pc, activeRootPc);
+        else badgeLabel = (prefersFlats ? CHROMATIC_DEGREES_FLAT : CHROMATIC_DEGREES_SHARP)[(k.pc - rootPc + 12) % 12];
+      } else if (labelMode === 'solfege') {
+        if (info) badgeLabel = modeLabels.solfege[info.degreeIndex] || noteDisplay;
+        else if (isBlueNote) badgeLabel = bluesInfo.blueNoteSolfege;
+        else badgeLabel = (prefersFlats ? CHROMATIC_SOLFEGE_FLAT : CHROMATIC_SOLFEGE_SHARP)[(k.pc - rootPc + 12) % 12];
+      } else if (labelMode === 'functions') {
+        badgeLabel = info ? info.funcShort : (isBorrowed ? 'B' : '♭');
+      }
+
+      g.appendChild(el('text', {
+        x: k.cx,
+        y: k.cy + 1,
+        class: `fret-note-text${isBorrowed ? ' is-borrowed-text' : (isBlueNote ? ' is-blue-note-text' : '')}${(k.isBlack || badgeLabel.length >= 2) ? ' is-compact' : ''}`,
+        'text-anchor': 'middle',
+        'dominant-baseline': 'central',
+      }, badgeLabel));
+    }
+
+    // Melody Hint exact-MIDI ring
+    if (melodyHit) {
+      g.appendChild(el('circle', {
+        cx: k.cx,
+        cy: k.cy,
+        r: (k.isBlack ? 15.5 : 19.5) + (melodyHit.isCurrent ? 7.5 : 5.5),
+        class: `melody-hint-ring${melodyHit.isCurrent ? ' is-current' : ' is-trail'}`,
+        'data-midi': k.midi,
+      }));
+    }
+
+    if (interactive && onNoteClick) {
+      const payload = {
+        midi: k.midi,
+        pc: k.pc,
+        stringNumber: 1,
+        fret: k.midi - 48,
+        display: noteDisplay,
+        spelling: info?.spelling || noteDisplay,
+        degreeLabel: info?.degreeLabel || (isBlueNote ? bluesInfo.blueNoteDegree : '—'),
+        func: info?.func || (isBorrowed ? 'dominant' : 'tonic'),
+        funcShort: info?.funcShort || '•',
+        isActiveRoot: Boolean(info?.isActiveRoot),
+      };
+      const trigger = () => onNoteClick(payload);
+      g.addEventListener('click', trigger);
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          trigger();
+        }
+      });
+    }
+
+    layer.appendChild(g);
+  };
+
+  const whiteLayer = el('g', { class: 'piano-white-layer' });
+  whiteKeys.forEach((k) => renderKey(k, whiteLayer));
+  svg.appendChild(whiteLayer);
+
+  const blackLayer = el('g', { class: 'piano-black-layer' });
+  blackKeys.forEach((k) => renderKey(k, blackLayer));
+  svg.appendChild(blackLayer);
 
   return svg;
 }

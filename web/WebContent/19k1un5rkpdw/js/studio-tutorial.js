@@ -10,25 +10,25 @@ export const TIPS_VISIBLE_KEY = '12keys_show_tips_v1';
 
 export const TUTORIAL_STEPS = [
   {
+    id: 'youtube-workflow',
+    targetSelector: '#yt-player-frame',
+    badge: '1 of 5 · Start Here (YouTube)',
+    title: 'Pick a YouTube Song & Share Tab Audio',
+    body: 'First, search any song by name (like “Stairway to Heaven Led Zeppelin”) and pick a YouTube video. Sharing tab audio (“Live Tab Audio” → turn ON “Also share tab audio”) is critical for the best live experience so the studio can hear the song and scan the chords. Once scanned, it saves automatically — and hopefully, as more people use the app and share timelines, you’ll need to scan new songs less and less!',
+  },
+  {
     id: 'fretboard',
     targetSelector: '.fretboard-card',
-    badge: '1 of 5 · Fretboard',
+    badge: '2 of 5 · Fretboard',
     title: 'Color-Coded Guitar Neck (Starts in Beginner)',
     body: 'Blue notes are Home (Tonic), Yellow are Bridge/Context, and Red are Tendency Pull notes. The studio defaults to Beginner (Pentatonic + Open 0–4) so the neck stays approachable — switch to Intermediate, Advanced, or Full Scale anytime.',
   },
   {
     id: 'chords-stage',
     targetSelector: '#yt-chords-stage',
-    badge: '2 of 5 · Scroll Down for Chords',
-    title: 'Live Chord Diagrams & Scrolling JSON Timeline',
-    body: 'Right below the guitar neck you’ll find the large NOW and NEXT chord diagrams plus the scrolling JSON chord timeline. Click “⛶ Enlarge Chords” to expand both the chord diagrams and the scrolling timeline across your entire screen.',
-  },
-  {
-    id: 'youtube-workflow',
-    targetSelector: '#yt-player-frame',
-    badge: '3 of 5 · YouTube & Save JSON',
-    title: 'Best Results Happen on the 2nd Listen',
-    body: 'Paste a YouTube link (or click a preset) and hit Load. If a song isn’t cached yet, click “Live Tab Audio” (turn ON “Also share tab audio”) to scan it once, then click “Save Timeline JSON”. On the second listen, chords, key, and BPM load instantly with synced 1.00×–0.50× slow-motion playback.',
+    badge: '3 of 5 · Live Chords',
+    title: 'Live Chord Diagrams & Color Families',
+    body: 'Right alongside the player you’ll see large NOW and NEXT chord diagrams (with a live beat countdown) plus the scrolling chord timeline. The three colors work very similarly to chord families — Blue (Home), Yellow (Bridge/Context), and Red (Tension/Pull). The live scanner won’t always be 100% perfect, but even when it gets the color right instead of the exact chord, playing in that color is usually close enough to sound great and harmonize with the music. Click “⛶ Enlarge Chords” anytime to expand across your screen.',
   },
   {
     id: 'modes-brightness',
@@ -127,14 +127,24 @@ export class StudioTutorial {
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', (ev) => {
         if (!this.active) return;
-        if (ev.key === 'Escape') this.close(true);
-        else if (ev.key === 'ArrowRight') {
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          ev.stopImmediatePropagation();
+          this.close(true);
+        } else if (ev.key === 'ArrowRight') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          ev.stopImmediatePropagation();
           if (this.stepIdx >= TUTORIAL_STEPS.length - 1) this.close(true);
           else this.goToStep(this.stepIdx + 1);
-        } else if (ev.key === 'ArrowLeft' && this.stepIdx > 0) {
-          this.goToStep(this.stepIdx - 1);
+        } else if (ev.key === 'ArrowLeft') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          ev.stopImmediatePropagation();
+          if (this.stepIdx > 0) this.goToStep(this.stepIdx - 1);
         }
-      });
+      }, true);
     }
   }
 

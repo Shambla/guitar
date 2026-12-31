@@ -14,7 +14,7 @@ import {
   getKeyContext,
   getPentatonicPitchClasses,
   noteNameToPitchClass,
-} from './music-theory.js?v=71';
+} from './music-theory.js?v=79';
 import {
   getDiatonicChords,
   getProgressionPresets,
@@ -22,32 +22,33 @@ import {
   DIFFICULTY_TIERS,
   CHORD_INTERVALS,
   QUALITY_SUFFIX,
-} from './chord-engine.js?v=71';
-import { GuitarAudioEngine } from './audio-engine.js?v=71';
-import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=71';
+} from './chord-engine.js?v=79';
+import { GuitarAudioEngine } from './audio-engine.js?v=79';
+import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=79';
 import {
   renderNotationSVG,
   renderClipNotationSVG,
   updateClipNotationPlayhead,
-} from './notation-renderer.js?v=71';
-import { renderFretboardSVG } from './fretboard-renderer.js?v=71';
-import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js?v=71';
-import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=71';
-import { MicPitchDetector } from './mic-tuner.js?v=71';
-import { YouTubeChordStudio } from './youtube-sync.js?v=71';
-import { downloadJamLoopMidi } from './midi-export.js?v=71';
-import { ImprovCoach } from './improv-coach.js?v=71';
-import { CLIP_SCHEMA_ID } from './clip-contract.js?v=71';
-import { StudioTutorial } from './studio-tutorial.js?v=71';
-import { LibraryStudio } from './library-studio.js?v=71';
+} from './notation-renderer.js?v=79';
+import { renderFretboardSVG } from './fretboard-renderer.js?v=79';
+import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js?v=79';
+import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=79';
+import { MicPitchDetector } from './mic-tuner.js?v=79';
+import { YouTubeChordStudio } from './youtube-sync.js?v=79';
+import { downloadJamLoopMidi } from './midi-export.js?v=79';
+import { ImprovCoach } from './improv-coach.js?v=79';
+import { CLIP_SCHEMA_ID } from './clip-contract.js?v=79';
+import { StudioTutorial } from './studio-tutorial.js?v=79';
+import { LibraryStudio } from './library-studio.js?v=79';
 import {
   DRUM_RUDIMENTS,
   PAS_RUDIMENT_FAMILIES,
   buildAudioBufferFromChunks,
+  rebarDrumHits,
   transcribeDrumsFromAudioBuffer,
-} from './drum-transcriber.js?v=71';
-import { renderDrumSheetSVG } from './drum-notation-renderer.js?v=71';
-import { renderDrumKitSVG, flashDrumKitPiece } from './drum-kit-svg.js?v=71';
+} from './drum-transcriber.js?v=79';
+import { renderDrumSheetSVG } from './drum-notation-renderer.js?v=79';
+import { renderDrumKitSVG, flashDrumKitPiece } from './drum-kit-svg.js?v=79';
 
 const state = {
   keyId: 'C',
@@ -274,7 +275,7 @@ function isProFeatureLocked(feature) {
   const cfg = window.STRIPE_12KEYS_MEMBERSHIP;
   if (!cfg || cfg.gateProFeatures !== true) return false;
   if (isProMember()) return false;
-  return ['capo', 'ytSpeed', 'difficulty', 'advancedModes', 'melodyHints'].includes(feature);
+  return ['capo', 'ytSpeed', 'difficulty', 'advancedModes', 'melodyHints', 'extendedChords'].includes(feature);
 }
 
 function openProPaywallModal(featureLabel = 'This Pro tool') {
@@ -355,6 +356,15 @@ function syncProLockUI() {
       const cleanText = opt.textContent.replace(/^🔒\s*/, '');
       opt.textContent = (lockSpeed && isSlow) ? `🔒 ${cleanText}` : cleanText;
     });
+  }
+  const detailSel = document.getElementById('select-chord-detail');
+  if (detailSel) {
+    const extOpt = Array.from(detailSel.options || []).find((o) => o.value === 'extended_pro');
+    if (extOpt) {
+      const lockExt = isProFeatureLocked('extendedChords');
+      const cleanText = extOpt.textContent.replace(/^🔒\s*/, '');
+      extOpt.textContent = lockExt ? `🔒 ${cleanText}` : cleanText;
+    }
   }
 }
 
@@ -2957,6 +2967,7 @@ function initDrumsBetaDialog() {
   const scanBtn = document.getElementById('btn-drums-scan-file');
   const scanYtBtn = document.getElementById('btn-drums-scan-yt');
   const rudimentSel = document.getElementById('select-drums-rudiment');
+  const timeSigSel = document.getElementById('select-drums-timesig');
   const bpmInput = document.getElementById('input-drums-bpm');
   const bpmVal = document.getElementById('drums-bpm-val');
   const auditionBtn = document.getElementById('btn-drums-audition');
@@ -2973,6 +2984,8 @@ function initDrumsBetaDialog() {
   let activeSticking = DRUM_RUDIMENTS[0]?.sticking || [];
   let activeStepsPerBar = DRUM_RUDIMENTS[0]?.stepsPerBar || 16;
   let activeTimeSig = DRUM_RUDIMENTS[0]?.timeSig || '4/4';
+  let activeBeatGroups = null;
+  let lastScanData = null;
   let isAuditioning = false;
   let leftHanded = false;
   let kitSvgEl = null;
@@ -3004,20 +3017,33 @@ function initDrumsBetaDialog() {
     const res = transcribeDrumsFromAudioBuffer(audioBuf, {
       maxBars: 8,
       bpm: rec.bpmHint || undefined,
+      timeSig: timeSigSel?.value || 'auto',
     });
+    lastScanData = {
+      sourceLabel: 'YouTube Tab',
+      rawHits: res.rawHits || [],
+      bpm: res.bpm || rec.bpmHint || 120,
+      firstBeatSec: res.firstBeatSec || 0,
+      duration: res.duration || audioBuf.duration || 0,
+      maxBars: 8,
+      detectedTimeSig: res.detectedTimeSig || '4/4',
+    };
     activeBars = res.bars || [];
-    activeTitle = `${rec.videoTitle || 'YouTube Tab'} (Beta Scan)`;
+    activeTitle = `${rec.videoTitle || 'YouTube Tab'} (Beta Scan · ${res.timeSig || '4/4'})`;
     activeSticking = [];
-    activeStepsPerBar = 16;
-    activeTimeSig = '4/4';
+    activeStepsPerBar = res.stepsPerBar || 16;
+    activeTimeSig = res.timeSig || '4/4';
+    activeBeatGroups = res.beatGroups || null;
     renderRudimentMeta(null);
     setBpmUI(res.bpm || rec.bpmHint || 120);
     const s = res.stats || {};
+    const accentTag = (s.accentCount || 0) > 0 ? ` · Accents: ${s.accentCount}` : '';
+    const ghostTag = (s.ghostCount || 0) > 0 ? ` · Ghosts: ${s.ghostCount}` : '';
     const sparseHint = (s.totalHits || 0) < 4
       ? ' — Few clear transients detected; try capturing a louder drum groove or switching to a rudiment sheet.'
       : ' · Click ▶ Audition to hear & watch the kit!';
     if (statusEl) {
-      statusEl.textContent = `Transcribed ${s.barCount || 0} bar(s) from YouTube Tab at ${activeBpm} BPM · Kick: ${s.kickCount || 0} · Snare: ${s.snareCount || 0} · Hi-Hat: ${s.hhCount || 0}${sparseHint}`;
+      statusEl.textContent = `Transcribed ${s.barCount || 0} bar(s) in ${activeTimeSig} at ${activeBpm} BPM · Kick: ${s.kickCount || 0} · Snare: ${s.snareCount || 0} · Hi-Hat: ${s.hhCount || 0}${accentTag}${ghostTag}${sparseHint}`;
     }
     renderSheet();
   };
@@ -3028,7 +3054,7 @@ function initDrumsBetaDialog() {
     if (bus.ctx?.state === 'suspended') {
       bus.ctx.resume().catch(() => {});
     }
-    drums.triggerVoice?.(voice, bus.ctx?.currentTime ?? 0, vel);
+    drums.triggerVoice?.(voice, Math.max(bus.ctx?.currentTime ?? 0, 0) + 0.004, vel);
   };
 
   const renderKit = () => {
@@ -3116,6 +3142,7 @@ function initDrumsBetaDialog() {
       sticking: activeSticking,
       stepsPerBar: activeStepsPerBar,
       timeSig: activeTimeSig,
+      beatGroups: activeBeatGroups,
     });
     if (svg && typeof svg === 'object') sheetMount.appendChild(svg);
     else if (typeof svg === 'string') sheetMount.innerHTML = svg;
@@ -3147,6 +3174,8 @@ function initDrumsBetaDialog() {
     activeSticking = found.sticking || [];
     activeStepsPerBar = found.stepsPerBar || 16;
     activeTimeSig = found.timeSig || '4/4';
+    activeBeatGroups = null;
+    lastScanData = null;
     setBpmUI(found.bpm || 112);
     renderRudimentMeta(found);
     if (statusEl) {
@@ -3214,6 +3243,32 @@ function initDrumsBetaDialog() {
   });
 
   rudimentSel?.addEventListener('change', () => loadRudiment(rudimentSel.value));
+  timeSigSel?.addEventListener('change', () => {
+    if (!lastScanData) return;
+    stopAudition();
+    const chosen = timeSigSel.value === 'auto'
+      ? (lastScanData.detectedTimeSig || '4/4')
+      : timeSigSel.value;
+    const res = rebarDrumHits(lastScanData.rawHits, {
+      bpm: lastScanData.bpm,
+      firstBeatSec: lastScanData.firstBeatSec,
+      duration: lastScanData.duration,
+      timeSig: chosen,
+      maxBars: lastScanData.maxBars || 16,
+    });
+    activeBars = res.bars || [];
+    activeStepsPerBar = res.stepsPerBar || 16;
+    activeTimeSig = res.timeSig || chosen;
+    activeBeatGroups = res.beatGroups || null;
+    activeTitle = `${lastScanData.sourceLabel} (Beta Scan · ${activeTimeSig})`;
+    const s = res.stats || {};
+    const accentTag = (s.accentCount || 0) > 0 ? ` · Accents: ${s.accentCount}` : '';
+    const ghostTag = (s.ghostCount || 0) > 0 ? ` · Ghosts: ${s.ghostCount}` : '';
+    if (statusEl) {
+      statusEl.textContent = `Re-barred ${s.barCount || 0} bar(s) in ${activeTimeSig} at ${activeBpm} BPM · Kick: ${s.kickCount || 0} · Snare: ${s.snareCount || 0} · Hi-Hat: ${s.hhCount || 0}${accentTag}${ghostTag}`;
+    }
+    renderSheet();
+  });
   bpmInput?.addEventListener('input', () => {
     setBpmUI(bpmInput.value);
     if (isAuditioning) drums?.setBpm?.(activeBpm);
@@ -3232,6 +3287,7 @@ function initDrumsBetaDialog() {
     const started = drums?.startCustomBars?.(activeBars, {
       bpm: activeBpm,
       stepsPerBar: activeStepsPerBar,
+      timeSig: activeTimeSig,
       onStep: ({ barNum, step, voices }) => {
         renderSheet(barNum, step);
         if (Array.isArray(voices) && kitSvgEl) {
@@ -3308,20 +3364,35 @@ function initDrumsBetaDialog() {
     try {
       const arrBuf = await file.arrayBuffer();
       const audioBuf = await ctx.decodeAudioData(arrBuf);
-      const res = transcribeDrumsFromAudioBuffer(audioBuf, { maxBars: 16 });
+      const res = transcribeDrumsFromAudioBuffer(audioBuf, {
+        maxBars: 16,
+        timeSig: timeSigSel?.value || 'auto',
+      });
+      lastScanData = {
+        sourceLabel: file.name,
+        rawHits: res.rawHits || [],
+        bpm: res.bpm || 120,
+        firstBeatSec: res.firstBeatSec || 0,
+        duration: res.duration || audioBuf.duration || 0,
+        maxBars: 16,
+        detectedTimeSig: res.detectedTimeSig || '4/4',
+      };
       activeBars = res.bars || [];
-      activeTitle = `${file.name} (Beta Scan)`;
+      activeTitle = `${file.name} (Beta Scan · ${res.timeSig || '4/4'})`;
       activeSticking = [];
-      activeStepsPerBar = 16;
-      activeTimeSig = '4/4';
+      activeStepsPerBar = res.stepsPerBar || 16;
+      activeTimeSig = res.timeSig || '4/4';
+      activeBeatGroups = res.beatGroups || null;
       renderRudimentMeta(null);
       setBpmUI(res.bpm || 120);
       const s = res.stats || {};
+      const accentTag = (s.accentCount || 0) > 0 ? ` · Accents: ${s.accentCount}` : '';
+      const ghostTag = (s.ghostCount || 0) > 0 ? ` · Ghosts: ${s.ghostCount}` : '';
       const sparseHint = (s.totalHits || 0) < 4
         ? ' — Few clear transients detected; try switching to a rudiment/groove training sheet above.'
         : ' · Click ▶ Audition to hear the quantized transcription.';
       if (statusEl) {
-        statusEl.textContent = `Transcribed ${s.barCount || 0} bar(s) at ${activeBpm} BPM · Kick: ${s.kickCount || 0} · Snare: ${s.snareCount || 0} · Hi-Hat: ${s.hhCount || 0}${sparseHint}`;
+        statusEl.textContent = `Transcribed ${s.barCount || 0} bar(s) in ${activeTimeSig} at ${activeBpm} BPM · Kick: ${s.kickCount || 0} · Snare: ${s.snareCount || 0} · Hi-Hat: ${s.hhCount || 0}${accentTag}${ghostTag}${sparseHint}`;
       }
       renderSheet();
     } catch (err) {

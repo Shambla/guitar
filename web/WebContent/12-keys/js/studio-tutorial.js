@@ -13,8 +13,8 @@ export const TUTORIAL_STEPS = [
     id: 'youtube-workflow',
     targetSelector: '#yt-player-frame',
     badge: '1 of 5 · Start Here (YouTube)',
-    title: 'Pick a YouTube Song & Allow Browser Audio Sharing',
-    body: 'First, search any song by name (like “Stairway to Heaven Led Zeppelin”) and pick a YouTube video. Next, click “Live Tab Audio” and allow browser audio permissions (turn ON “Also share tab audio” in the popup) so the studio can listen directly to your browser’s audio and scan the chords live. Once scanned, it saves automatically — so your 2nd listen loads chords, key, and BPM instantly!',
+    title: 'Pick a YouTube Song & Share Tab Audio',
+    body: 'First, search any song by name (like “Stairway to Heaven Led Zeppelin”) and pick a YouTube video. Sharing tab audio (“Live Tab Audio” → turn ON “Also share tab audio”) is critical for the best live experience so the studio can hear the song and scan the chords. Once scanned, it saves automatically — and hopefully, as more people use the app and share timelines, you’ll need to scan new songs less and less!',
   },
   {
     id: 'fretboard',
@@ -27,8 +27,8 @@ export const TUTORIAL_STEPS = [
     id: 'chords-stage',
     targetSelector: '#yt-chords-stage',
     badge: '3 of 5 · Live Chords',
-    title: 'Live Chord Diagrams & Scrolling JSON Timeline',
-    body: 'Right alongside the player you’ll see large NOW and NEXT chord diagrams plus the scrolling JSON chord timeline. Click “⛶ Enlarge Chords” to expand both the chord diagrams and the scrolling timeline across your entire screen.',
+    title: 'Live Chord Diagrams & Color Families',
+    body: 'Right alongside the player you’ll see large NOW and NEXT chord diagrams (with a live beat countdown) plus the scrolling chord timeline. The three colors work very similarly to chord families — Blue (Home), Yellow (Bridge/Context), and Red (Tension/Pull). The live scanner won’t always be 100% perfect, but even when it gets the color right instead of the exact chord, playing in that color is usually close enough to sound great and harmonize with the music. Click “⛶ Enlarge Chords” anytime to expand across your screen.',
   },
   {
     id: 'modes-brightness',

@@ -1,11 +1,11 @@
 /**
  * Google Flow + Nano Banana 3 Layer Manager, 2.5D Pointer Parallax, and Fret Calibrator.
  *
- * Auto-detects dropped PNG assets in assets/flow/:
- *   - neon-stage-bg.png        (z-scene)
- *   - neon-neck-layer.png      (z-mid in Neon mode)
- *   - neon-foreground-frame.png (z-near in Neon mode)
- *   - wood-neck-layer.png      (z-mid in Print-Friendly / Wood mode)
+ * Auto-detects dropped WebP/PNG assets in assets/flow/:
+ *   - neon-stage-bg.webp         (z-scene)
+ *   - neon-neck-layer.webp       (z-mid in Neon mode)
+ *   - neon-foreground-frame.webp (z-near in Neon mode)
+ *   - wood-neck-layer.webp       (z-mid in Print-Friendly / Wood mode)
  */
 
 const STORAGE_KEY = '12keys_flow_calibration_v1';
@@ -13,37 +13,43 @@ const STORAGE_KEY = '12keys_flow_calibration_v1';
 export const FLOW_SLOTS = [
   {
     id: 'neonStageBg',
-    filename: 'neon-stage-bg.png',
-    path: './assets/flow/neon-stage-bg.png',
+    filename: 'neon-stage-bg.webp',
+    path: './assets/flow/neon-stage-bg.webp',
+    fallbackPath: './assets/flow/neon-stage-bg.png',
     title: 'Neon Studio 4K Backdrop (z-scene)',
     prompt:
       'Ultra-clean 4K dark midnight synthwave recording studio backdrop, deep obsidian indigo atmosphere with subtle horizontal electric-blue and magenta-violet neon light beams along the lower third, soft out-of-focus studio bokeh in the far corners, wide calm dark empty center negative space with smooth gradient falloff for high-contrast UI readability, cinematic studio lighting, no text, no letters, no numbers, no guitar, no logos.',
   },
   {
     id: 'neonNeck',
-    filename: 'neon-neck-layer.png',
-    path: './assets/flow/neon-neck-layer.png',
+    filename: 'neon-neck-layer.webp',
+    path: './assets/flow/neon-neck-layer.webp',
+    fallbackPath: './assets/flow/neon-neck-layer.png',
     title: 'Transparent Neon Guitar Neck (z-mid)',
     prompt:
       'Straight-on orthographic flat-lay close-up of a sleek modern electric guitar headstock on the far left flowing horizontally into a dark satin ebony 12-fret guitar neck extending straight to the right edge, crisp electric cyan-blue and subtle magenta neon rim-lighting tracing the outer contour of the headstock and neck binding, minimalist dark fretboard wood with faint metallic fret wire sheen, isolated cleanly on a pure transparent background, zero perspective distortion, perfectly horizontal, no text, no note letters, no numbers, no dots, no hands.',
   },
   {
     id: 'neonForeground',
-    filename: 'neon-foreground-frame.png',
-    path: './assets/flow/neon-foreground-frame.png',
+    filename: 'neon-foreground-frame.webp',
+    path: './assets/flow/neon-foreground-frame.webp',
+    fallbackPath: './assets/flow/neon-foreground-frame.png',
     title: 'Near-Lens Foreground Frame (z-near)',
     prompt:
       'Shallow depth-of-field foreground framing elements along the extreme bottom-left and top-right corners only: soft glowing braided guitar cable curve and warm out-of-focus studio tube-amp corner edge with subtle blue and amber light bokeh, 85% completely empty pure transparent center so nothing blocks the middle of the frame, isolated cleanly on transparent background, no text, no logos.',
   },
   {
     id: 'woodNeck',
-    filename: 'wood-neck-layer.png',
-    path: './assets/flow/wood-neck-layer.png',
+    filename: 'wood-neck-layer.webp',
+    path: './assets/flow/wood-neck-layer.webp',
+    fallbackPath: './assets/flow/wood-neck-layer.png',
     title: 'Transparent Wood Guitar Neck (Print/Wood)',
     prompt:
       'Straight-on orthographic flat-lay close-up of a handcrafted acoustic-electric guitar maple headstock on the far left flowing horizontally into a warm satin rosewood 12-fret fingerboard extending straight to the right edge, soft natural luthier daylight studio lighting, subtle natural wood grain and clean silver fret sheen, isolated cleanly on a pure transparent background, perfectly horizontal with zero perspective tilt, no text, no note letters, no numbers, no hands.',
   },
 ];
+
+const KNOWN_SLOT_IDS = new Set(FLOW_SLOTS.map((slot) => slot.id));
 
 const DEFAULT_CAL = {
   offsetX: 0,
@@ -115,37 +121,54 @@ export class FlowAssetManager {
     });
   }
 
+  async probeSlot(slot) {
+    const webpUrl = await this.probeImage(slot.path);
+    if (webpUrl) return webpUrl;
+    if (slot.fallbackPath && slot.fallbackPath !== slot.path) {
+      return this.probeImage(slot.fallbackPath);
+    }
+    return null;
+  }
+
   async detectDiskAssets(forceScanAll = false) {
-    if (!forceScanAll) {
-      try {
-        const res = await fetch(`./assets/flow/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          const manifest = await res.json();
-          const entries = Object.entries(manifest || {});
-          await Promise.all(
-            entries.map(async ([id, url]) => {
-              if (!url || this.loadedUrls[id]?.startsWith('blob:')) return;
-              const okUrl = await this.probeImage(url);
-              if (okUrl) this.loadedUrls[id] = okUrl;
-            })
-          );
-          this.applyAssetsToDOM();
-          if (this.onChange) this.onChange();
-          return;
+    const resolvedFromManifest = new Set();
+    let manifestLoaded = false;
+
+    try {
+      const res = await fetch(`./assets/flow/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        const manifest = await res.json();
+        manifestLoaded = true;
+        const entries = Object.entries(manifest || {}).filter(([id]) => KNOWN_SLOT_IDS.has(id));
+        await Promise.all(
+          entries.map(async ([id, url]) => {
+            if (!url || this.loadedUrls[id]?.startsWith('blob:')) return;
+            const okUrl = await this.probeImage(url);
+            if (okUrl) {
+              this.loadedUrls[id] = okUrl;
+              resolvedFromManifest.add(id);
+            }
+          })
+        );
+      }
+    } catch {
+      // fallback to direct slot scan if manifest missing
+    }
+
+    if (forceScanAll || !manifestLoaded) {
+      const remainingSlots = FLOW_SLOTS.filter(
+        (slot) => !resolvedFromManifest.has(slot.id) && !this.loadedUrls[slot.id]?.startsWith('blob:')
+      );
+      const results = await Promise.all(
+        remainingSlots.map(async (slot) => [slot.id, await this.probeSlot(slot)])
+      );
+      for (const [id, okUrl] of results) {
+        if (okUrl) {
+          this.loadedUrls[id] = okUrl;
         }
-      } catch {
-        // fallback to manual slot scan if manifest missing
       }
     }
 
-    const results = await Promise.all(
-      FLOW_SLOTS.map(async (slot) => [slot.id, await this.probeImage(slot.path)])
-    );
-    for (const [id, okUrl] of results) {
-      if (okUrl && !this.loadedUrls[id]?.startsWith('blob:')) {
-        this.loadedUrls[id] = okUrl;
-      }
-    }
     this.applyAssetsToDOM();
     if (this.onChange) this.onChange();
   }

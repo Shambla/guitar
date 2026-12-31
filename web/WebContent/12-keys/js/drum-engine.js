@@ -303,12 +303,14 @@ export class DrumEngine {
    * Loops `bars` (`[{ bar, steps: [{ s, v, g }] }]`) at `bpm`, firing `onStep({ bar, barNum, step })`
    * synced to the Web Audio lookahead clock so the SVG drum score highlights each beat live.
    */
-  startCustomBars(bars, { bpm, stepsPerBar = 16, onStep } = {}) {
+  startCustomBars(bars, { bpm, stepsPerBar = 16, timeSig = '4/4', onStep } = {}) {
     this.stop();
     const safeBars = Array.isArray(bars) ? bars.filter((b) => b && Array.isArray(b.steps)) : [];
     if (!safeBars.length) return false;
     if (bpm) this.setBpm(bpm);
-    const stepCount = Number(stepsPerBar) === 12 ? 12 : 16;
+    const parsedSteps = Math.round(Number(stepsPerBar) || 16);
+    const stepCount = Math.max(4, Math.min(32, parsedSteps));
+    const isTripletBar = stepCount === 12 && String(timeSig || '4/4') === '4/4';
 
     const bus = this.ensureBus();
     if (!bus) return false;
@@ -335,7 +337,7 @@ export class DrumEngine {
       if (now - this.nextStepTime > 0.25) {
         this.nextStepTime = now + 0.02;
       }
-      const stepSec = stepCount === 12 ? (60 / this.bpm / 3) : (60 / this.bpm / 4);
+      const stepSec = isTripletBar ? (60 / this.bpm / 3) : (60 / this.bpm / 4);
       while (this.nextStepTime < now + lookaheadSec) {
         const barIdx = this.currentBar % safeBars.length;
         const barObj = safeBars[barIdx];
@@ -350,7 +352,8 @@ export class DrumEngine {
             const hit = barObj.steps[i];
             if (hit.s !== step) continue;
             voices.push(hit.v);
-            const vel = hit.accent ? Math.min(1.0, hit.g ?? 0.96) : (hit.g ?? 0.65);
+            let vel = hit.accent ? Math.min(1.0, hit.g ?? 0.96) : (hit.g ?? 0.65);
+            if (hit.ghost) vel = Math.min(vel, 0.34);
 
             if (hit.grace === 'flam') {
               this.triggerVoice(hit.v, Math.max(now, hitTime - 0.026), vel * 0.36);
@@ -616,21 +619,59 @@ export class DrumEngine {
     }
 
     if (voice === 'tom1' || voice === 'tom2' || voice === 'floor') {
-      const startHz = voice === 'tom1' ? (lofi ? 155 : 178) : voice === 'tom2' ? (lofi ? 118 : 136) : (lofi ? 84 : 96);
-      const endHz = voice === 'tom1' ? 108 : voice === 'tom2' ? 84 : 58;
-      const decay = voice === 'floor' ? 0.30 : 0.22;
+      const startHz = voice === 'tom1' ? (lofi ? 200 : 230) : voice === 'tom2' ? (lofi ? 154 : 176) : (lofi ? 115 : 132);
+      const endHz = voice === 'tom1' ? (lofi ? 118 : 132) : voice === 'tom2' ? (lofi ? 92 : 102) : (lofi ? 64 : 72);
+      const decay = voice === 'tom1' ? 0.24 : voice === 'tom2' ? 0.28 : 0.36;
+      const stickFreq = voice === 'tom1' ? 2400 : voice === 'tom2' ? 1950 : 1500;
+
+      // 1. Fundamental pitch-drop body
       const osc = ctx.createOscillator();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(startHz, time);
       osc.frequency.exponentialRampToValueAtTime(endHz, time + decay * 0.65);
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, time);
-      g.gain.linearRampToValueAtTime(velocity * 0.72, time + 0.004);
+      g.gain.linearRampToValueAtTime(velocity * (lofi ? 0.95 : 1.12), time + 0.003);
       g.gain.exponentialRampToValueAtTime(0.0008, time + decay);
       osc.connect(g);
       g.connect(out);
       osc.start(time);
       osc.stop(time + decay + 0.02);
+
+      // 2. Membrane overtone / punch harmonic (cuts through laptop/phone speakers)
+      const punchOsc = ctx.createOscillator();
+      punchOsc.type = 'triangle';
+      punchOsc.frequency.setValueAtTime(startHz * 1.58, time);
+      punchOsc.frequency.exponentialRampToValueAtTime(endHz * 1.58, time + 0.12);
+      const punchLp = ctx.createBiquadFilter();
+      punchLp.type = 'lowpass';
+      punchLp.frequency.value = 1400;
+      const punchGain = ctx.createGain();
+      punchGain.gain.setValueAtTime(0.0001, time);
+      punchGain.gain.linearRampToValueAtTime(velocity * (lofi ? 0.34 : 0.46), time + 0.002);
+      punchGain.gain.exponentialRampToValueAtTime(0.0008, time + 0.14);
+      punchOsc.connect(punchLp);
+      punchLp.connect(punchGain);
+      punchGain.connect(out);
+      punchOsc.start(time);
+      punchOsc.stop(time + 0.16);
+
+      // 3. Stick-on-head attack transient
+      const attack = ctx.createBufferSource();
+      attack.buffer = this.noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = stickFreq;
+      bp.Q.value = 1.4;
+      const ag = ctx.createGain();
+      ag.gain.setValueAtTime(0.0001, time);
+      ag.gain.linearRampToValueAtTime(velocity * (lofi ? 0.16 : 0.28), time + 0.0015);
+      ag.gain.exponentialRampToValueAtTime(0.0008, time + 0.024);
+      attack.connect(bp);
+      bp.connect(ag);
+      ag.connect(out);
+      attack.start(time);
+      attack.stop(time + 0.03);
       return;
     }
 

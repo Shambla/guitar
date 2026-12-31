@@ -1,8 +1,4 @@
 {
   "neonStageBg": "./assets/flow/neon-stage-bg.webp",
-  "neonNeck": "./assets/flow/neon-neck-layer.webp",
-  "chordStudioDeckBg": "./assets/flow/chord-studio-deck-bg.webp",
-  "chordCardEbony": "./assets/flow/chord-card-ebony.webp",
-  "pianoCaseWood": "./assets/flow/piano-case-wood.webp",
-  "sheetMusicDeckBg": "./assets/flow/sheet-music-deck-bg.webp"
+  "neonNeck": "./assets/flow/neon-neck-layer.webp"
 }

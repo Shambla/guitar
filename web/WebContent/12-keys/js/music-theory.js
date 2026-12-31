@@ -101,7 +101,7 @@ export const FUNCTION_META = {
     majorDegrees: '2, 3, 5',
     minorDegrees: '2, ♭3, 5, ♭7',
     harmonicMinorDegrees: '2, ♭3, 5',
-    tendencyMajor: 'Context-dependent (3 imperfect cadence)',
+    tendencyMajor: 'Context-dependent (3 imperfect cadences)',
     tendencyMinor: 'Context-dependent bridge',
     tendencyHarmonicMinor: 'Context-dependent bridge',
   },
@@ -586,7 +586,7 @@ export const MODE_META = {
     funcPattern: ['tonic', 'predominant', 'predominant', 'dominant', 'predominant', 'tonic', 'dominant'],
     legend: {
       tonic: { deg: '1, 6', tend: 'Home & resolution' },
-      predominant: { deg: '2, 3, 5', tend: 'Context-dependent (3 imperfect cadence)' },
+      predominant: { deg: '2, 3, 5', tend: 'Context-dependent (3 imperfect cadences)' },
       dominant: { deg: '4, 7', tend: '4 → 3, 7 → 1' },
     },
   },

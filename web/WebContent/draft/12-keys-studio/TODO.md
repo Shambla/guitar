@@ -122,6 +122,7 @@ Other website things: Free PDF marketing.
 Shared Database / Storage (best long-term)
 54. Prompt to write a prompt.
 55. Hermes
+56. Build UI for trading
 
 Point the existing save/load API in 12-keys-guitar-studio at a lightweight cloud store (e.g., Supabase, Neon Postgres, or Cloudflare R2 / S3).
 Every user save writes to the shared store keyed by videoId, so the next person who loads that song gets the saved timeline automatically.

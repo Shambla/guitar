@@ -14,7 +14,7 @@ import {
   SHARP_NAMES,
   FLAT_NAMES,
   getCapoKeyContext,
-} from './music-theory.js?v=71';
+} from './music-theory.js?v=79';
 
 // Open MIDI pitches ordered Low E (string 6) -> High E (string 1)
 const OPEN_MIDIS_6_TO_1 = [40, 45, 50, 55, 59, 64];
@@ -167,6 +167,11 @@ export const CHORD_INTERVALS = {
   m11: [0, 3, 7, 10, 5],
   '13': [0, 4, 7, 10, 9],
   maj13: [0, 4, 7, 11, 9],
+  maj7s11: [0, 4, 7, 11, 6],
+  maj9s11: [0, 4, 7, 11, 2, 6],
+  m7b9: [0, 3, 7, 10, 1],
+  m11b5: [0, 3, 6, 10, 5],
+  '7b9b13': [0, 4, 7, 10, 1, 8],
 };
 
 // Clear, publisher-standard suffixes: Cdim / Caug are self-explanatory; extensions match exact fretboard grips
@@ -203,6 +208,11 @@ export const QUALITY_SUFFIX = {
   m11: 'm11',
   '13': '13',
   maj13: 'maj13',
+  maj7s11: 'maj7(♯11)',
+  maj9s11: 'maj9(♯11)',
+  m7b9: 'm7(♭9)',
+  m11b5: 'm11(♭5)',
+  '7b9b13': '7(♭9♭13)',
 };
 
 /**

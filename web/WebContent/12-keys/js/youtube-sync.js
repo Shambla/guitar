@@ -15,7 +15,7 @@ import {
   estimateLiveBeatGrid,
   estimateTuningFromPeaks,
   TUNING_CONFIG,
-} from './chord-detector.js?v=71';
+} from './chord-detector.js?v=79';
 import {
   CHORD_INTERVALS,
   QUALITY_SUFFIX,
@@ -23,9 +23,9 @@ import {
   getDiatonicChords,
   normalizeChordPcs,
   renderMiniChordSVG,
-} from './chord-engine.js?v=71';
-import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=71';
-import { PlaybackClock } from './playback-clock.js?v=71';
+} from './chord-engine.js?v=79';
+import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=79';
+import { PlaybackClock } from './playback-clock.js?v=79';
 
 /** Live Tab: require this many agreeing frames (~160ms each) before flipping the chord. */
 const LIVE_CONFIRM_FRAMES = 3;
@@ -40,6 +40,79 @@ const RIBBON_MIN_BLOCK_PX = 46;
 const RIBBON_GAP_PX = 2;
 const RIBBON_PLAYHEAD_OFFSET_PX = 68;
 const MAX_BAR_RAIL_TICKS = 1600;
+
+/**
+ * Pure YouTube commercial / end-of-song detector for Live Tab scanning.
+ * Combines IFrame API state, video_id, duration drop, frozen playhead, and past-end checks.
+ */
+export function detectYouTubeAdOrEnd(snapshot = {}) {
+  const {
+    playerState = null,
+    expectedVideoId = '',
+    actualVideoId = '',
+    currentTime = null,
+    duration = 0,
+    knownSongDuration = 0,
+    frozenTicks = 0,
+    songEnded = false,
+  } = snapshot;
+
+  if (songEnded || playerState === 0) {
+    return {
+      allowRecord: false,
+      reason: 'ended',
+      label: 'Song ended — chord scanning paused',
+      isAd: false,
+      isEnded: true,
+    };
+  }
+  if (playerState !== null && playerState !== undefined && playerState !== 1) {
+    return {
+      allowRecord: false,
+      reason: 'not-playing',
+      label: null,
+      isAd: false,
+      isEnded: false,
+    };
+  }
+  if (expectedVideoId && actualVideoId && actualVideoId !== expectedVideoId) {
+    return {
+      allowRecord: false,
+      reason: 'ad-video-id',
+      label: 'Ad / different video detected — scanning paused',
+      isAd: true,
+      isEnded: false,
+    };
+  }
+  if (knownSongDuration >= 45 && duration > 0 && duration < knownSongDuration * 0.65 && duration <= 65) {
+    return {
+      allowRecord: false,
+      reason: 'ad-duration',
+      label: 'YouTube commercial detected — scanning paused',
+      isAd: true,
+      isEnded: false,
+    };
+  }
+  if (frozenTicks >= 5) {
+    return {
+      allowRecord: false,
+      reason: 'ad-frozen-clock',
+      label: 'YouTube commercial detected — scanning paused',
+      isAd: true,
+      isEnded: false,
+    };
+  }
+  if (knownSongDuration >= 20 && Number.isFinite(currentTime) && currentTime >= knownSongDuration - 0.35) {
+    return {
+      allowRecord: false,
+      reason: 'ended',
+      label: 'Song ended — chord scanning paused',
+      isAd: false,
+      isEnded: true,
+    };
+  }
+  return { allowRecord: true, reason: null, label: null, isAd: false, isEnded: false };
+}
 
 /**
  * Pure geometry builder mirroring renderTimeline() block widths and positions.
@@ -504,6 +577,7 @@ export class YouTubeChordStudio {
     this.videoMeta = null;
     this.activeSegIdx = -1;
     this.lastUpcomingKey = null;
+    this.lastCountdownText = '';
     this.activeKeyChangeIdx = -1;
     this.modToastTimer = null;
     this.modToastFadeTimer = null;
@@ -555,10 +629,29 @@ export class YouTubeChordStudio {
     this.tabCtx = null;
     this.tabAnalyser = null;
     this.tabSideAnalyser = null;
+    this.tabDelayNode = null;
+    this.tabOutGain = null;
     this.tabRafId = null;
     this.liveCapturePausedForSaved = false;
     this.liveAutoKeyCandidate = null;
     this.liveAutoKeyLocked = false;
+
+    // 4s Lookahead Buffer preference (defaults ON for uncached songs, auto-off for cached timelines)
+    this.lookaheadUserPref = true;
+    try {
+      const savedLookahead = localStorage.getItem('12keys_yt_lookahead_4s');
+      if (savedLookahead === 'false') this.lookaheadUserPref = false;
+    } catch { /* ignore storage errors */ }
+    this.lookaheadAutoOffForCache = false;
+    this.liveLookaheadActive = false;
+    this.tabStreamSuppressedLocal = false;
+    this.liveLookaheadRenderedIdx = -1;
+    this.liveScanEndedForVideo = false;
+    this.liveKnownSongDuration = 0;
+    this.liveLastYtTime = -1;
+    this.liveFrozenClockTicks = 0;
+    this.liveLastGuardReason = null;
+    this.wireLookaheadToggle();
 
     // Composition Focus (Vocal / Lyrics Rejection — TODO #22, reversible toggle)
     this.vocalSuppressionEnabled = true;
@@ -572,7 +665,11 @@ export class YouTubeChordStudio {
     this.genreProfile = 'auto';
     try {
       const savedDetail = localStorage.getItem('12keys_chord_detail_v1');
-      if (savedDetail === 'detailed' || savedDetail === 'clean') this.displayMode = savedDetail;
+      if (savedDetail === 'detailed' || savedDetail === 'clean') {
+        this.displayMode = savedDetail;
+      } else if (savedDetail === 'extended_pro' && !this.isProFeatureLocked?.('extendedChords')) {
+        this.displayMode = 'extended_pro';
+      }
       const savedGenre = localStorage.getItem('12keys_genre_profile_v1');
       if (
         savedGenre === 'auto'
@@ -580,6 +677,7 @@ export class YouTubeChordStudio {
         || savedGenre === 'pop_acoustic'
         || savedGenre === 'blues_classic'
         || savedGenre === 'jazz_neo_soul'
+        || savedGenre === 'hip_hop_rap'
       ) {
         this.genreProfile = savedGenre;
       }
@@ -621,7 +719,13 @@ export class YouTubeChordStudio {
     if (detailSelect) {
       detailSelect.value = this.getDisplayMode();
       detailSelect.addEventListener('change', () => {
-        const next = detailSelect.value === 'clean' ? 'clean' : 'detailed';
+        const raw = detailSelect.value;
+        if (raw === 'extended_pro' && this.isProFeatureLocked?.('extendedChords')) {
+          detailSelect.value = this.displayMode === 'extended_pro' ? 'detailed' : this.displayMode;
+          this.onProFeatureBlocked?.('Extended & Altered Chords (9, 11, 13, ♭9, ♯11)');
+          return;
+        }
+        const next = (raw === 'clean' || raw === 'extended_pro') ? raw : 'detailed';
         this.displayMode = next;
         try {
           localStorage.setItem('12keys_chord_detail_v1', next);
@@ -640,6 +744,7 @@ export class YouTubeChordStudio {
           || v === 'pop_acoustic'
           || v === 'blues_classic'
           || v === 'jazz_neo_soul'
+          || v === 'hip_hop_rap'
         ) ? v : 'auto';
         this.genreProfile = next;
         try {
@@ -1136,6 +1241,7 @@ export class YouTubeChordStudio {
     this.activeSegIdx = -1;
     this.activeNoChordKey = null;
     this.lastUpcomingKey = null;
+    this.lastCountdownText = '';
     this.renderAnalysisSummary();
     this.renderTimeline();
     this.updateChromaBars(this.analysis.chromaSummary);
@@ -1620,6 +1726,12 @@ export class YouTubeChordStudio {
                   this.playbackClock?.setRate?.(r, typeof performance !== 'undefined' ? performance.now() : Date.now());
                 }
               }
+              if (this.liveScanEndedForVideo && this.ytPlayer && typeof this.ytPlayer.getCurrentTime === 'function') {
+                const curT = Number(this.ytPlayer.getCurrentTime());
+                if (Number.isFinite(curT) && curT < (this.liveKnownSongDuration || 9999) - 2) {
+                  this.liveScanEndedForVideo = false;
+                }
+              }
               this.applyVolumeToPlayers();
               this.syncPlayheadUI();
               this.startSyncLoop();
@@ -1630,9 +1742,15 @@ export class YouTubeChordStudio {
               this.clearPlayWatchdog();
               this.emitUpcomingChord(null);
               this.syncPlayheadUI();
-              if (ev.data === 0 && this.liveScanDirty) {
-                // Video finished playing while scanning — auto-cache the completed scan
-                this.autoShareSuccessfulScan();
+              if (ev.data === 0) {
+                this.liveScanEndedForVideo = true;
+                if (this.liveScanDirty) {
+                  // Video finished playing while scanning — auto-cache the completed scan
+                  this.autoShareSuccessfulScan();
+                }
+                if (this.hasActiveTabCapture()) {
+                  this.setStatus('Song ended — timeline finalized (chord scanning paused).', 'idle');
+                }
               }
             }
           },
@@ -1790,6 +1908,11 @@ export class YouTubeChordStudio {
 
   showVideo(videoId, title, uploader) {
     this.videoMeta = { id: videoId, title: title || `YouTube (${videoId})`, uploader: uploader || 'YouTube' };
+    this.liveScanEndedForVideo = false;
+    this.liveKnownSongDuration = 0;
+    this.liveLastYtTime = -1;
+    this.liveFrozenClockTicks = 0;
+    this.liveLastGuardReason = null;
     this.mountYouTubePlayer(videoId);
     const titleEl = document.getElementById('yt-track-title');
     if (titleEl) {
@@ -1835,6 +1958,7 @@ export class YouTubeChordStudio {
     this.activeNoChordKey = null;
     this.activeKeyChangeIdx = this.findKeyChangeIndex(0);
     this.lastUpcomingKey = null;
+    this.lastCountdownText = '';
     this.playbackClock.reset(0);
     this.emitUpcomingChord(null);
     this.renderAnalysisSummary();
@@ -1977,6 +2101,10 @@ export class YouTubeChordStudio {
         const lblEl = document.createElement('span');
         lblEl.className = 'yt-cd-label';
         lblEl.textContent = 'NEXT';
+        const countdownEl = document.createElement('span');
+        countdownEl.className = 'yt-cd-countdown';
+        countdownEl.hidden = true;
+        this.lastCountdownText = '';
         const symEl = document.createElement('strong');
         symEl.className = 'yt-cd-sym';
         symEl.textContent = hydratedNext.symbol || '—';
@@ -1985,7 +2113,7 @@ export class YouTubeChordStudio {
         timeEl.textContent = formatTime(nextSeg.start);
         const nextDiagramMount = document.createElement('div');
         nextDiagramMount.className = 'yt-cd-diagram';
-        nextCard.append(lblEl, symEl, timeEl, nextDiagramMount);
+        nextCard.append(lblEl, countdownEl, symEl, timeEl, nextDiagramMount);
         this.applyUncertainCardUI(nextCard, lblEl, hydratedNext, false);
         if (hydratedNext.isPiano || (Array.isArray(hydratedNext.frets) && (hydratedNext.frets.length === 6 || hydratedNext.frets.length === 4))) {
           try {
@@ -2033,7 +2161,9 @@ export class YouTubeChordStudio {
   getDisplayMode() {
     const el = typeof document !== 'undefined' ? document.getElementById('select-chord-detail') : null;
     const raw = el?.value ?? this.displayMode ?? 'detailed';
-    return raw === 'clean' ? 'clean' : 'detailed';
+    if (raw === 'clean') return 'clean';
+    if (raw === 'extended_pro' && !this.isProFeatureLocked?.('extendedChords')) return 'extended_pro';
+    return 'detailed';
   }
 
   getGenreProfile() {
@@ -2127,7 +2257,7 @@ export class YouTubeChordStudio {
    * Append / extend a Live Tab chord into analysis.segments so the timeline
    * pills and Save Timeline JSON work without Local Audio.
    */
-  recordLiveChordSegment(chord, timeSec) {
+  recordLiveChordSegment(chord, timeSec, { deferDisplay = false } = {}) {
     if (!chord) return;
     const keyCtx = this.getCurrentKeyContext?.() || {};
     if (!this.analysis) {
@@ -2158,14 +2288,16 @@ export class YouTubeChordStudio {
       end: t + 0.25,
     });
     this.liveScanDirty = true;
-    this.activeSegIdx = segs.length - 1;
     this.analysis.duration = Math.max(this.analysis.duration || 0, t + 0.25);
     this.renderTimeline();
-    document.querySelectorAll('.yt-seg-pill').forEach((el) => {
-      const isCur = Number(el.dataset.segIdx) === this.activeSegIdx;
-      el.classList.toggle('is-current', isCur);
-    });
-    this.updateRibbonPosition(t);
+    if (!deferDisplay) {
+      this.activeSegIdx = segs.length - 1;
+      document.querySelectorAll('.yt-seg-pill').forEach((el) => {
+        const isCur = Number(el.dataset.segIdx) === this.activeSegIdx;
+        el.classList.toggle('is-current', isCur);
+      });
+      this.updateRibbonPosition(t);
+    }
   }
 
   downloadTimelineJson(metaOrBody) {
@@ -2529,6 +2661,7 @@ export class YouTubeChordStudio {
     this.activeNoChordKey = null;
     this.activeKeyChangeIdx = -1;
     this.lastUpcomingKey = null;
+    this.lastCountdownText = '';
     this.ribbonLayout = [];
     this.ribbonTrackEl = null;
     this.ribbonRailsEl = null;
@@ -2716,6 +2849,7 @@ export class YouTubeChordStudio {
 
     const saved = await this.fetchSavedTimeline(directId);
     if (saved) {
+      this.setLookaheadAutoOff(true);
       this.liveCapturePausedForSaved = keepLiveCapture;
       this.showLiveAudioPrompt(false);
       const originLabel = this.lastLoadedSource === 'shared-server'
@@ -2732,6 +2866,7 @@ export class YouTubeChordStudio {
     }
 
     this.clearAnalysisUI({ preserveLiveCapture: keepLiveCapture });
+    this.setLookaheadAutoOff(false);
     this.liveCapturePausedForSaved = false;
     this.showVideo(directId, hintMeta?.title || `YouTube (${directId})`, hintMeta?.uploader || 'YouTube Embed');
     this.syncPlayheadUI();
@@ -2757,6 +2892,7 @@ export class YouTubeChordStudio {
    */
   async loadLocalAudioFile(file) {
     if (!file) return;
+    this.setLookaheadAutoOff(true);
     this.stopTabCapture();
 
     const keepEmbed = Boolean(this.videoMeta?.id && VIDEO_ID_RE.test(this.videoMeta.id));
@@ -2865,6 +3001,7 @@ export class YouTubeChordStudio {
     this.activeNoChordKey = null;
     this.activeKeyChangeIdx = this.findKeyChangeIndex(0);
     this.lastUpcomingKey = null;
+    this.lastCountdownText = '';
     this.playbackClock.reset(0);
     this.emitUpcomingChord(null);
 
@@ -2965,6 +3102,12 @@ export class YouTubeChordStudio {
       const pct = Number.isFinite(distortionScore) ? ` (${Math.round(distortionScore * 100)}% distortion)` : '';
       const tip = `Rock / distorted guitar profile active — overtone attenuation and power chord (5) detection enabled${pct}`;
       pill.textContent = '⚡ Distorted / 5 Chords';
+      pill.title = tip;
+      pill.setAttribute?.('aria-label', tip);
+      pill.hidden = false;
+    } else if (activeProfile === 'hip_hop_rap' || this.getGenreProfile() === 'hip_hop_rap') {
+      const tip = 'Hip-Hop / Rap loop profile active — favors repeating minor vamps and jazzy 7ths while blocking false 5 chords on 808 sub-bass';
+      pill.textContent = '🔁 Hip-Hop / Loop';
       pill.title = tip;
       pill.setAttribute?.('aria-label', tip);
       pill.hidden = false;
@@ -3351,6 +3494,7 @@ export class YouTubeChordStudio {
     const safeTime = Number.isFinite(time) && time >= 0 ? time : 0;
     this.updateRibbonPosition(safeTime);
     this.lastUpcomingKey = null;
+    this.lastCountdownText = '';
     if (this.activeSegIdx >= 0 && this.analysis.segments[this.activeSegIdx]) {
       const idx = this.activeSegIdx;
       this.activeSegIdx = -1;
@@ -3414,6 +3558,10 @@ export class YouTubeChordStudio {
         const lblEl = document.createElement('span');
         lblEl.className = 'yt-cd-label';
         lblEl.textContent = 'NEXT';
+        const countdownEl = document.createElement('span');
+        countdownEl.className = 'yt-cd-countdown';
+        countdownEl.hidden = true;
+        this.lastCountdownText = '';
         const symEl = document.createElement('strong');
         symEl.className = 'yt-cd-sym';
         symEl.textContent = hydratedNext.symbol || '—';
@@ -3422,7 +3570,7 @@ export class YouTubeChordStudio {
         timeEl.textContent = formatTime(nextSeg.start);
         const nextDiagramMount = document.createElement('div');
         nextDiagramMount.className = 'yt-cd-diagram';
-        nextCard.append(lblEl, symEl, timeEl, nextDiagramMount);
+        nextCard.append(lblEl, countdownEl, symEl, timeEl, nextDiagramMount);
         this.applyUncertainCardUI(nextCard, lblEl, hydratedNext, false);
         if (hydratedNext.isPiano || (Array.isArray(hydratedNext.frets) && (hydratedNext.frets.length === 6 || hydratedNext.frets.length === 4))) {
           try {
@@ -3548,6 +3696,7 @@ export class YouTubeChordStudio {
           const autoSync = document.getElementById('chk-yt-autosync');
           if ((!autoSync || autoSync.checked) && kc?.keyId) {
             this.lastUpcomingKey = null;
+    this.lastCountdownText = '';
             this.analysis.baseKeyId = kc.keyId;
             this.analysis.baseFocusMode = kc.focusMode || 'major';
             this.analysis.baseKeyLabel = kc.keyLabel || kc.keyId;
@@ -3581,10 +3730,49 @@ export class YouTubeChordStudio {
       } else {
         this.emitUpcomingChord(null);
       }
+      this.updateNextChordCountdown(nextSeg, time);
     } else {
       this.emitUpcomingChord(null);
+      this.updateNextChordCountdown(null, 0);
     }
     return { playing, buffering };
+  }
+
+  updateNextChordCountdown(nextSeg, timeSec) {
+    const nextCard = document.getElementById('yt-next-chord');
+    const el = nextCard?.querySelector?.('.yt-cd-countdown')
+      || nextCard?.children?.find?.((c) => String(c.className || '').includes('yt-cd-countdown'))
+      || null;
+    if (!el) return;
+    if (!nextSeg || !Number.isFinite(nextSeg.start) || !Number.isFinite(timeSec)) {
+      if (!el.hidden || el.textContent) {
+        el.hidden = true;
+        el.textContent = '';
+        this.lastCountdownText = '';
+      }
+      return;
+    }
+    const remainingSec = nextSeg.start - timeSec;
+    if (remainingSec <= 0.04) {
+      if (!el.hidden || el.textContent) {
+        el.hidden = true;
+        el.textContent = '';
+        this.lastCountdownText = '';
+      }
+      return;
+    }
+    const bpm = (Number.isFinite(this.analysis?.bpm) && this.analysis.bpm >= 40 && this.analysis.bpm <= 240)
+      ? this.analysis.bpm
+      : 120;
+    const beatsLeft = Math.max(1, Math.ceil(remainingSec * (bpm / 60)));
+    const text = beatsLeft === 1 ? 'in 1 beat' : `in ${beatsLeft} beats`;
+    if (text !== this.lastCountdownText || el.hidden) {
+      el.hidden = false;
+      el.textContent = text;
+      this.lastCountdownText = text;
+      el.classList?.toggle?.('is-imminent', beatsLeft <= 4);
+      el.classList?.toggle?.('is-last-beat', beatsLeft === 1);
+    }
   }
 
   startSyncLoop() {
@@ -3657,6 +3845,127 @@ export class YouTubeChordStudio {
     });
   }
 
+  wireLookaheadToggle() {
+    if (typeof document === 'undefined') return;
+    const chk = document.getElementById('chk-yt-lookahead-4s');
+    this.syncLookaheadToggleUI();
+    chk?.addEventListener('change', () => {
+      this.lookaheadUserPref = Boolean(chk.checked);
+      try {
+        localStorage.setItem('12keys_yt_lookahead_4s', String(this.lookaheadUserPref));
+      } catch { /* ignore storage errors */ }
+      if (this.lookaheadAutoOffForCache && this.lookaheadUserPref) {
+        this.lookaheadAutoOffForCache = false;
+      }
+      this.syncLookaheadToggleUI();
+      this.applyLiveLookaheadState({ userInitiated: true });
+    });
+  }
+
+  shouldUseLookahead4s() {
+    return !this.lookaheadAutoOffForCache && Boolean(this.lookaheadUserPref);
+  }
+
+  evaluateLivePlaybackGuard(isAudible = false) {
+    if (!this.ytPlayer) {
+      return { allowRecord: true, reason: null, label: null, isAd: false, isEnded: false, ytTime: null };
+    }
+    let playerState = null;
+    let actualVideoId = '';
+    let currentTime = null;
+    let duration = 0;
+    try {
+      if (typeof this.ytPlayer.getPlayerState === 'function') playerState = this.ytPlayer.getPlayerState();
+      if (typeof this.ytPlayer.getVideoData === 'function') actualVideoId = this.ytPlayer.getVideoData()?.video_id || '';
+      if (typeof this.ytPlayer.getCurrentTime === 'function') {
+        const ct = Number(this.ytPlayer.getCurrentTime());
+        if (Number.isFinite(ct) && ct >= 0) currentTime = ct;
+      }
+      if (typeof this.ytPlayer.getDuration === 'function') {
+        const d = Number(this.ytPlayer.getDuration());
+        if (Number.isFinite(d) && d > 0) duration = d;
+      }
+    } catch { /* ignore transient IFrame errors */ }
+
+    if (playerState === 1 && isAudible && currentTime !== null) {
+      if (this.liveLastYtTime >= 0 && Math.abs(currentTime - this.liveLastYtTime) < 0.02) {
+        this.liveFrozenClockTicks += 1;
+      } else {
+        this.liveFrozenClockTicks = 0;
+      }
+      this.liveLastYtTime = currentTime;
+    } else if (playerState !== 1) {
+      this.liveFrozenClockTicks = 0;
+    }
+
+    const expectedVideoId = this.videoMeta?.id || '';
+    if (
+      playerState === 1
+      && (!actualVideoId || !expectedVideoId || actualVideoId === expectedVideoId)
+      && duration >= 45
+      && this.liveFrozenClockTicks === 0
+      && currentTime !== null
+      && currentTime > 0.5
+    ) {
+      this.liveKnownSongDuration = Math.max(this.liveKnownSongDuration, duration);
+    }
+
+    const guard = detectYouTubeAdOrEnd({
+      playerState,
+      expectedVideoId,
+      actualVideoId,
+      currentTime,
+      duration,
+      knownSongDuration: this.liveKnownSongDuration,
+      frozenTicks: this.liveFrozenClockTicks,
+      songEnded: this.liveScanEndedForVideo,
+    });
+    return { ...guard, ytTime: currentTime };
+  }
+
+  syncLookaheadToggleUI() {
+    if (typeof document === 'undefined') return;
+    const chk = document.getElementById('chk-yt-lookahead-4s');
+    const wrap = document.getElementById('wrap-yt-lookahead');
+    const lbl = wrap?.querySelector?.('.yt-lookahead-text');
+    if (chk) chk.checked = this.shouldUseLookahead4s();
+    if (wrap) {
+      wrap.classList?.toggle?.('is-auto-off', Boolean(this.lookaheadAutoOffForCache));
+      wrap.title = this.lookaheadAutoOffForCache
+        ? 'Auto-turned off because chords are already cached (full-song lookahead with 0s delay).'
+        : 'Buffer 4s of YouTube audio before your speakers so NOW/NEXT chords and beat countdown appear 4 seconds ahead on uncached songs. Turn OFF if exact video/lyric lip-sync matters.';
+    }
+    if (lbl) lbl.textContent = this.lookaheadAutoOffForCache ? '4s Lookahead (Cached)' : '4s Lookahead';
+  }
+
+  setLookaheadAutoOff(isCached) {
+    this.lookaheadAutoOffForCache = Boolean(isCached);
+    this.syncLookaheadToggleUI();
+    this.applyLiveLookaheadState({ userInitiated: false });
+  }
+
+  applyLiveLookaheadState({ userInitiated = false } = {}) {
+    if (!this.tabCtx || !this.tabDelayNode || !this.tabOutGain) {
+      if (userInitiated && this.hasActiveTabCapture() && this.shouldUseLookahead4s() && !this.tabStreamSuppressedLocal) {
+        this.setStatus(
+          '4s Lookahead enabled — click Live Tab Audio twice to restart capture with the 4s buffer.',
+          'idle'
+        );
+      }
+      return;
+    }
+    const wantDelay = this.shouldUseLookahead4s();
+    this.liveLookaheadActive = wantDelay;
+    const now = this.tabCtx.currentTime;
+    this.tabDelayNode.delayTime.setTargetAtTime(wantDelay ? 4.0 : 0, now, 0.025);
+    this.setStatus(
+      wantDelay
+        ? '4s Lookahead Buffer active — chords & countdown lead speaker audio by 4 seconds.'
+        : '4s Lookahead OFF — 0s live video/lyric sync active.',
+      'ready'
+    );
+  }
+
   /**
    * Optional Live Tab Audio Capture (getDisplayMedia) for real-time chord detection on any browser tab.
    */
@@ -3674,9 +3983,26 @@ export class YouTubeChordStudio {
       this.setStatus('Live Tab Audio cancelled.', 'idle');
       return false;
     }
+    const wantLookahead = this.shouldUseLookahead4s();
     try {
       this.setStatus('Pick THIS tab & toggle ON “Also share tab audio” (bottom-left switch)...', 'loading');
-      this.tabStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      try {
+        this.tabStream = await navigator.mediaDevices.getDisplayMedia({
+          video: true,
+          audio: {
+            suppressLocalAudioPlayback: wantLookahead,
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+          },
+        });
+      } catch (constraintErr) {
+        if (constraintErr?.name === 'OverconstrainedError' || constraintErr?.name === 'TypeError') {
+          this.tabStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        } else {
+          throw constraintErr;
+        }
+      }
       const audioTracks = this.tabStream.getAudioTracks();
       if (!audioTracks.length) {
         this.stopTabCapture();
@@ -3695,6 +4021,26 @@ export class YouTubeChordStudio {
       this.tabAnalyser.fftSize = 8192;
       this.tabAnalyser.smoothingTimeConstant = 0.55;
       src.connect(this.tabAnalyser);
+
+      // Zero-echo 4s Lookahead Buffer: only route delayed audio to speakers when the browser
+      // confirms local tab playback is muted (suppressLocalAudioPlayback === true).
+      const suppressed = Boolean(wantLookahead && audioTracks[0]?.getSettings?.().suppressLocalAudioPlayback);
+      this.tabStreamSuppressedLocal = suppressed;
+      if (suppressed && typeof this.tabCtx.createDelay === 'function' && typeof this.tabCtx.createGain === 'function') {
+        this.tabDelayNode = this.tabCtx.createDelay(5.0);
+        this.tabDelayNode.delayTime.value = 4.0;
+        this.tabOutGain = this.tabCtx.createGain();
+        this.tabOutGain.gain.value = 1.0;
+        src.connect(this.tabDelayNode);
+        this.tabDelayNode.connect(this.tabOutGain);
+        this.tabOutGain.connect(this.tabCtx.destination);
+        this.liveLookaheadActive = true;
+      } else {
+        this.tabDelayNode = null;
+        this.tabOutGain = null;
+        this.liveLookaheadActive = false;
+      }
+      this.liveLookaheadRenderedIdx = -1;
 
       // Parallel Stereo Side (L - R)/2 branch cancels dead-center vocals/lyrics in time domain before FFT
       // while tabAnalyser keeps full Mid mix intact for LUFS metering, mono fallback & Melody Hints (Beta Pro).
@@ -3729,7 +4075,11 @@ export class YouTubeChordStudio {
 
       this.showLiveAudioPrompt(false);
       this.setStatus(
-        'Live Tab Audio active — play the YouTube video and chords will scan automatically.',
+        this.liveLookaheadActive
+          ? '4s Lookahead Buffer active — buffering 4 seconds of lookahead before audio starts…'
+          : (wantLookahead && !suppressed
+            ? 'Live Tab Audio active (0s live mode — browser did not mute tab audio for 4s buffer).'
+            : 'Live Tab Audio active — play the YouTube video and chords will scan automatically.'),
         'ready'
       );
       this.liveChordId = null;
@@ -3766,6 +4116,54 @@ export class YouTubeChordStudio {
         }
         const now = performance.now();
         const liveSec = Math.max(0, (this.tabCtx?.currentTime || 0) - (this.liveCaptureStartedAt || 0));
+
+        // Kill 4s delay tail immediately on pause or mute
+        if (this.tabOutGain && this.tabCtx) {
+          const ytState = this.ytPlayer?.getPlayerState?.();
+          const ytPaused = typeof ytState === 'number' && ytState !== 1 && ytState !== 3;
+          const shouldMuteOut = Boolean(this.muted || ytPaused);
+          this.tabOutGain.gain.setTargetAtTime(shouldMuteOut ? 0 : 1, this.tabCtx.currentTime, 0.02);
+        }
+
+        // Delayed playback display for 4s Lookahead mode
+        if (this.liveLookaheadActive && this.liveLastGuardReason !== 'ad-video-id' && this.liveLastGuardReason !== 'ad-duration' && this.liveLastGuardReason !== 'ad-frozen-clock' && this.liveLastGuardReason !== 'ended') {
+          let displayBaseSec = liveSec;
+          if (this.ytPlayer && typeof this.ytPlayer.getCurrentTime === 'function') {
+            const ct = Number(this.ytPlayer.getCurrentTime());
+            if (Number.isFinite(ct) && ct >= 0) displayBaseSec = ct;
+          }
+          const heardSec = displayBaseSec - 4.0;
+          const segs = this.analysis?.segments || [];
+          if (heardSec < 0) {
+            const secsLeft = Math.max(1, Math.ceil(-heardSec));
+            const firstSeg = segs[0] || null;
+            this.paintNoChord(firstSeg, 'BUFFERING', `Lookahead ${secsLeft}s…`);
+            this.updateNextChordCountdown(firstSeg, Math.max(0, heardSec));
+          } else {
+            let curIdx = -1;
+            for (let i = 0; i < segs.length; i += 1) {
+              if (segs[i].start <= heardSec && heardSec < segs[i].end) {
+                curIdx = i;
+                break;
+              }
+            }
+            if (curIdx >= 0 && curIdx !== this.liveLookaheadRenderedIdx) {
+              this.liveLookaheadRenderedIdx = curIdx;
+              this.activateSegment(curIdx);
+            }
+            const nextSeg = curIdx >= 0
+              ? segs[curIdx + 1] || null
+              : segs.find((s) => s.start > heardSec) || null;
+            this.updateRibbonPosition(heardSec);
+            this.updateNextChordCountdown(nextSeg, heardSec);
+            if (nextSeg && nextSeg.start - heardSec <= 1.0 && nextSeg.start - heardSec >= 0) {
+              const hydratedNext = this.hydrateChord(nextSeg) || nextSeg;
+              this.emitUpcomingChord({ ...nextSeg, ...hydratedNext, start: nextSeg.start, end: nextSeg.end });
+            } else {
+              this.emitUpcomingChord(null);
+            }
+          }
+        }
 
         // Capture ~50 Hz RMS onset envelope for Live Tab BPM auto-estimation (TODO #20)
         if (now - lastEnvSampleAt >= 18 && typeof this.tabAnalyser.getFloatTimeDomainData === 'function') {
@@ -3859,6 +4257,24 @@ export class YouTubeChordStudio {
               );
             }
           }
+          // Guard against YouTube commercials / ads & past-end song audio polluting the timeline JSON
+          const guard = this.evaluateLivePlaybackGuard(Number.isFinite(lufs) && lufs > -48);
+          if (!guard.allowRecord) {
+            this.liveCandidateId = null;
+            this.liveCandidateCount = 0;
+            if (guard.label && guard.reason !== this.liveLastGuardReason) {
+              this.liveLastGuardReason = guard.reason;
+              this.setStatus(guard.label, 'idle');
+              if (guard.isAd) {
+                this.paintNoChord(null, 'AD PAUSED', 'Commercial detected — waiting for song');
+              }
+            }
+            this.tabRafId = requestAnimationFrame(tick);
+            return;
+          }
+          this.liveLastGuardReason = null;
+          const recordTimeSec = (guard.ytTime !== null && Number.isFinite(guard.ytTime)) ? guard.ytTime : liveSec;
+
           if (smoothedChroma) this.liveSmoothedChroma = smoothedChroma;
           if (!silent && chroma && chroma.length === 12 && this.liveChromaAccum) {
             for (let i = 0; i < 12; i += 1) {
@@ -3899,7 +4315,7 @@ export class YouTubeChordStudio {
             if (this.liveChordId && this.analysis?.segments?.length) {
               const last = this.analysis.segments[this.analysis.segments.length - 1];
               if (last && last.id === this.liveChordId) {
-                last.end = Math.max(last.end, liveSec + 0.05);
+                last.end = Math.max(last.end, recordTimeSec + 0.05);
                 this.analysis.duration = Math.max(this.analysis.duration || 0, last.end);
               }
             }
@@ -3910,7 +4326,7 @@ export class YouTubeChordStudio {
             if (this.analysis?.segments?.length) {
               const last = this.analysis.segments[this.analysis.segments.length - 1];
               if (last && last.id === chord.id) {
-                last.end = Math.max(last.end, liveSec + 0.05);
+                last.end = Math.max(last.end, recordTimeSec + 0.05);
                 this.analysis.duration = Math.max(this.analysis.duration || 0, last.end);
               }
             }
@@ -3932,14 +4348,18 @@ export class YouTubeChordStudio {
               this.liveChordChangedAt = now;
               this.liveCandidateId = null;
               this.liveCandidateCount = 0;
-              const frame = document.getElementById('yt-player-frame');
-              if (frame) {
-                frame.classList.remove('func-tonic', 'func-predominant', 'func-dominant');
-                frame.classList.add(`func-${playable.func}`, 'is-synced');
+              if (this.liveLookaheadActive) {
+                this.recordLiveChordSegment(playable, recordTimeSec, { deferDisplay: true });
+              } else {
+                const frame = document.getElementById('yt-player-frame');
+                if (frame) {
+                  frame.classList.remove('func-tonic', 'func-predominant', 'func-dominant');
+                  frame.classList.add(`func-${playable.func}`, 'is-synced');
+                }
+                this.paintNowChord(playable, 'LIVE TAB');
+                this.recordLiveChordSegment(playable, recordTimeSec);
+                this.onChordChange?.(playable);
               }
-              this.paintNowChord(playable, 'LIVE TAB');
-              this.recordLiveChordSegment(playable, liveSec);
-              this.onChordChange?.(playable);
             }
           }
         }
@@ -3966,11 +4386,29 @@ export class YouTubeChordStudio {
     if (!navigator.mediaDevices?.getDisplayMedia) {
       throw new Error('Tab audio capture is not supported in this browser.');
     }
-    const stream = await navigator.mediaDevices.getDisplayMedia({
-      video: true,
-      audio: true,
-      preferCurrentTab: true,
-    });
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: {
+          suppressLocalAudioPlayback: false,
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        },
+        preferCurrentTab: true,
+      });
+    } catch (constraintErr) {
+      if (constraintErr?.name === 'OverconstrainedError' || constraintErr?.name === 'TypeError') {
+        stream = await navigator.mediaDevices.getDisplayMedia({
+          video: true,
+          audio: true,
+          preferCurrentTab: true,
+        });
+      } else {
+        throw constraintErr;
+      }
+    }
     const audioTracks = typeof stream.getAudioTracks === 'function'
       ? stream.getAudioTracks().filter((t) => t && t.readyState === 'live')
       : [];
@@ -4002,6 +4440,11 @@ export class YouTubeChordStudio {
     }
     this.tabAnalyser = null;
     this.tabSideAnalyser = null;
+    this.tabDelayNode = null;
+    this.tabOutGain = null;
+    this.liveLookaheadActive = false;
+    this.tabStreamSuppressedLocal = false;
+    this.liveLookaheadRenderedIdx = -1;
     this.liveChordId = null;
     this.liveCandidateId = null;
     this.liveCandidateCount = 0;

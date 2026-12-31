@@ -8,7 +8,7 @@ import {
   FLAT_SIG_STEPS,
   spellPitch,
   getWrittenStaffStep,
-} from './music-theory.js?v=38';
+} from './music-theory.js?v=79';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -25,6 +25,38 @@ export const MODE_SOLFEGE_DEGREES = {
   harmonicMinor: {
     solfege: ['Do', 'Re', 'Mey', 'Fa', 'Sol', 'Ley', 'Ti', 'Do'],
     degrees: ['1', '2', '♭3', '4', '5', '♭6', '7', '8'],
+  },
+  doubleHarmonicMajor: {
+    solfege: ['Do', 'Ra', 'Mi', 'Fa', 'Sol', 'Ley', 'Ti', 'Do'],
+    degrees: ['1', '♭2', '3', '4', '5', '♭6', '7', '8'],
+  },
+  pelog: {
+    solfege: ['Do', 'Ra', 'Mey', 'Sol', 'Ley', 'Do'],
+    degrees: ['1', '♭2', '♭3', '5', '♭6', '8'],
+  },
+  hirajoshi: {
+    solfege: ['Do', 'Re', 'Mey', 'Sol', 'Ley', 'Do'],
+    degrees: ['1', '2', '♭3', '5', '♭6', '8'],
+  },
+  sakura: {
+    solfege: ['Do', 'Ra', 'Fa', 'Sol', 'Ley', 'Do'],
+    degrees: ['1', '♭2', '4', '5', '♭6', '8'],
+  },
+  insen: {
+    solfege: ['Do', 'Ra', 'Fa', 'Sol', 'Tey', 'Do'],
+    degrees: ['1', '♭2', '4', '5', '♭7', '8'],
+  },
+  iwato: {
+    solfege: ['Do', 'Ra', 'Fa', 'Se', 'Tey', 'Do'],
+    degrees: ['1', '♭2', '4', '♭5', '♭7', '8'],
+  },
+  yo: {
+    solfege: ['Do', 'Re', 'Fa', 'Sol', 'La', 'Do'],
+    degrees: ['1', '2', '4', '5', '6', '8'],
+  },
+  ragaZeelaf: {
+    solfege: ['Do', 'Mi', 'Fa', 'Sol', 'Ley', 'Do'],
+    degrees: ['1', '3', '4', '5', '♭6', '8'],
   },
   dorian: {
     solfege: ['Do', 'Re', 'Mey', 'Fa', 'Sol', 'La', 'Tey', 'Do'],
@@ -62,10 +94,12 @@ export function renderNotationSVG(ctx, options = {}) {
     labelMode = 'notes',
     interactive = true,
     onNoteClick = null,
+    modalColorHalo = false,
   } = options;
 
+  const isPiano = ctx?.instrument === 'piano';
   const width = 1120;
-  const height = 286;
+  const height = isPiano ? 182 : 286;
   const solfegeY = 21;
   const degreeY = 43;
   const staffTop = 80;
@@ -75,17 +109,18 @@ export function renderNotationSVG(ctx, options = {}) {
 
   const staffY = (step) => e4Y - step * stepY;
 
-  const tabTop = 198;
-  const tabGap = 13;
+  const tabStringCount = ctx.strings?.length || ((ctx.instrument === 'bass' || ctx.instrument === 'mandolin' || ctx.instrument === 'ukulele') ? 4 : (ctx.instrument === 'banjo' ? 5 : 6));
+  const tabTop = tabStringCount === 4 ? 202 : (tabStringCount === 5 ? 200 : 198);
+  const tabGap = tabStringCount === 4 ? 19 : (tabStringCount === 5 ? 15.5 : 13);
   const tabY = (stringNumber) => tabTop + (stringNumber - 1) * tabGap;
 
   const modeLabels = MODE_SOLFEGE_DEGREES[ctx.focusMode] || MODE_SOLFEGE_DEGREES.major;
 
   const svg = el('svg', {
-    class: 'notation-svg',
+    class: `notation-svg${isPiano ? ' is-piano-notation' : ''}`,
     viewBox: `0 0 ${width} ${height}`,
     role: 'img',
-    'aria-label': `${ctx.headline} treble staff and guitar tablature`,
+    'aria-label': `${ctx.headline} treble staff${isPiano ? ' for piano' : ' and guitar tablature'}`,
   });
 
   // Staff 5 lines
@@ -130,25 +165,27 @@ export function renderNotationSVG(ctx, options = {}) {
   }
   svg.appendChild(sigGroup);
 
-  // TAB 6 lines
-  const tabGroup = el('g', { class: 'tab-lines' });
-  for (let s = 1; s <= 6; s += 1) {
-    const y = tabY(s);
-    tabGroup.appendChild(el('line', { x1: 24, y1: y, x2: width - 24, y2: y }));
-  }
-  tabGroup.appendChild(el('line', { x1: 24, y1: tabTop, x2: 24, y2: tabY(6), class: 'barline' }));
-  tabGroup.appendChild(el('line', { x1: width - 24, y1: tabTop, x2: width - 24, y2: tabY(6), class: 'barline' }));
+  // TAB lines (6 for guitar, 4 for bass, omitted for piano)
+  if (!isPiano) {
+    const tabGroup = el('g', { class: 'tab-lines' });
+    for (let s = 1; s <= tabStringCount; s += 1) {
+      const y = tabY(s);
+      tabGroup.appendChild(el('line', { x1: 24, y1: y, x2: width - 24, y2: y }));
+    }
+    tabGroup.appendChild(el('line', { x1: 24, y1: tabTop, x2: 24, y2: tabY(tabStringCount), class: 'barline' }));
+    tabGroup.appendChild(el('line', { x1: width - 24, y1: tabTop, x2: width - 24, y2: tabY(tabStringCount), class: 'barline' }));
 
-  // Vertical T A B label
-  ['T', 'A', 'B'].forEach((ch, idx) => {
-    tabGroup.appendChild(el('text', {
-      x: 42,
-      y: tabTop + 18 + idx * 19,
-      class: 'tab-header-letter',
-      'text-anchor': 'middle',
-    }, ch));
-  });
-  svg.appendChild(tabGroup);
+    // Vertical T A B label
+    ['T', 'A', 'B'].forEach((ch, idx) => {
+      tabGroup.appendChild(el('text', {
+        x: 42,
+        y: tabTop + 18 + idx * 19,
+        class: 'tab-header-letter',
+        'text-anchor': 'middle',
+      }, ch));
+    });
+    svg.appendChild(tabGroup);
+  }
 
   // Scale notes on Staff + TAB aligned vertically
   const startX = Math.max(198, 96 + sigCount * 14 + 44);
@@ -179,17 +216,19 @@ export function renderNotationSVG(ctx, options = {}) {
     const solfegeText = modeLabels.solfege[idx] ?? '';
     const degreeText = modeLabels.degrees[idx] ?? n.degreeLabel;
 
+    const showModalHalo = Boolean(modalColorHalo && n.isModalColorTone);
     const g = el('g', {
-      class: `notation-item func-${n.func}${n.isActiveRoot ? ' is-root' : ''}${n.isRelativeRoot ? ' is-rel-root' : ''}`,
+      class: `notation-item func-${n.func}${n.isActiveRoot ? ' is-root' : ''}${n.isRelativeRoot ? ' is-rel-root' : ''}${showModalHalo ? ' is-modal-color-tone' : ''}`,
       'data-seq-idx': idx,
       'data-midi': n.midi,
       'data-pc': n.pc,
       'data-string': n.stringNumber,
       'data-fret': n.fret,
       'data-func': n.func,
+      'data-modal-color': showModalHalo ? 'true' : null,
       tabindex: interactive ? '0' : null,
       role: interactive ? 'button' : null,
-      'aria-label': interactive ? `${n.display}, ${solfegeText}, degree ${degreeText}, string ${n.stringNumber} fret ${n.fret}` : null,
+      'aria-label': interactive ? `${n.display}, ${solfegeText}, degree ${degreeText}${showModalHalo ? ', signature modal color tone' : ''}, string ${n.stringNumber} fret ${n.fret}` : null,
     });
 
     // Solfege & Scale Degree labels aligned cleanly above the treble staff
@@ -210,14 +249,16 @@ export function renderNotationSVG(ctx, options = {}) {
       }, degreeText));
     }
 
-    // Subtle vertical guide connecting staff note to TAB fret
-    g.appendChild(el('line', {
-      x1: x,
-      y1: ny + 11,
-      x2: x,
-      y2: ty - 11,
-      class: 'note-tab-guide',
-    }));
+    // Subtle vertical guide connecting staff note to TAB fret (fretted instruments only)
+    if (!isPiano) {
+      g.appendChild(el('line', {
+        x1: x,
+        y1: ny + 11,
+        x2: x,
+        y2: ty - 11,
+        class: 'note-tab-guide',
+      }));
+    }
 
     // Ledger lines below E4 (step <= -2)
     if (n.staffStep <= -2) {
@@ -242,6 +283,14 @@ export function renderNotationSVG(ctx, options = {}) {
         rx: 13.5,
         ry: 9.5,
         class: 'staff-root-halo',
+      }));
+    } else if (showModalHalo) {
+      g.appendChild(el('ellipse', {
+        cx: x,
+        cy: ny,
+        rx: 14,
+        ry: 10,
+        class: 'staff-modal-color-halo',
       }));
     }
 
@@ -295,22 +344,24 @@ export function renderNotationSVG(ctx, options = {}) {
       'text-anchor': 'middle',
     }, badgeText));
 
-    // TAB pill with subtle functional shape parity (tonic capsule, context rounded square, tendency crisp box)
-    const tabRx = n.func === 'tonic' ? 10.5 : n.func === 'predominant' ? 5 : 2;
-    g.appendChild(el('rect', {
-      x: x - 15,
-      y: ty - 10.5,
-      width: 30,
-      height: 21,
-      rx: tabRx,
-      class: 'tab-pill',
-    }));
-    g.appendChild(el('text', {
-      x,
-      y: ty + 4.5,
-      class: 'tab-fret-text',
-      'text-anchor': 'middle',
-    }, String(n.fret)));
+    // TAB pill with subtle functional shape parity (fretted instruments only)
+    if (!isPiano) {
+      const tabRx = n.func === 'tonic' ? 10.5 : n.func === 'predominant' ? 5 : 2;
+      g.appendChild(el('rect', {
+        x: x - 15,
+        y: ty - 10.5,
+        width: 30,
+        height: 21,
+        rx: tabRx,
+        class: 'tab-pill',
+      }));
+      g.appendChild(el('text', {
+        x,
+        y: ty + 4.5,
+        class: 'tab-fret-text',
+        'text-anchor': 'middle',
+      }, String(n.fret)));
+    }
 
     if (interactive && onNoteClick) {
       const trigger = () => onNoteClick(n);

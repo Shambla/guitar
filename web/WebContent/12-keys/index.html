@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>12 Keys Guitar Studio — Brian Streckfus</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23fbbf24'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles.css?v=71" />
+  <link rel="stylesheet" href="./styles.css?v=79" />
 </head>
 <body>
   <!-- 3-Plane 2.5D Background Stage (z-scene) -->
@@ -436,6 +436,11 @@
         <div class="yt-topbar-right">
           <span id="yt-playhead-time" class="yt-playhead-time">0:00 / 0:00</span>
           <button type="button" id="btn-yt-tab-capture" class="btn-mini yt-tab-cta" title="Capture live audio from this browser tab while the official YouTube embed plays">🎧 Live Tab Audio</button>
+          <label class="yt-lookahead-toggle" id="wrap-yt-lookahead" title="Buffer 4s of YouTube audio before your speakers so NOW/NEXT chords and beat countdown appear 4 seconds ahead on uncached songs. Auto-turns off when chords are already cached; turn OFF if exact video/lyric lip-sync matters.">
+            <input type="checkbox" id="chk-yt-lookahead-4s" checked />
+            <span class="yt-lookahead-switch" aria-hidden="true"></span>
+            <span class="yt-lookahead-text">4s Lookahead</span>
+          </label>
           <details class="topbar-menu yt-more-menu" id="menu-yt-tools">
             <summary class="btn-mini topbar-menu-trigger" title="Local audio upload, JSON export, and auto-sync options">
               More <span class="caret" aria-hidden="true">▾</span>
@@ -459,8 +464,9 @@
               <label class="yt-menu-field" for="select-chord-detail">
                 <span class="yt-menu-field-label">Chord Detail</span>
                 <select id="select-chord-detail" class="studio-select popover-select yt-menu-select" aria-label="Chord Detail Level">
-                  <option value="detailed">Detailed (7ths &amp; extensions)</option>
-                  <option value="clean">Clean (Triads &amp; 5 chords)</option>
+                  <option value="detailed">Detailed (7ths)</option>
+                  <option value="clean">Clean (Triads &amp; 5ths)</option>
+                  <option value="extended_pro">🔒 Extended &amp; Altered (9, 11, 13, ♭9, ♯11 — Pro)</option>
                 </select>
               </label>
               <label class="yt-menu-field" for="select-genre-profile">
@@ -471,6 +477,7 @@
                   <option value="pop_acoustic">Pop / Acoustic</option>
                   <option value="blues_classic">Blues / Classic</option>
                   <option value="jazz_neo_soul">Jazz / Neo-Soul</option>
+                  <option value="hip_hop_rap">Hip-Hop / Rap (Loops &amp; 7ths)</option>
                 </select>
               </label>
               <div class="popover-divider"></div>
@@ -571,7 +578,7 @@
             </div>
             <div class="yt-stage-toolbar-right">
               <button type="button" id="btn-stage-play" class="btn-mini yt-stage-play-btn" hidden title="Play / Pause track" aria-label="Play or pause track">▶ Play</button>
-              <button type="button" id="btn-yt-enlarge-chords" class="btn-mini yt-enlarge-btn" aria-pressed="false" title="Expand chord diagrams &amp; JSON timeline to full screen (Shortcut: Esc to exit)">⛶ Enlarge Chords</button>
+              <button type="button" id="btn-yt-enlarge-chords" class="btn-mini yt-enlarge-btn" aria-pressed="false" title="Expand chord diagrams &amp; chord timeline to full screen (Shortcut: Esc to exit)">⛶ Enlarge Chords</button>
             </div>
           </div>
 
@@ -583,6 +590,7 @@
             </div>
             <div id="yt-next-chord" class="yt-chord-display yt-next">
               <span class="yt-cd-label">NEXT</span>
+              <span class="yt-cd-countdown" hidden></span>
               <strong class="yt-cd-sym">—</strong>
               <span class="yt-cd-tones">—</span>
             </div>
@@ -934,6 +942,19 @@
           <span class="drums-beta-label">Training / Rudiment</span>
           <select id="select-drums-rudiment" class="studio-select" aria-label="Drum rudiment or beat"></select>
         </label>
+        <label class="drums-beta-control-group">
+          <span class="drums-beta-label">Meter</span>
+          <select id="select-drums-timesig" class="studio-select" aria-label="Drum sheet time signature">
+            <option value="auto" selected>Auto</option>
+            <option value="4/4">4/4</option>
+            <option value="3/4">3/4</option>
+            <option value="6/8">6/8</option>
+            <option value="5/4">5/4</option>
+            <option value="7/8">7/8</option>
+            <option value="5/8">5/8</option>
+            <option value="12/8">12/8</option>
+          </select>
+        </label>
         <label class="drums-beta-control-group drums-beta-bpm-group">
           <span class="drums-beta-label">BPM <strong id="drums-bpm-val">112</strong></span>
           <input type="range" id="input-drums-bpm" min="50" max="180" value="112" />
@@ -966,7 +987,7 @@
   <!-- Dedicated Hidden Print Container for Full 12-Key Landscape PDF Packet -->
   <div id="print-packet" class="print-packet" aria-hidden="true"></div>
 
-  <script type="module" src="./js/app.js?v=71"></script>
+  <script type="module" src="./js/app.js?v=79"></script>
   <script>
   (function () {
     var STRIPE_12KEYS_MEMBERSHIP = {
