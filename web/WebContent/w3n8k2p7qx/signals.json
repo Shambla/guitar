@@ -1,5 +1,57 @@
 [
   {
+    "action": "sell",
+    "symbol": "PLSX/DAI",
+    "quantity": 100.0,
+    "price": 3.11796536572756e-06,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-31T07:12:42.791886Z",
+    "received_at": "2026-12-31T07:12:42.791904Z",
+    "id": "2026-12-31T07:12:42.791904Z-PLSX/DAI-sell"
+  },
+  {
+    "action": "buy",
+    "symbol": "PLSX/DAI",
+    "quantity": 100.0,
+    "price": 3.11796536572756e-06,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2026-12-31T07:12:42.767209Z",
+    "received_at": "2026-12-31T07:12:42.767542Z",
+    "id": "2026-12-31T07:12:42.767542Z-PLSX/DAI-buy"
+  },
+  {
+    "action": "sell",
+    "symbol": "PLSX/DAI",
+    "quantity": 100.0,
+    "price": 3.11796536572756e-06,
+    "source": "python_pulse_plsx_dai",
+    "note": "pulse: chart exit_long → PulseChain spot sell → DAI (PLSX/DAI) | branch=pulse_long_exit",
+    "timestamp": "2026-12-31T06:00:00",
+    "received_at": "2026-12-31T07:12:42.756138Z",
+    "id": "2026-12-31T07:12:42.756138Z-PLSX/DAI-sell",
+    "branch": "pulse_long_exit",
+    "exchange": "pulsechain",
+    "event_id": "2c6fe8c0-0c2e-4b1b-bc5f-bdd6df657665",
+    "bus_ts": "2026-12-31T07:12:42.740528Z"
+  },
+  {
+    "action": "buy",
+    "symbol": "PLSX/DAI",
+    "quantity": 100.0,
+    "price": 3.11796536572756e-06,
+    "source": "python_pulse_plsx_dai",
+    "note": "pulse: chart entry_long → PulseChain spot buy (PLSX/DAI) | branch=pulse_long_entry",
+    "timestamp": "2026-12-31T06:00:00",
+    "received_at": "2026-12-31T07:12:42.724118Z",
+    "id": "2026-12-31T07:12:42.724118Z-PLSX/DAI-buy",
+    "branch": "pulse_long_entry",
+    "exchange": "pulsechain",
+    "event_id": "93f20c30-5c7b-4806-be8d-ed24f1cb5209",
+    "bus_ts": "2026-12-31T07:12:42.707940Z"
+  },
+  {
     "action": "info",
     "symbol": "XLK",
     "price": 166.3000030517578,
