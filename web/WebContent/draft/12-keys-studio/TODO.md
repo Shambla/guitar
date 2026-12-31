@@ -113,6 +113,29 @@ Other website things: Free PDF marketing.
 56. Chord dectector still a bit too sensitive? It should be back tested with heavier assumptions that the chord progression will stick the the established key. For example, on Santeria by Sublime a lot of E minor chords kept coming up even though E Major is probably the answer, so it made me think, are we removing vocals at all or at 100% or what is the situation with that. If we code a way to give weight to IN key chords, then a song with the first chord being G# minor would have a strong guess for E Major, and would have to be proven STRONGLY that E minor did indeed happen. However E minor isn't completely wrong, there is a high chance that the singer is singing G naturals to be bluesy, but I don't think a G natural ever happens in the guitar playing. Or if that all is too difficult to pull of live, we have some sort of clean up function afterwards that cleans up silly guesses, an E minor chord for .25 beats with a song with a starting chord of G# minor sounds MOST LIKELY like a wrong answer right off the bat without even hearing it. Any other ways you can think to improve the scanner? Also maybe each instrument should have it's own scanner, dont know if bass would benefit from a different way of thinking about things. 
 57. Drums? If scanner doesn't work well we can still train on common beats and rudiaments. An SVG drum kit would be cooll if we could somehow incorporate that. 
 58. Ask about lookahead?
+
+49. Audio engineering. 
+50. Two Media's the first one should 
+51. Social media at end? Bio first. 
+52. "Free 18 Value" Subscribe to my new letter. 
+53. We need to audit thee Gran Vals I had a user experience where it kepts playing even though t says paused at the top right. 
+Shared Database / Storage (best long-term)
+54. Prompt to write a prompt.
+55. Hermes
+
+Point the existing save/load API in 12-keys-guitar-studio at a lightweight cloud store (e.g., Supabase, Neon Postgres, or Cloudflare R2 / S3).
+Every user save writes to the shared store keyed by videoId, so the next person who loads that song gets the saved timeline automatically.
+Add a status / source field (auto, user_edit, verified) so a bad user edit doesn't overwrite a known-good timeline.
+
+Hybrid Opt-In for Training (best for data quality)
+
+Keep localStorage for instant personal saves.
+Send anonymized corrections to a shared backend table (with a simple opt-in toggle like "Share this correction to help improve chord detection").
+Keep public playback on verified/consensus timelines and raw edits in a separate log you can export anytime for model training.
+
+Simplest Zero-DB Starting Point
+
+Add a small "Submit Timeline" button that posts the JSON to a serverless endpoint (or emails/uploads it to a private bucket) so you can review and drop the best ones into timelines/ without standing up a full database yet.
 https://github.com/gohugoio/hugo
 https://github.com/givanz/VvvebJs
 https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
