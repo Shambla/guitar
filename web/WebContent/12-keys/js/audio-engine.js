@@ -7,7 +7,7 @@
  *   - 'overdrive' (Overdrive): tube soft-clipping WaveShaper + tight 4x12 guitar cabinet filter
  */
 
-import { midiToFrequency } from './music-theory.js?v=81';
+import { midiToFrequency } from './music-theory.js?v=82';
 
 const PRESETS = {
   acoustic: {

@@ -17,7 +17,7 @@ import {
   estimateTuningFromPeaks,
   quantizeSegmentsToBeatGrid,
   TUNING_CONFIG,
-} from './chord-detector.js?v=81';
+} from './chord-detector.js?v=82';
 import {
   CHORD_INTERVALS,
   QUALITY_SUFFIX,
@@ -25,9 +25,9 @@ import {
   getDiatonicChords,
   normalizeChordPcs,
   renderMiniChordSVG,
-} from './chord-engine.js?v=81';
-import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=81';
-import { PlaybackClock } from './playback-clock.js?v=81';
+} from './chord-engine.js?v=82';
+import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=82';
+import { PlaybackClock } from './playback-clock.js?v=82';
 
 /** Live Tab: require this many agreeing frames (~160ms each) before flipping the chord. */
 const LIVE_CONFIRM_FRAMES = 3;
