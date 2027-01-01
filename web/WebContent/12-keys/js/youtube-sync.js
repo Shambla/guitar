@@ -17,7 +17,7 @@ import {
   estimateTuningFromPeaks,
   quantizeSegmentsToBeatGrid,
   TUNING_CONFIG,
-} from './chord-detector.js?v=82';
+} from './chord-detector.js?v=83';
 import {
   CHORD_INTERVALS,
   QUALITY_SUFFIX,
@@ -25,9 +25,9 @@ import {
   getDiatonicChords,
   normalizeChordPcs,
   renderMiniChordSVG,
-} from './chord-engine.js?v=82';
-import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=82';
-import { PlaybackClock } from './playback-clock.js?v=82';
+} from './chord-engine.js?v=83';
+import { FLAT_NAMES, NEUTRAL_PC_LABELS, SHARP_NAMES } from './music-theory.js?v=83';
+import { PlaybackClock } from './playback-clock.js?v=83';
 
 /** Live Tab: require this many agreeing frames (~160ms each) before flipping the chord. */
 const LIVE_CONFIRM_FRAMES = 3;
@@ -4495,7 +4495,9 @@ export class YouTubeChordStudio {
       stream.getTracks?.().forEach((t) => t.stop());
       throw new Error('No audio track received — turn ON “Also share tab audio” before clicking Share.');
     }
-    const suppressedLocal = Boolean(audioTracks[0]?.getSettings?.().suppressLocalAudioPlayback);
+    const settings = audioTracks[0]?.getSettings?.() || {};
+    const suppressedLocal = settings.suppressLocalAudioPlayback === true
+      || (Boolean(wantLookahead) && settings.suppressLocalAudioPlayback !== false);
     return {
       stream,
       ownsStream: true,

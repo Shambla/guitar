@@ -21,7 +21,7 @@ import {
   noteNameToPitchClass,
   formatDisplayNote,
   spellPitch,
-} from './music-theory.js?v=82';
+} from './music-theory.js?v=83';
 
 import {
   CHORD_INTERVALS,
@@ -33,7 +33,7 @@ import {
   buildUkuleleVoicings,
   buildPianoVoicings,
   renderMiniChordSVG,
-} from './chord-engine.js?v=82';
+} from './chord-engine.js?v=83';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

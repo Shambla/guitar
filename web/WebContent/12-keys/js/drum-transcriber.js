@@ -6,13 +6,13 @@
  * 16th-note 4/4 measure grid for SVG drum sheet music rendering.
  */
 
-import { estimateBeatGrid } from './chord-detector.js?v=82';
+import { estimateBeatGrid } from './chord-detector.js?v=83';
 export {
   ALL_DRUM_PATTERNS as DRUM_RUDIMENTS,
   PAS_40_RUDIMENTS,
   COMMON_DRUM_BEATS,
   PAS_RUDIMENT_FAMILIES,
-} from './drum-rudiments.js?v=82';
+} from './drum-rudiments.js?v=83';
 
 function fftRadix2(re, im) {
   const n = re.length;
@@ -141,66 +141,174 @@ function localMaxEnergy(series, idx, radius = 2) {
  * beats 4/4 cleanly by >= 1.12x across at least 2 full bars.
  */
 export function detectMeterFromHits(rawHits, bpm = 120, firstBeatSec = 0) {
-  if (!Array.isArray(rawHits) || rawHits.length < 6) return '4/4';
+  if (!Array.isArray(rawHits) || rawHits.length < 8) return '4/4';
   const stepSec = 60 / (Number(bpm) || 120) / 4;
   let maxSlot = 0;
-  const slotMap = new Map();
+  const kickMap = new Map();
+  const snareMap = new Map();
   for (const h of rawHits) {
+    // Use voice-separated Kick & Snare only — steady hi-hats correlate falsely with odd lags (10, 14),
+    // and summing kick+snare causes kick-on-1 to falsely match snare-on-2/3 in 3/4.
+    if (h.v !== 'kick' && h.v !== 'snare') continue;
     const slot = Math.round((h.time - firstBeatSec) / stepSec);
     if (slot < 0) continue;
     if (slot > maxSlot) maxSlot = slot;
-    const baseW = h.v === 'kick' ? 1.4 : (h.v === 'snare' ? 1.2 : 0.35);
-    const w = baseW * (h.accent ? 1.6 : 1.0) * (0.4 + 0.6 * (h.g ?? 0.7));
-    slotMap.set(slot, (slotMap.get(slot) || 0) + w);
+    const w = (h.accent ? 1.5 : 1.0) * (0.4 + 0.6 * (h.g ?? 0.7));
+    if (h.v === 'kick') kickMap.set(slot, (kickMap.get(slot) || 0) + w);
+    else snareMap.set(slot, (snareMap.get(slot) || 0) + w);
   }
   const len = maxSlot + 1;
-  if (len < 24) return '4/4';
-  const env = new Float32Array(len);
-  for (const [slot, w] of slotMap.entries()) env[slot] = w;
+  // Require at least 4 full bars of 4/4 before ever overriding common time
+  if (len < 64) return '4/4';
+  const kickEnv = new Float32Array(len);
+  const snareEnv = new Float32Array(len);
+  let kickEnergy = 0;
+  let snareEnergy = 0;
+  for (const [slot, w] of kickMap.entries()) {
+    kickEnv[slot] = w;
+    kickEnergy += w * w;
+  }
+  for (const [slot, w] of snareMap.entries()) {
+    snareEnv[slot] = w;
+    snareEnergy += w * w;
+  }
+  if (kickEnergy <= 1e-6 && snareEnergy <= 1e-6) return '4/4';
 
-  let energy = 0;
-  for (let i = 0; i < len; i += 1) energy += env[i] * env[i];
-  if (energy <= 1e-6) return '4/4';
-
-  const scoreLag = (lag) => {
-    if (len < lag * 2) return -1;
-    let num1 = 0;
-    let cnt1 = 0;
+  const cosineVec = (vec, lag) => {
+    if (len < lag * 2) return 0;
+    let dot = 0;
+    let eA = 0;
+    let eB = 0;
     for (let i = 0; i + lag < len; i += 1) {
-      num1 += env[i] * env[i + lag];
-      cnt1 += 1;
+      const a = vec[i];
+      const b = vec[i + lag];
+      dot += a * b;
+      eA += a * a;
+      eB += b * b;
     }
-    let score = cnt1 > 0 ? (num1 / cnt1) : 0;
-    if (len >= lag * 3) {
-      let num2 = 0;
-      let cnt2 = 0;
-      for (let i = 0; i + lag * 2 < len; i += 1) {
-        num2 += env[i] * env[i + lag * 2];
-        cnt2 += 1;
-      }
-      if (cnt2 > 0) score = 0.65 * score + 0.35 * (num2 / cnt2);
-    }
-    return score;
+    const denom = Math.sqrt(eA * eB);
+    return denom > 1e-6 ? dot / denom : 0;
   };
 
+  const scoreLag = (lag) => {
+    const k1 = kickEnergy > 1e-6 ? cosineVec(kickEnv, lag) : 0;
+    const s1 = snareEnergy > 1e-6 ? cosineVec(snareEnv, lag) : 0;
+    const k = (len >= lag * 3 && kickEnergy > 1e-6) ? (0.65 * k1 + 0.35 * cosineVec(kickEnv, lag * 2)) : k1;
+    const s = (len >= lag * 3 && snareEnergy > 1e-6) ? (0.65 * s1 + 0.35 * cosineVec(snareEnv, lag * 2)) : s1;
+    if (kickEnergy > 1e-6 && snareEnergy > 1e-6) return 0.60 * k + 0.40 * s;
+    return kickEnergy > 1e-6 ? k : s;
+  };
+
+  const fourFourScore = scoreLag(16);
   const candidates = [
-    { timeSig: '4/4', lag: 16 },
-    { timeSig: '3/4', lag: 12 },
-    { timeSig: '5/4', lag: 20 },
-    { timeSig: '7/8', lag: 14 },
-    { timeSig: '5/8', lag: 10 },
+    { timeSig: '3/4', lag: 12, minScore: 0.42, minRatio: 1.28, minCycles: 2 },
+    { timeSig: '5/4', lag: 20, minScore: 0.48, minRatio: 1.45, minCycles: 3 },
+    { timeSig: '7/8', lag: 14, minScore: 0.48, minRatio: 1.45, minCycles: 3 },
+    { timeSig: '5/8', lag: 10, minScore: 0.48, minRatio: 1.45, minCycles: 3 },
   ];
 
-  const fourFourScore = Math.max(1e-6, scoreLag(16));
+  // Strong common-time groove with no clearly superior odd meter — keep 4/4
   let best = { timeSig: '4/4', score: fourFourScore };
+  const base = Math.max(1e-4, fourFourScore);
   for (const c of candidates) {
-    if (c.timeSig === '4/4') continue;
+    if (len < c.lag * c.minCycles) continue;
     const sc = scoreLag(c.lag);
-    if (sc > best.score && sc >= fourFourScore * 1.12) {
+    if (fourFourScore >= 0.55 && sc < 0.85) continue;
+    if (sc >= c.minScore && sc >= base * c.minRatio && sc > best.score) {
       best = { timeSig: c.timeSig, score: sc };
     }
   }
   return best.timeSig;
+}
+
+/**
+ * Align Beat 1 across candidate beat phases using RMS decibel loudness around each beat
+ * combined with Kick-on-1 and Snare-on-2/4 weighting.
+ */
+export function alignFirstBeatByDecibels(mono, sr, rawHits, bpm = 120, initialFirstBeatSec = 0, timeSig = '4/4') {
+  const beatSec = 60 / Math.max(45, Math.min(220, Number(bpm) || 120));
+  const beatsPerBar = timeSig === '3/4' ? 3 : (timeSig === '5/4' ? 5 : (timeSig === '6/8' ? 2 : 4));
+  const totalDur = mono && sr ? mono.length / sr : 0;
+  const phaseScores = [];
+
+  const measureDb = (tSec) => {
+    if (!mono || !sr || tSec < 0 || tSec >= totalDur) return 0;
+    const i0 = Math.max(0, Math.floor((tSec - 0.035) * sr));
+    const i1 = Math.min(mono.length, Math.ceil((tSec + 0.075) * sr));
+    if (i1 <= i0) return 0;
+    let sumSq = 0;
+    for (let i = i0; i < i1; i += 1) {
+      const s = mono[i];
+      sumSq += s * s;
+    }
+    const rms = Math.sqrt(sumSq / (i1 - i0));
+    const db = 20 * Math.log10(Math.max(rms, 1e-5));
+    return Math.max(0, db + 50); // positive loudness above -50 dBFS
+  };
+
+  for (let p = 0; p < beatsPerBar; p += 1) {
+    const candStart = initialFirstBeatSec + p * beatSec;
+    const barDur = beatsPerBar * beatSec;
+    const numBars = Math.floor((totalDur - candStart) / barDur);
+
+    let b0Sum = 0;
+    let otherSum = 0;
+    let b0Cnt = 0;
+    let otherCnt = 0;
+    for (let bar = 0; bar < numBars; bar += 1) {
+      for (let b = 0; b < beatsPerBar; b += 1) {
+        const val = measureDb(candStart + bar * barDur + b * beatSec);
+        if (b === 0) {
+          b0Sum += val;
+          b0Cnt += 1;
+        } else {
+          otherSum += val;
+          otherCnt += 1;
+        }
+      }
+    }
+    const dbProm = (b0Cnt ? b0Sum / b0Cnt : 0) - (otherCnt ? otherSum / otherCnt : 0);
+
+    let kickOn1 = 0;
+    let kickOn3 = 0;
+    let snareBackbeat = 0;
+    let snareOn1 = 0;
+    if (Array.isArray(rawHits)) {
+      for (const h of rawHits) {
+        const rel = (h.time - candStart) / beatSec;
+        if (rel < -0.2) continue;
+        const nearest = Math.round(rel);
+        if (Math.abs(rel - nearest) > 0.22) continue;
+        const beatInBar = ((nearest % beatsPerBar) + beatsPerBar) % beatsPerBar;
+        const w = (h.g ?? 0.7) * (h.accent ? 1.5 : 1.0);
+        if (h.v === 'kick') {
+          if (beatInBar === 0) kickOn1 += w;
+          else if (beatsPerBar === 4 && beatInBar === 2) kickOn3 += w;
+        } else if (h.v === 'snare') {
+          if (beatInBar === 0) snareOn1 += w;
+          else if (beatsPerBar === 4 && (beatInBar === 1 || beatInBar === 3)) snareBackbeat += w;
+          else if (beatsPerBar === 3 && (beatInBar === 1 || beatInBar === 2)) snareBackbeat += w * 0.7;
+          else if (beatsPerBar === 5 && (beatInBar === 1 || beatInBar === 3)) snareBackbeat += w;
+        }
+      }
+    }
+
+    const hitScore = (kickOn1 * 2.4 + kickOn3 * 0.6 + snareBackbeat * 1.4 - snareOn1 * 2.0) / Math.max(1, numBars);
+    const total = dbProm * 1.6 + hitScore;
+    phaseScores.push({ phase: p, firstBeatSec: candStart, score: Number(total.toFixed(3)), dbProm: Number(dbProm.toFixed(2)), hitScore: Number(hitScore.toFixed(2)) });
+  }
+
+  let best = phaseScores[0] || { phase: 0, firstBeatSec: initialFirstBeatSec, score: 0 };
+  for (let i = 1; i < phaseScores.length; i += 1) {
+    if (phaseScores[i].score > best.score + 0.15) {
+      best = phaseScores[i];
+    }
+  }
+  return {
+    firstBeatSec: best.firstBeatSec,
+    bestPhase: best.phase,
+    phaseScores,
+  };
 }
 
 /**
@@ -521,9 +629,13 @@ export function transcribeDrumsFromAudioBuffer(audioBuffer, options = {}) {
     ? detectedTimeSig
     : (DRUM_TIME_SIGNATURES[options.timeSig] ? options.timeSig : '4/4');
 
+  const alignedFirstBeatSec = Number.isFinite(options.firstBeatSec)
+    ? firstBeatSec
+    : alignFirstBeatByDecibels(mono, sr, rawHits, bpm, firstBeatSec, requestedTimeSig).firstBeatSec;
+
   const barred = rebarDrumHits(rawHits, {
     bpm,
-    firstBeatSec,
+    firstBeatSec: alignedFirstBeatSec,
     duration,
     timeSig: requestedTimeSig,
     maxBars,

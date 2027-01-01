@@ -8,7 +8,7 @@ import {
   FLAT_SIG_STEPS,
   spellPitch,
   getWrittenStaffStep,
-} from './music-theory.js?v=82';
+} from './music-theory.js?v=83';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

@@ -14,7 +14,7 @@ import {
   getKeyContext,
   getPentatonicPitchClasses,
   noteNameToPitchClass,
-} from './music-theory.js?v=82';
+} from './music-theory.js?v=83';
 import {
   getDiatonicChords,
   getProgressionPresets,
@@ -22,34 +22,35 @@ import {
   DIFFICULTY_TIERS,
   CHORD_INTERVALS,
   QUALITY_SUFFIX,
-} from './chord-engine.js?v=82';
-import { GuitarAudioEngine } from './audio-engine.js?v=82';
-import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=82';
+} from './chord-engine.js?v=83';
+import { GuitarAudioEngine } from './audio-engine.js?v=83';
+import { DrumEngine, DRUM_GROOVES } from './drum-engine.js?v=83';
 import {
   renderNotationSVG,
   renderClipNotationSVG,
   updateClipNotationPlayhead,
-} from './notation-renderer.js?v=82';
-import { renderFretboardSVG } from './fretboard-renderer.js?v=82';
-import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js?v=82';
-import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=82';
-import { MicPitchDetector } from './mic-tuner.js?v=82';
-import { YouTubeChordStudio } from './youtube-sync.js?v=82';
-import { downloadJamLoopMidi } from './midi-export.js?v=82';
-import { ImprovCoach } from './improv-coach.js?v=82';
-import { CLIP_SCHEMA_ID } from './clip-contract.js?v=82';
-import { StudioTutorial } from './studio-tutorial.js?v=82';
-import { LibraryStudio } from './library-studio.js?v=82';
+} from './notation-renderer.js?v=83';
+import { renderFretboardSVG } from './fretboard-renderer.js?v=83';
+import { FlowAssetManager, FLOW_SLOTS } from './flow-assets.js?v=83';
+import { triggerSingleKeyPrint, triggerPacketPrint } from './print-export.js?v=83';
+import { MicPitchDetector } from './mic-tuner.js?v=83';
+import { YouTubeChordStudio } from './youtube-sync.js?v=83';
+import { downloadJamLoopMidi } from './midi-export.js?v=83';
+import { ImprovCoach } from './improv-coach.js?v=83';
+import { CLIP_SCHEMA_ID } from './clip-contract.js?v=83';
+import { StudioTutorial } from './studio-tutorial.js?v=83';
+import { LibraryStudio } from './library-studio.js?v=83';
 import {
   DRUM_RUDIMENTS,
+  PAS_40_RUDIMENTS,
   PAS_RUDIMENT_FAMILIES,
   buildAudioBufferFromChunks,
   rebarDrumHits,
   transcribeDrumsFromAudioBuffer,
-} from './drum-transcriber.js?v=82';
-import { renderDrumSheetSVG } from './drum-notation-renderer.js?v=82';
-import { renderDrumKitSVG, flashDrumKitPiece } from './drum-kit-svg.js?v=82';
-import { recordDrumPractice, renderDrumAchievements } from './drum-achievements.js?v=82';
+} from './drum-transcriber.js?v=83';
+import { renderDrumSheetSVG } from './drum-notation-renderer.js?v=83';
+import { renderDrumKitSVG, flashDrumKitPiece } from './drum-kit-svg.js?v=83';
+import { recordDrumPractice, renderDrumAchievements } from './drum-achievements.js?v=83';
 
 const state = {
   keyId: 'C',
@@ -3374,7 +3375,11 @@ function initDrumsBetaDialog() {
     if (!kitSvgEl) renderKit();
     if (!sheetMount.children.length) loadRudiment(rudimentSel?.value || DRUM_RUDIMENTS[0]?.id);
     else renderSheet();
-    renderDrumAchievements(achMount, { totalExercises: DRUM_RUDIMENTS.length, activeBpm });
+    renderDrumAchievements(achMount, {
+      totalExercises: DRUM_RUDIMENTS.length,
+      totalRudiments: PAS_40_RUDIMENTS.length,
+      activeBpm,
+    });
     const cachedVid = ytStudio?.videoId || '';
     if (cachedVid && loadDrumYtCache(cachedVid)) {
       drumsLookaheadAutoOff = true;
@@ -3489,13 +3494,18 @@ function initDrumsBetaDialog() {
       stopAudition();
       return;
     }
+    const activePatternId = rudimentSel?.value || DRUM_RUDIMENTS[0]?.id;
+    const activePattern = DRUM_RUDIMENTS.find((r) => r.id === activePatternId);
     const { newlyUnlocked } = recordDrumPractice({
       bpm: activeBpm,
-      exerciseId: rudimentSel?.value || DRUM_RUDIMENTS[0]?.id,
+      exerciseId: activePatternId,
+      exerciseCategory: activePattern?.category || '',
       totalExercises: DRUM_RUDIMENTS.length,
+      totalRudiments: PAS_40_RUDIMENTS.length,
     });
     renderDrumAchievements(achMount, {
       totalExercises: DRUM_RUDIMENTS.length,
+      totalRudiments: PAS_40_RUDIMENTS.length,
       activeBpm,
       justUnlockedIds: newlyUnlocked.map((a) => a.id),
     });
@@ -3528,7 +3538,8 @@ function initDrumsBetaDialog() {
       } = await ytStudio.getOrRequestTabAudioStream({ wantLookahead });
       const ctx = new AudioCtx();
       if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
-      const src = ctx.createMediaStreamSource(stream);
+      const audioOnlyStream = new MediaStream(stream.getAudioTracks());
+      const src = ctx.createMediaStreamSource(audioOnlyStream);
       const proc = ctx.createScriptProcessor(4096, 1, 1);
       const sink = ctx.createGain();
       sink.gain.value = 0;
@@ -3541,8 +3552,8 @@ function initDrumsBetaDialog() {
       proc.connect(sink);
       sink.connect(ctx.destination);
 
-      // Zero-silence audio routing: only attach a speaker branch when Chrome confirms
-      // local tab playback is suppressed (avoids echo AND avoids silencing YouTube).
+      // Zero-silence audio routing: always attach speaker output when local tab audio
+      // is suppressed (or when 4s lookahead requested and browser leaves state undefined).
       let delayNode = null;
       let outGain = null;
       let lookaheadActive = false;
@@ -3563,7 +3574,7 @@ function initDrumsBetaDialog() {
       scanYtBtn.textContent = '⏹ Stop & Save (0:00)';
       if (statusEl) {
         statusEl.textContent = lookaheadActive
-          ? 'Live Drum Scan active (4s Lookahead Buffer) — audio is delayed 4s so upcoming sheet music scrolls ahead!'
+          ? 'Buffering 4s lookahead… audio resumes in 4s'
           : 'Live Drum Scan active (0s live mode) — scanning YouTube audio continuously until you stop.';
       }
 
@@ -3571,6 +3582,14 @@ function initDrumsBetaDialog() {
         if (!ytDrumRec) return;
         const elapsed = (performance.now() - startedAtMs) / 1000;
         scanYtBtn.textContent = `⏹ Stop & Save (${formatElapsed(elapsed)})`;
+        if (ytDrumRec.lookaheadActive && statusEl) {
+          const left = Math.ceil(4 - elapsed);
+          if (left > 0) {
+            statusEl.textContent = `Buffering 4s lookahead… audio resumes in ${left}s`;
+          } else {
+            statusEl.textContent = 'Live Drum Scan active (4s Lookahead) — sheet music is scrolling 4s ahead!';
+          }
+        }
       }, 1000);
 
       let lastTranscribeMs = 0;

@@ -32,6 +32,13 @@ export const ACHIEVEMENT_DEFS = [
     image: null,
     fallbackIcon: '🥁',
   },
+  {
+    id: 'rudiments_master',
+    title: 'Rudiments Master',
+    desc: 'Practice through all 40 PAS drum rudiments.',
+    image: null,
+    fallbackIcon: '🏆',
+  },
 ];
 
 function createEmptyState() {
@@ -39,6 +46,7 @@ function createEmptyState() {
     bpmCounts: {},
     bpmRungs: [],
     completedExercises: [],
+    completedRudiments: [],
     unlocked: {},
   };
 }
@@ -53,6 +61,7 @@ export function loadDrumAchievements() {
       bpmCounts: parsed?.bpmCounts && typeof parsed.bpmCounts === 'object' ? parsed.bpmCounts : {},
       bpmRungs: Array.isArray(parsed?.bpmRungs) ? parsed.bpmRungs : [],
       completedExercises: Array.isArray(parsed?.completedExercises) ? parsed.completedExercises : [],
+      completedRudiments: Array.isArray(parsed?.completedRudiments) ? parsed.completedRudiments : [],
       unlocked: parsed?.unlocked && typeof parsed.unlocked === 'object' ? parsed.unlocked : {},
     };
   } catch {
@@ -77,7 +86,13 @@ function toBpmRung(bpm) {
 /**
  * Record one drum practice run and return { state, newlyUnlocked }.
  */
-export function recordDrumPractice({ bpm, exerciseId, totalExercises = 1 } = {}) {
+export function recordDrumPractice({
+  bpm,
+  exerciseId,
+  exerciseCategory = '',
+  totalExercises = 1,
+  totalRudiments = 40,
+} = {}) {
   const state = loadDrumAchievements();
   const newlyUnlocked = [];
   const now = Date.now();
@@ -110,6 +125,14 @@ export function recordDrumPractice({ bpm, exerciseId, totalExercises = 1 } = {})
     newlyUnlocked.push(ACHIEVEMENT_DEFS[2]);
   }
 
+  if (exerciseId && exerciseCategory === 'rudiment' && !state.completedRudiments.includes(exerciseId)) {
+    state.completedRudiments.push(exerciseId);
+  }
+  if (!state.unlocked.rudiments_master && totalRudiments > 0 && state.completedRudiments.length >= totalRudiments) {
+    state.unlocked.rudiments_master = now;
+    newlyUnlocked.push(ACHIEVEMENT_DEFS[3]);
+  }
+
   saveDrumAchievements(state);
   return { state, newlyUnlocked };
 }
@@ -117,7 +140,12 @@ export function recordDrumPractice({ bpm, exerciseId, totalExercises = 1 } = {})
 /**
  * Render the compact drum achievements strip inside a mount element.
  */
-export function renderDrumAchievements(mountEl, { totalExercises = 1, activeBpm = 112, justUnlockedIds = [] } = {}) {
+export function renderDrumAchievements(mountEl, {
+  totalExercises = 1,
+  totalRudiments = 40,
+  activeBpm = 112,
+  justUnlockedIds = [],
+} = {}) {
   if (!mountEl) return;
   const state = loadDrumAchievements();
   const cleanBpm = Math.max(50, Math.min(180, Math.round(Number(activeBpm) || 112)));
@@ -131,6 +159,7 @@ export function renderDrumAchievements(mountEl, { totalExercises = 1, activeBpm 
     patient_monk: `${Math.min(5, maxSameBpm)}/5`,
     tempo_master: `${state.bpmRungs.length}/${BPM_RUNGS.length}`,
     exercise_master: `${Math.min(totalExercises, state.completedExercises.length)}/${totalExercises}`,
+    rudiments_master: `${Math.min(totalRudiments, state.completedRudiments.length)}/${totalRudiments}`,
   };
 
   mountEl.innerHTML = ACHIEVEMENT_DEFS.map((def) => {

@@ -13,8 +13,8 @@ import {
   formatDisplayNote,
   spellChordRoot,
   spellChordTonesTertian,
-} from './music-theory.js?v=82';
-import { getDiatonicChords, CHORD_INTERVALS, QUALITY_SUFFIX } from './chord-engine.js?v=82';
+} from './music-theory.js?v=83';
+import { getDiatonicChords, CHORD_INTERVALS, QUALITY_SUFFIX } from './chord-engine.js?v=83';
 
 /**
  * Backtested ITU-R BS.1770 momentary loudness (LUFS) & harmonic tonalness thresholds (TODO #16).
@@ -775,7 +775,7 @@ export function computeAccompanimentSpectrum(midMag, sideMag, sampleRate, fftSiz
 }
 
 /**
- * Pure-JS Sparse-Kernel Constant-Q Transform (CQT) + Harmonic Change Detection Function (HCDF) (?v=82).
+ * Pure-JS Sparse-Kernel Constant-Q Transform (CQT) + Harmonic Change Detection Function (HCDF) (?v=83).
  *
  * Why this beats uniform 8192-point FFT bins (5.38 Hz/bin @ 44.1 kHz):
  * - Bass semitones E1 (41.20 Hz) and F1 (43.65 Hz) are < 0.5 FFT bins apart, causing Hann main-lobe overlap.
