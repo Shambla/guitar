@@ -940,7 +940,13 @@
         <div class="drums-beta-control-group">
           <input type="file" id="input-drums-audio-file" accept="audio/*" hidden />
           <button type="button" id="btn-drums-scan-file" class="jam-btn" title="Select a local audio file to transcribe Kick, Snare &amp; Hi-Hat onto drum sheet music">📂 Scan Audio to Sheet</button>
-          <button type="button" id="btn-drums-scan-yt" class="tool-btn drums-yt-scan-btn" title="Record up to 10 seconds of live YouTube tab audio and transcribe Kick, Snare &amp; Hi-Hat onto drum sheet music">🎧 Scan YouTube Tab (10s)</button>
+          <button type="button" id="btn-drums-scan-yt" class="tool-btn drums-yt-scan-btn" title="Continuously scan live YouTube tab audio into scrolling drum sheet music (no 10s limit)">🎧 Live Drum Scan</button>
+          <label class="yt-lookahead-toggle drums-lookahead-toggle" id="wrap-drums-lookahead" title="Buffer 4s of YouTube audio before your speakers so upcoming drum sheet music scrolls ahead of what you hear. Auto-turns OFF on a 2nd listen when this song's drums are cached so video and sheet music line up.">
+            <input type="checkbox" id="chk-drums-lookahead-4s" checked />
+            <span class="yt-lookahead-switch" aria-hidden="true"></span>
+            <span class="yt-lookahead-text">4s Lookahead</span>
+          </label>
+          <button type="button" id="btn-drums-yt-sync" class="tool-btn drums-yt-sync-btn" hidden title="Replay the YouTube video at 0s audio delay with your captured drum sheet music scrolling in sync">▶ Sync 2nd Listen</button>
         </div>
         <label class="drums-beta-control-group">
           <span class="drums-beta-label">Training / Rudiment</span>
@@ -973,6 +979,7 @@
       </div>
       <div id="drums-rudiment-meta" class="drums-rudiment-meta" hidden></div>
       <div id="drums-kit-mount" class="drums-kit-mount"></div>
+      <div id="drums-achievements-mount" class="drums-achievements-mount" aria-label="Drum practice achievements"></div>
       <div class="drums-kit-hint">Tap any drum/cymbal to play · Keys while open: <code>Space</code>/<code>B</code> Kick · <code>F</code>/<code>J</code> Snare · <code>H</code> Hi-Hat · <code>R</code> Ride · <code>C</code> Crash · <code>T</code>/<code>Y</code>/<code>G</code> Toms</div>
       <div id="drums-sheet-mount" class="drums-sheet-mount"></div>
     </div>
