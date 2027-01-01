@@ -1,5 +1,31 @@
 [
   {
+    "action": "sell",
+    "symbol": "HEX/DAI",
+    "quantity": 100.0,
+    "price": 0.0010733657989264397,
+    "source": "PulseChain DeFi",
+    "note": "PulseChain DeFi signal (execution via pulsechain_trader)",
+    "timestamp": "2027-01-01T17:18:20.609251Z",
+    "received_at": "2027-01-01T17:18:20.609661Z",
+    "id": "2027-01-01T17:18:20.609661Z-HEX/DAI-sell"
+  },
+  {
+    "action": "sell",
+    "symbol": "HEX/DAI",
+    "quantity": 100.0,
+    "price": 0.0010733657989264397,
+    "source": "python_pulse_hex_dai",
+    "note": "pulse: chart exit_long → PulseChain spot sell → DAI (HEX/DAI) | branch=pulse_long_exit",
+    "timestamp": "2027-01-01T16:00:00",
+    "received_at": "2027-01-01T17:18:20.580373Z",
+    "id": "2027-01-01T17:18:20.580373Z-HEX/DAI-sell",
+    "branch": "pulse_long_exit",
+    "exchange": "pulsechain",
+    "event_id": "50968253-a404-4d59-a113-da28700df134",
+    "bus_ts": "2027-01-01T17:18:20.568403Z"
+  },
+  {
     "action": "buy",
     "symbol": "PRVX/DAI",
     "quantity": 100.0,
