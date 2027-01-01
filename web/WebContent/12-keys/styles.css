@@ -3272,6 +3272,75 @@ body.has-chords-fullscreen {
   user-select: none;
 }
 
+.drums-achievements-mount {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 4px 0;
+}
+
+.drum-ach-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  opacity: 0.68;
+  transition: opacity 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.drum-ach-card.is-unlocked {
+  opacity: 1;
+  border-color: rgba(245, 198, 92, 0.8);
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(66, 48, 14, 0.55));
+}
+
+.drum-ach-card.is-just-unlocked {
+  transform: scale(1.05);
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.5);
+}
+
+.drum-ach-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  flex-shrink: 0;
+}
+
+.drum-ach-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.drum-ach-emoji {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.drum-ach-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.15;
+}
+
+.drum-ach-progress {
+  font-size: 0.64rem;
+  color: #fbbf24;
+  line-height: 1.15;
+}
+
 .drums-kit-hint {
   font-size: 0.72rem;
   color: var(--text-muted);
@@ -3283,6 +3352,22 @@ body.has-chords-fullscreen {
   border-color: rgba(248, 113, 113, 0.85);
   color: #fecaca;
   animation: ytShareRingPulse 1.6s ease-in-out infinite;
+}
+
+.drums-lookahead-toggle {
+  margin-left: 4px;
+}
+
+.drums-yt-sync-btn.is-syncing {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.85);
+  color: #d1fae5;
+}
+
+.drums-sheet-mount {
+  max-height: 320px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
 }
 
 .drum-kit-rug {
@@ -3388,6 +3473,83 @@ body.has-chords-fullscreen {
   stroke-width: 1.2;
 }
 
+.drums-kit-photo-svg {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #111214;
+}
+
+.drum-kit-photo {
+  pointer-events: none;
+  user-select: none;
+}
+
+.drum-pad-hit {
+  fill: rgba(255, 255, 255, 0.001);
+  stroke: transparent;
+  stroke-width: 3;
+  transition: stroke 120ms ease, fill 120ms ease;
+}
+
+.drum-pad:hover .drum-pad-hit,
+.drum-pad:focus-visible .drum-pad-hit {
+  stroke: var(--pad-accent, #fbbf24);
+  stroke-width: 3.5;
+  fill: rgba(251, 191, 36, 0.06);
+}
+
+.drum-pad-flash {
+  opacity: 0;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 90ms ease-out, transform 120ms ease-out;
+}
+
+.drum-pad.is-hit .drum-pad-flash {
+  opacity: var(--hit-opacity, 0.85);
+}
+
+.drum-pad.is-hit .drum-pad-ripple {
+  opacity: var(--hit-opacity, 0.9);
+  stroke-width: var(--hit-stroke, 5px);
+  transform: scale(var(--hit-scale, 1.14));
+  filter: drop-shadow(0 0 var(--hit-glow, 22px) var(--pad-accent, #fbbf24));
+}
+
+.drum-pad.is-hit.is-vel-soft {
+  transform: scale(0.992);
+}
+
+.drum-pad.is-hit.is-vel-med {
+  transform: scale(0.98);
+}
+
+.drum-pad.is-hit.is-vel-hard {
+  transform: scale(0.965);
+}
+
+.drum-pad.drum-kind-cymbal.is-hit {
+  transform: scale(0.97) rotate(1.6deg);
+}
+
+.drum-pad.drum-kind-cymbal.is-hit.is-vel-hard {
+  transform: scale(0.955) rotate(2.6deg);
+}
+
+.drums-kit-photo-svg .drum-label-pill {
+  fill: rgba(15, 16, 20, 0.8);
+  stroke: rgba(251, 191, 36, 0.36);
+  stroke-width: 1.5;
+}
+
+.drums-kit-photo-svg .drum-label-text {
+  fill: #fef3c7;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
 .drum-label-pill {
   fill: rgba(15, 23, 42, 0.84);
   stroke: rgba(148, 163, 184, 0.42);
@@ -3405,7 +3567,84 @@ body.has-chords-fullscreen {
   transform: scale(0.97) rotate(1.6deg);
 }
 
-[data-theme="print"] .drum-label-pill {
+[data-theme="print"] .drums-kit-photo-svg {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #111214;
+}
+
+.drum-kit-photo {
+  pointer-events: none;
+  user-select: none;
+}
+
+.drum-pad-hit {
+  fill: rgba(255, 255, 255, 0.001);
+  stroke: transparent;
+  stroke-width: 3;
+  transition: stroke 120ms ease, fill 120ms ease;
+}
+
+.drum-pad:hover .drum-pad-hit,
+.drum-pad:focus-visible .drum-pad-hit {
+  stroke: var(--pad-accent, #fbbf24);
+  stroke-width: 3.5;
+  fill: rgba(251, 191, 36, 0.06);
+}
+
+.drum-pad-flash {
+  opacity: 0;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 90ms ease-out, transform 120ms ease-out;
+}
+
+.drum-pad.is-hit .drum-pad-flash {
+  opacity: var(--hit-opacity, 0.85);
+}
+
+.drum-pad.is-hit .drum-pad-ripple {
+  opacity: var(--hit-opacity, 0.9);
+  stroke-width: var(--hit-stroke, 5px);
+  transform: scale(var(--hit-scale, 1.14));
+  filter: drop-shadow(0 0 var(--hit-glow, 22px) var(--pad-accent, #fbbf24));
+}
+
+.drum-pad.is-hit.is-vel-soft {
+  transform: scale(0.992);
+}
+
+.drum-pad.is-hit.is-vel-med {
+  transform: scale(0.98);
+}
+
+.drum-pad.is-hit.is-vel-hard {
+  transform: scale(0.965);
+}
+
+.drum-pad.drum-kind-cymbal.is-hit {
+  transform: scale(0.97) rotate(1.6deg);
+}
+
+.drum-pad.drum-kind-cymbal.is-hit.is-vel-hard {
+  transform: scale(0.955) rotate(2.6deg);
+}
+
+.drums-kit-photo-svg .drum-label-pill {
+  fill: rgba(15, 16, 20, 0.8);
+  stroke: rgba(251, 191, 36, 0.36);
+  stroke-width: 1.5;
+}
+
+.drums-kit-photo-svg .drum-label-text {
+  fill: #fef3c7;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.drum-label-pill {
   fill: #f8fafc;
   stroke: #475569;
 }

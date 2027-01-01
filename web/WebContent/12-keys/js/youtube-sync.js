@@ -4438,13 +4438,28 @@ export class YouTubeChordStudio {
     }
   }
 
-  async getOrRequestTabAudioStream() {
+  async getOrRequestTabAudioStream({ wantLookahead = false } = {}) {
+    const getYtTime = () => {
+      if (typeof this.getCurrentTime === 'function') {
+        const t = Number(this.getCurrentTime());
+        return Number.isFinite(t) ? t : null;
+      }
+      if (typeof this.ytPlayer?.getCurrentTime === 'function') {
+        const t = Number(this.ytPlayer.getCurrentTime());
+        return Number.isFinite(t) ? t : null;
+      }
+      return null;
+    };
     if (this.hasActiveTabCapture()) {
       return {
         stream: this.tabStream,
         ownsStream: false,
+        videoId: this.videoId || '',
         videoTitle: this.videoMeta?.title || '',
         bpmHint: Number(this.analysis?.bpm) || null,
+        suppressedLocal: Boolean(this.tabStreamSuppressedLocal),
+        alreadyRoutedToSpeakers: Boolean(this.tabOutGain),
+        getYtTime,
       };
     }
     if (!navigator.mediaDevices?.getDisplayMedia) {
@@ -4455,7 +4470,7 @@ export class YouTubeChordStudio {
       stream = await navigator.mediaDevices.getDisplayMedia({
         video: true,
         audio: {
-          suppressLocalAudioPlayback: false,
+          suppressLocalAudioPlayback: Boolean(wantLookahead),
           echoCancellation: false,
           noiseSuppression: false,
           autoGainControl: false,
@@ -4480,11 +4495,16 @@ export class YouTubeChordStudio {
       stream.getTracks?.().forEach((t) => t.stop());
       throw new Error('No audio track received — turn ON “Also share tab audio” before clicking Share.');
     }
+    const suppressedLocal = Boolean(audioTracks[0]?.getSettings?.().suppressLocalAudioPlayback);
     return {
       stream,
       ownsStream: true,
+      videoId: this.videoId || '',
       videoTitle: this.videoMeta?.title || '',
       bpmHint: Number(this.analysis?.bpm) || null,
+      suppressedLocal,
+      alreadyRoutedToSpeakers: false,
+      getYtTime,
     };
   }
 

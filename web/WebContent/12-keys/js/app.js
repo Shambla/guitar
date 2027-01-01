@@ -49,6 +49,7 @@ import {
 } from './drum-transcriber.js?v=81';
 import { renderDrumSheetSVG } from './drum-notation-renderer.js?v=81';
 import { renderDrumKitSVG, flashDrumKitPiece } from './drum-kit-svg.js?v=81';
+import { recordDrumPractice, renderDrumAchievements } from './drum-achievements.js?v=81';
 
 const state = {
   keyId: 'C',
@@ -2966,6 +2967,9 @@ function initDrumsBetaDialog() {
   const fileInput = document.getElementById('input-drums-audio-file');
   const scanBtn = document.getElementById('btn-drums-scan-file');
   const scanYtBtn = document.getElementById('btn-drums-scan-yt');
+  const lookaheadChk = document.getElementById('chk-drums-lookahead-4s');
+  const lookaheadWrap = document.getElementById('wrap-drums-lookahead');
+  const syncYtBtn = document.getElementById('btn-drums-yt-sync');
   const rudimentSel = document.getElementById('select-drums-rudiment');
   const timeSigSel = document.getElementById('select-drums-timesig');
   const bpmInput = document.getElementById('input-drums-bpm');
@@ -2975,8 +2979,47 @@ function initDrumsBetaDialog() {
   const statusEl = document.getElementById('drums-beta-status');
   const metaEl = document.getElementById('drums-rudiment-meta');
   const kitMount = document.getElementById('drums-kit-mount');
+  const achMount = document.getElementById('drums-achievements-mount');
   const sheetMount = document.getElementById('drums-sheet-mount');
   if (!dlg || !openBtn || !sheetMount) return;
+
+  const DRUM_LOOKAHEAD_PREF_KEY = '12keys_drums_lookahead_4s';
+  const DRUM_YT_CACHE_PREFIX = '12keys_drum_yt_cache_v1_';
+  let drumsLookaheadPref = true;
+  try {
+    const saved = localStorage.getItem(DRUM_LOOKAHEAD_PREF_KEY);
+    if (saved === 'false') drumsLookaheadPref = false;
+  } catch { /* ignore */ }
+  let drumsLookaheadAutoOff = false;
+
+  const updateLookaheadUI = () => {
+    const active = !drumsLookaheadAutoOff && drumsLookaheadPref;
+    if (lookaheadChk) lookaheadChk.checked = active;
+    if (lookaheadWrap) {
+      lookaheadWrap.classList?.toggle?.('is-auto-off', drumsLookaheadAutoOff);
+      const lbl = lookaheadWrap.querySelector?.('.yt-lookahead-text');
+      if (lbl) lbl.textContent = drumsLookaheadAutoOff ? '4s Lookahead (Cached · 0s)' : '4s Lookahead';
+    }
+  };
+  updateLookaheadUI();
+
+  const saveDrumYtCache = (videoId, payload) => {
+    if (!videoId) return;
+    try {
+      localStorage.setItem(`${DRUM_YT_CACHE_PREFIX}${videoId}`, JSON.stringify({ ...payload, videoId, savedAt: Date.now() }));
+    } catch { /* ignore quota errors */ }
+  };
+  const loadDrumYtCache = (videoId) => {
+    if (!videoId) return null;
+    try {
+      const raw = localStorage.getItem(`${DRUM_YT_CACHE_PREFIX}${videoId}`);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed?.bars) && parsed.bars.length ? parsed : null;
+    } catch {
+      return null;
+    }
+  };
 
   let activeBars = DRUM_RUDIMENTS[0]?.bars || [];
   let activeTitle = DRUM_RUDIMENTS[0]?.label || 'Basic Rock 8th';
@@ -2985,19 +3028,138 @@ function initDrumsBetaDialog() {
   let activeStepsPerBar = DRUM_RUDIMENTS[0]?.stepsPerBar || 16;
   let activeTimeSig = DRUM_RUDIMENTS[0]?.timeSig || '4/4';
   let activeBeatGroups = null;
+  let activeFirstBeatSec = 0;
+  let activeSyncStartSec = 0;
   let lastScanData = null;
   let isAuditioning = false;
   let leftHanded = false;
   let kitSvgEl = null;
   let ytDrumRec = null;
+  let ytDrumSyncRaf = null;
+  let ytDrumSyncLastKey = '';
+
+  const formatElapsed = (sec) => {
+    const s = Math.max(0, Math.floor(sec));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
+
+  const scrollActiveSheetBarIntoView = (barNum) => {
+    if (!sheetMount || barNum < 0) return;
+    const perLine = activeBars.length <= 2 ? Math.max(1, activeBars.length) : 4;
+    const sysIdx = Math.floor(barNum / perLine);
+    const totalSys = Math.max(1, Math.ceil(activeBars.length / perLine));
+    if (totalSys <= 1) return;
+    const maxScroll = Math.max(0, sheetMount.scrollHeight - sheetMount.clientHeight);
+    if (maxScroll <= 0) return;
+    const target = Math.max(0, Math.min(maxScroll, (sysIdx / totalSys) * sheetMount.scrollHeight - 40));
+    sheetMount.scrollTop = target;
+  };
+
+  const flashHitsAtBarStep = (barNum, step) => {
+    if (!kitSvgEl) return;
+    const bar = activeBars[barNum];
+    if (!bar) return;
+    const hits = Array.isArray(bar)
+      ? bar.filter((h) => h && h.step === step)
+      : (Array.isArray(bar.hits) ? bar.hits.filter((h) => h && h.step === step) : []);
+    hits.forEach((h) => {
+      const voice = h.v || h.voice;
+      if (!voice) return;
+      const vel = h.accent ? 118 : (h.ghost ? 42 : 92);
+      flashDrumKitPiece(kitSvgEl, voice, 180, vel);
+    });
+  };
+
+  const stopYtDrumSync = () => {
+    if (ytDrumSyncRaf) {
+      cancelAnimationFrame(ytDrumSyncRaf);
+      ytDrumSyncRaf = null;
+    }
+    ytDrumSyncLastKey = '';
+    if (syncYtBtn) {
+      syncYtBtn.classList.remove('is-syncing');
+      syncYtBtn.textContent = '▶ Sync 2nd Listen';
+    }
+  };
+
+  const startYtDrumSync = () => {
+    stopAudition();
+    stopYtDrumScan(false);
+    const cachedVid = ytStudio?.videoId || '';
+    const cached = cachedVid ? loadDrumYtCache(cachedVid) : null;
+    if (cached && (!lastScanData || lastScanData.videoId !== cachedVid)) {
+      activeBars = cached.bars;
+      activeTitle = `${cached.videoTitle || 'YouTube Tab'} (Synced · ${cached.timeSig || '4/4'})`;
+      activeSticking = [];
+      activeStepsPerBar = cached.stepsPerBar || 16;
+      activeTimeSig = cached.timeSig || '4/4';
+      activeBeatGroups = cached.beatGroups || null;
+      activeFirstBeatSec = Number(cached.firstBeatSec) || 0;
+      activeSyncStartSec = Number(cached.startYtSec) || 0;
+      setBpmUI(cached.bpm || 120);
+      lastScanData = { ...cached, sourceLabel: cached.videoTitle || 'YouTube Tab' };
+    }
+    if (!activeBars.length) return;
+    drumsLookaheadAutoOff = true;
+    updateLookaheadUI();
+    if (syncYtBtn) {
+      syncYtBtn.classList.add('is-syncing');
+      syncYtBtn.textContent = '⏹ Stop Sync';
+    }
+    if (statusEl) statusEl.textContent = 'Synced 2nd Listen (0s delay) — play the YouTube video to follow scrolling drum sheet music in sync!';
+    const tick = () => {
+      if (!syncYtBtn?.classList.contains('is-syncing')) return;
+      const ytTime = typeof ytStudio?.getCurrentTime === 'function' ? Number(ytStudio.getCurrentTime()) : NaN;
+      if (Number.isFinite(ytTime) && activeBars.length) {
+        const barSec = (60 / activeBpm) * (activeStepsPerBar / 4);
+        const stepSec = barSec / activeStepsPerBar;
+        const elapsed = ytTime - (activeSyncStartSec || 0) - (activeFirstBeatSec || 0);
+        if (elapsed >= 0 && stepSec > 0) {
+          const totalStep = Math.floor(elapsed / stepSec);
+          const barNum = Math.floor(totalStep / activeStepsPerBar);
+          const step = totalStep % activeStepsPerBar;
+          if (barNum >= 0 && barNum < activeBars.length) {
+            const key = `${barNum}:${step}`;
+            if (key !== ytDrumSyncLastKey) {
+              ytDrumSyncLastKey = key;
+              renderSheet(barNum, step);
+              scrollActiveSheetBarIntoView(barNum);
+              flashHitsAtBarStep(barNum, step);
+            }
+          }
+        }
+      }
+      ytDrumSyncRaf = requestAnimationFrame(tick);
+    };
+    ytDrumSyncRaf = requestAnimationFrame(tick);
+  };
+
+  lookaheadChk?.addEventListener('change', () => {
+    drumsLookaheadPref = Boolean(lookaheadChk.checked);
+    drumsLookaheadAutoOff = false;
+    try { localStorage.setItem(DRUM_LOOKAHEAD_PREF_KEY, String(drumsLookaheadPref)); } catch { /* ignore */ }
+    updateLookaheadUI();
+    if (ytDrumRec?.delayNode && ytDrumRec?.ctx) {
+      ytDrumRec.lookaheadActive = drumsLookaheadPref;
+      ytDrumRec.delayNode.delayTime.setTargetAtTime(drumsLookaheadPref ? 4.0 : 0.0, ytDrumRec.ctx.currentTime, 0.025);
+    }
+  });
+  syncYtBtn?.addEventListener('click', () => {
+    if (syncYtBtn.classList.contains('is-syncing')) stopYtDrumSync();
+    else startYtDrumSync();
+  });
 
   const stopYtDrumScan = (transcribe = false) => {
     if (!ytDrumRec) return;
     const rec = ytDrumRec;
     ytDrumRec = null;
     if (rec.timer) clearInterval(rec.timer);
+    if (rec.transcribeTimer) clearInterval(rec.transcribeTimer);
     if (rec.autoStop) clearTimeout(rec.autoStop);
+    if (rec.rafId) cancelAnimationFrame(rec.rafId);
     try { rec.proc?.disconnect?.(); } catch { /* ignore */ }
+    try { rec.delayNode?.disconnect?.(); } catch { /* ignore */ }
+    try { rec.outGain?.disconnect?.(); } catch { /* ignore */ }
     try { rec.src?.disconnect?.(); } catch { /* ignore */ }
     try { rec.sink?.disconnect?.(); } catch { /* ignore */ }
     rec.ctx?.close?.().catch?.(() => {});
@@ -3006,7 +3168,7 @@ function initDrumsBetaDialog() {
     }
     if (scanYtBtn) {
       scanYtBtn.classList.remove('is-recording');
-      scanYtBtn.textContent = '🎧 Scan YouTube Tab (10s)';
+      scanYtBtn.textContent = '🎧 Live Drum Scan';
     }
     if (!transcribe) return;
     const audioBuf = buildAudioBufferFromChunks(rec.chunks, rec.sampleRate);
@@ -3015,17 +3177,21 @@ function initDrumsBetaDialog() {
       return;
     }
     const res = transcribeDrumsFromAudioBuffer(audioBuf, {
-      maxBars: 8,
+      maxBars: 256,
       bpm: rec.bpmHint || undefined,
       timeSig: timeSigSel?.value || 'auto',
     });
+    activeFirstBeatSec = res.firstBeatSec || 0;
+    activeSyncStartSec = Number.isFinite(rec.startYtSec) ? rec.startYtSec : 0;
     lastScanData = {
-      sourceLabel: 'YouTube Tab',
+      videoId: rec.videoId || '',
+      sourceLabel: rec.videoTitle || 'YouTube Tab',
       rawHits: res.rawHits || [],
       bpm: res.bpm || rec.bpmHint || 120,
-      firstBeatSec: res.firstBeatSec || 0,
+      firstBeatSec: activeFirstBeatSec,
+      startYtSec: activeSyncStartSec,
       duration: res.duration || audioBuf.duration || 0,
-      maxBars: 8,
+      maxBars: 256,
       detectedTimeSig: res.detectedTimeSig || '4/4',
     };
     activeBars = res.bars || [];
@@ -3036,12 +3202,29 @@ function initDrumsBetaDialog() {
     activeBeatGroups = res.beatGroups || null;
     renderRudimentMeta(null);
     setBpmUI(res.bpm || rec.bpmHint || 120);
+    if (rec.videoId && activeBars.length) {
+      saveDrumYtCache(rec.videoId, {
+        videoTitle: rec.videoTitle || 'YouTube Tab',
+        bars: activeBars,
+        rawHits: res.rawHits || [],
+        bpm: activeBpm,
+        firstBeatSec: activeFirstBeatSec,
+        startYtSec: activeSyncStartSec,
+        timeSig: activeTimeSig,
+        stepsPerBar: activeStepsPerBar,
+        beatGroups: activeBeatGroups,
+        duration: lastScanData.duration,
+      });
+      drumsLookaheadAutoOff = true;
+      updateLookaheadUI();
+      if (syncYtBtn) syncYtBtn.hidden = false;
+    }
     const s = res.stats || {};
     const accentTag = (s.accentCount || 0) > 0 ? ` · Accents: ${s.accentCount}` : '';
     const ghostTag = (s.ghostCount || 0) > 0 ? ` · Ghosts: ${s.ghostCount}` : '';
     const sparseHint = (s.totalHits || 0) < 4
       ? ' — Few clear transients detected; try capturing a louder drum groove or switching to a rudiment sheet.'
-      : ' · Click ▶ Audition to hear & watch the kit!';
+      : (rec.videoId ? ' · Saved! Click ▶ Sync 2nd Listen for 0s-delay playback.' : ' · Click ▶ Audition to hear & watch the kit!');
     if (statusEl) {
       statusEl.textContent = `Transcribed ${s.barCount || 0} bar(s) in ${activeTimeSig} at ${activeBpm} BPM · Kick: ${s.kickCount || 0} · Snare: ${s.snareCount || 0} · Hi-Hat: ${s.hhCount || 0}${accentTag}${ghostTag}${sparseHint}`;
     }
@@ -3191,6 +3374,13 @@ function initDrumsBetaDialog() {
     if (!kitSvgEl) renderKit();
     if (!sheetMount.children.length) loadRudiment(rudimentSel?.value || DRUM_RUDIMENTS[0]?.id);
     else renderSheet();
+    renderDrumAchievements(achMount, { totalExercises: DRUM_RUDIMENTS.length, activeBpm });
+    const cachedVid = ytStudio?.videoId || '';
+    if (cachedVid && loadDrumYtCache(cachedVid)) {
+      drumsLookaheadAutoOff = true;
+      updateLookaheadUI();
+      if (syncYtBtn) syncYtBtn.hidden = false;
+    }
   });
 
   leftyBtn?.addEventListener('click', () => {
@@ -3295,7 +3485,23 @@ function initDrumsBetaDialog() {
         }
       },
     });
-    if (!started) stopAudition();
+    if (!started) {
+      stopAudition();
+      return;
+    }
+    const { newlyUnlocked } = recordDrumPractice({
+      bpm: activeBpm,
+      exerciseId: rudimentSel?.value || DRUM_RUDIMENTS[0]?.id,
+      totalExercises: DRUM_RUDIMENTS.length,
+    });
+    renderDrumAchievements(achMount, {
+      totalExercises: DRUM_RUDIMENTS.length,
+      activeBpm,
+      justUnlockedIds: newlyUnlocked.map((a) => a.id),
+    });
+    if (newlyUnlocked.length && statusEl) {
+      statusEl.textContent = `Achievement unlocked: ${newlyUnlocked.map((a) => a.title).join(', ')}!`;
+    }
   });
 
   scanYtBtn?.addEventListener('click', async () => {
@@ -3304,6 +3510,7 @@ function initDrumsBetaDialog() {
       return;
     }
     stopAudition();
+    stopYtDrumSync();
     if (!ytStudio?.getOrRequestTabAudioStream) {
       if (statusEl) statusEl.textContent = 'YouTube Tab audio capture is unavailable right now.';
       return;
@@ -3313,8 +3520,12 @@ function initDrumsBetaDialog() {
       if (statusEl) statusEl.textContent = 'Web Audio API is unavailable in this browser.';
       return;
     }
+    const wantLookahead = Boolean(lookaheadChk?.checked && !drumsLookaheadAutoOff);
     try {
-      const { stream, ownsStream, videoTitle, bpmHint } = await ytStudio.getOrRequestTabAudioStream();
+      const {
+        stream, ownsStream, videoId, videoTitle, bpmHint,
+        suppressedLocal, alreadyRoutedToSpeakers, getYtTime,
+      } = await ytStudio.getOrRequestTabAudioStream({ wantLookahead });
       const ctx = new AudioCtx();
       if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
       const src = ctx.createMediaStreamSource(stream);
@@ -3330,20 +3541,107 @@ function initDrumsBetaDialog() {
       proc.connect(sink);
       sink.connect(ctx.destination);
 
-      let remaining = 10;
+      // Zero-silence audio routing: only attach a speaker branch when Chrome confirms
+      // local tab playback is suppressed (avoids echo AND avoids silencing YouTube).
+      let delayNode = null;
+      let outGain = null;
+      let lookaheadActive = false;
+      if (suppressedLocal && !alreadyRoutedToSpeakers && typeof ctx.createDelay === 'function') {
+        delayNode = ctx.createDelay(5.0);
+        delayNode.delayTime.value = wantLookahead ? 4.0 : 0.0;
+        outGain = ctx.createGain();
+        outGain.gain.value = 1.0;
+        src.connect(delayNode);
+        delayNode.connect(outGain);
+        outGain.connect(ctx.destination);
+        lookaheadActive = wantLookahead;
+      }
+
+      const startedAtMs = performance.now();
+      const startYtSec = typeof getYtTime === 'function' ? (getYtTime() ?? 0) : 0;
       scanYtBtn.classList.add('is-recording');
-      scanYtBtn.textContent = `⏹ Stop & Transcribe (${remaining}s)`;
-      if (statusEl) statusEl.textContent = `Recording YouTube Tab audio (${remaining}s left)… let the groove play!`;
+      scanYtBtn.textContent = '⏹ Stop & Save (0:00)';
+      if (statusEl) {
+        statusEl.textContent = lookaheadActive
+          ? 'Live Drum Scan active (4s Lookahead Buffer) — audio is delayed 4s so upcoming sheet music scrolls ahead!'
+          : 'Live Drum Scan active (0s live mode) — scanning YouTube audio continuously until you stop.';
+      }
 
       const timer = setInterval(() => {
-        remaining -= 1;
-        if (remaining > 0) {
-          scanYtBtn.textContent = `⏹ Stop & Transcribe (${remaining}s)`;
-          if (statusEl) statusEl.textContent = `Recording YouTube Tab audio (${remaining}s left)… let the groove play!`;
-        }
+        if (!ytDrumRec) return;
+        const elapsed = (performance.now() - startedAtMs) / 1000;
+        scanYtBtn.textContent = `⏹ Stop & Save (${formatElapsed(elapsed)})`;
       }, 1000);
-      const autoStop = setTimeout(() => stopYtDrumScan(true), 10000);
-      ytDrumRec = { ctx, src, proc, sink, stream, ownsStream, chunks, sampleRate: ctx.sampleRate, videoTitle, bpmHint, timer, autoStop };
+
+      let lastTranscribeMs = 0;
+      let isTranscribing = false;
+      const transcribeTimer = setInterval(() => {
+        if (!ytDrumRec || isTranscribing) return;
+        const totalSamples = chunks.reduce((s, c) => s + c.length, 0);
+        const durSec = totalSamples / Math.max(1, ctx.sampleRate);
+        if (durSec < 2.0) return;
+        if (performance.now() - lastTranscribeMs < 1400) return;
+        isTranscribing = true;
+        const t0 = performance.now();
+        try {
+          const audioBuf = buildAudioBufferFromChunks(chunks, ctx.sampleRate);
+          if (audioBuf && audioBuf.duration >= 2.0) {
+            const res = transcribeDrumsFromAudioBuffer(audioBuf, {
+              maxBars: 256,
+              bpm: bpmHint || undefined,
+              timeSig: timeSigSel?.value || 'auto',
+            });
+            activeBars = res.bars || [];
+            activeTitle = `${videoTitle || 'YouTube Tab'} (Live Scan · ${res.timeSig || '4/4'})`;
+            activeSticking = [];
+            activeStepsPerBar = res.stepsPerBar || 16;
+            activeTimeSig = res.timeSig || '4/4';
+            activeBeatGroups = res.beatGroups || null;
+            activeFirstBeatSec = res.firstBeatSec || 0;
+            activeSyncStartSec = startYtSec;
+            setBpmUI(res.bpm || bpmHint || 120);
+          }
+        } catch { /* ignore partial frame errors */ }
+        const dt = performance.now() - t0;
+        lastTranscribeMs = performance.now() + (dt > 250 ? 1500 : 0);
+        isTranscribing = false;
+      }, 1500);
+
+      let lastPlayheadKey = '';
+      const tick = () => {
+        if (!ytDrumRec) return;
+        const rec = ytDrumRec;
+        const heardSec = Math.max(0, (performance.now() - rec.startedAtMs) / 1000 - (rec.lookaheadActive ? 4.0 : 0.0));
+        if (activeBars.length) {
+          const barSec = (60 / activeBpm) * (activeStepsPerBar / 4);
+          const stepSec = barSec / activeStepsPerBar;
+          const elapsed = heardSec - (activeFirstBeatSec || 0);
+          if (elapsed >= 0 && stepSec > 0) {
+            const totalStep = Math.floor(elapsed / stepSec);
+            const barNum = Math.floor(totalStep / activeStepsPerBar);
+            const step = totalStep % activeStepsPerBar;
+            if (barNum >= 0 && barNum < activeBars.length) {
+              const key = `${barNum}:${step}`;
+              if (key !== lastPlayheadKey) {
+                lastPlayheadKey = key;
+                renderSheet(barNum, step);
+                scrollActiveSheetBarIntoView(barNum);
+                flashHitsAtBarStep(barNum, step);
+              }
+            }
+          }
+        }
+        rec.rafId = requestAnimationFrame(tick);
+      };
+
+      const autoStop = setTimeout(() => stopYtDrumScan(true), 600000);
+      ytDrumRec = {
+        ctx, src, proc, sink, delayNode, outGain, stream, ownsStream,
+        chunks, sampleRate: ctx.sampleRate, videoId, videoTitle, bpmHint,
+        startYtSec, startedAtMs, lookaheadActive,
+        timer, transcribeTimer, autoStop, rafId: null,
+      };
+      ytDrumRec.rafId = requestAnimationFrame(tick);
     } catch (err) {
       if (statusEl) statusEl.textContent = `YouTube Tab scan cancelled: ${err?.message || 'Unknown error'}`;
     }

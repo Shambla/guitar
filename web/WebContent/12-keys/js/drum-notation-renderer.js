@@ -147,7 +147,7 @@ export function renderDrumSheetSVG(bars, options = {}) {
   const clefWidth = 62;
   const staffHeight = 40; // 5 lines, 10px spacing
   const lineGap = 10;
-  const topPad = title || bpm || hasSticking ? 60 : 42;
+  const topPad = (title || bpm) && hasSticking ? 74 : (title || bpm || hasSticking ? 60 : 42);
   const systemGap = 122;
   const viewH = topPad + systemCount * systemGap + 20;
   const usableW = viewW - leftMargin - rightMargin - clefWidth;
@@ -184,14 +184,15 @@ export function renderDrumSheetSVG(bars, options = {}) {
     }, `♩ = ${Math.round(Number(bpm))}`);
   }
   if (hasSticking) {
-    const hasBpm = Number.isFinite(Number(bpm)) && Number(bpm) > 0;
-    const lx = hasBpm && title ? viewW - rightMargin - 196 : viewW - rightMargin - 122;
-    addRaw('rect', { x: lx, y: 12, width: 16, height: 14, rx: 4, class: 'drum-sticking-pill', 'data-hand': 'R' });
-    addRaw('text', { x: lx + 8, y: 23, 'text-anchor': 'middle', 'data-hand': 'R', class: 'drum-hand-legend-text' }, 'R');
-    addRaw('text', { x: lx + 21, y: 23, class: 'drum-hand-legend-label' }, 'Right');
-    addRaw('rect', { x: lx + 60, y: 12, width: 16, height: 14, rx: 4, class: 'drum-sticking-pill', 'data-hand': 'L' });
-    addRaw('text', { x: lx + 68, y: 23, 'text-anchor': 'middle', 'data-hand': 'L', class: 'drum-hand-legend-text' }, 'L');
-    addRaw('text', { x: lx + 81, y: 23, class: 'drum-hand-legend-label' }, 'Left');
+    const hasTitleOrBpm = Boolean(title) || (Number.isFinite(Number(bpm)) && Number(bpm) > 0);
+    const legendY = hasTitleOrBpm ? 34 : 12;
+    const lx = hasTitleOrBpm ? leftMargin : viewW - rightMargin - 122;
+    addRaw('rect', { x: lx, y: legendY, width: 16, height: 14, rx: 4, class: 'drum-sticking-pill', 'data-hand': 'R' });
+    addRaw('text', { x: lx + 8, y: legendY + 11, 'text-anchor': 'middle', 'data-hand': 'R', class: 'drum-hand-legend-text' }, 'R');
+    addRaw('text', { x: lx + 21, y: legendY + 11, class: 'drum-hand-legend-label' }, 'Right');
+    addRaw('rect', { x: lx + 60, y: legendY, width: 16, height: 14, rx: 4, class: 'drum-sticking-pill', 'data-hand': 'L' });
+    addRaw('text', { x: lx + 68, y: legendY + 11, 'text-anchor': 'middle', 'data-hand': 'L', class: 'drum-hand-legend-text' }, 'L');
+    addRaw('text', { x: lx + 81, y: legendY + 11, class: 'drum-hand-legend-label' }, 'Left');
   }
 
   for (let sys = 0; sys < systemCount; sys += 1) {
