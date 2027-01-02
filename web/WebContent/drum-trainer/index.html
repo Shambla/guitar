@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drum Trainer — Brian Streckfus</title>
+  <link rel="stylesheet" href="../12-keys/styles.css?v=83" />
+  <style>
+    body.drum-trainer-page {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #152238 0%, #090d16 60%, #05070c 100%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .dt-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .dt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(212, 175, 90, 0.25);
+    }
+    .dt-title-wrap h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: 0.02em;
+      color: #f5d37d;
+    }
+    .dt-title-wrap p {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .dt-back-link {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(212, 175, 90, 0.4);
+      color: #fde68a;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .dt-back-link:hover {
+      background: rgba(30, 41, 59, 0.95);
+    }
+    .dt-panel {
+      background: rgba(11, 17, 32, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .dt-sheet-wrap {
+      max-height: 360px;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="drum-trainer-page">
+  <main class="dt-shell">
+    <header class="dt-header">
+      <div class="dt-title-wrap">
+        <h1>🥁 Drum Trainer</h1>
+        <p>Interactive studio drum kit, PAS 40 rudiments, achievements &amp; scrolling sheet music.</p>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a href="../12-keys/index.html" class="dt-back-link">🎸 12 Keys Studio</a>
+        <a href="../index.html" class="dt-back-link">← Home</a>
+      </div>
+    </header>
+
+    <section class="dt-panel drums-beta-controls">
+      <label class="drums-beta-control-group">
+        <span class="drums-beta-label">Training / Rudiment</span>
+        <select id="select-dt-rudiment" class="studio-select" aria-label="Drum rudiment or beat"></select>
+      </label>
+      <label class="drums-beta-control-group">
+        <span class="drums-beta-label">BPM <strong id="dt-bpm-val">112</strong></span>
+        <input type="range" id="input-dt-bpm" min="50" max="180" value="112" />
+      </label>
+      <button type="button" id="btn-dt-audition" class="tool-btn drums-audition-btn">▶ Audition</button>
+      <button type="button" id="btn-dt-lefty" class="tool-btn" aria-pressed="false">⇄ Left-Handed</button>
+    </section>
+
+    <div id="dt-status" class="drums-beta-status" role="status" aria-live="polite">
+      Tap any drum or cymbal to play, or pick a rudiment/beat and press ▶ Audition.
+    </div>
+
+    <div id="dt-kit-mount" class="drums-kit-mount"></div>
+    <div id="dt-achievements-mount" class="drums-achievements-mount" aria-label="Drum practice achievements"></div>
+    <div class="drums-kit-hint">Tap any drum/cymbal to play · Keys: <code>Space</code>/<code>B</code> Kick · <code>F</code>/<code>J</code> Snare · <code>H</code> Hi-Hat · <code>R</code> Ride · <code>C</code> Crash · <code>T</code>/<code>Y</code>/<code>G</code> Toms</div>
+
+    <section class="dt-panel">
+      <div id="dt-sheet-mount" class="drums-sheet-mount dt-sheet-wrap"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { DrumEngine } from '../12-keys/js/drum-engine.js?v=83';
+    import {
+      DRUM_RUDIMENTS,
+      PAS_40_RUDIMENTS,
+      PAS_RUDIMENT_FAMILIES,
+    } from '../12-keys/js/drum-transcriber.js?v=83';
+    import { renderDrumSheetSVG } from '../12-keys/js/drum-notation-renderer.js?v=83';
+    import { renderDrumKitSVG, flashDrumKitPiece } from '../12-keys/js/drum-kit-svg.js?v=83';
+    import { recordDrumPractice, renderDrumAchievements } from '../12-keys/js/drum-achievements.js?v=83';
+
+    const rudimentSel = document.getElementById('select-dt-rudiment');
+    const bpmInput = document.getElementById('input-dt-bpm');
+    const bpmVal = document.getElementById('dt-bpm-val');
+    const auditionBtn = document.getElementById('btn-dt-audition');
+    const leftyBtn = document.getElementById('btn-dt-lefty');
+    const statusEl = document.getElementById('dt-status');
+    const kitMount = document.getElementById('dt-kit-mount');
+    const achMount = document.getElementById('dt-achievements-mount');
+    const sheetMount = document.getElementById('dt-sheet-mount');
+
+    const drums = new DrumEngine();
+    let activePattern = DRUM_RUDIMENTS[0];
+    let activeBpm = activePattern?.bpm || 112;
+    let isAuditioning = false;
+    let leftHanded = false;
+    let kitSvgEl = null;
+
+    PAS_RUDIMENT_FAMILIES.forEach((fam) => {
+      const items = DRUM_RUDIMENTS.filter((r) => r.family === fam.id);
+      if (!items.length) return;
+      const grp = document.createElement('optgroup');
+      grp.label = fam.label;
+      items.forEach((r) => {
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = r.label;
+        grp.appendChild(opt);
+      });
+      rudimentSel.appendChild(grp);
+    });
+
+    const playPadVoice = (voice, vel = 0.85) => {
+      const bus = drums.ensureBus?.();
+      if (!bus) return;
+      if (bus.ctx?.state === 'suspended') bus.ctx.resume().catch(() => {});
+      drums.triggerVoice?.(voice, Math.max(bus.ctx?.currentTime ?? 0, 0) + 0.004, vel);
+    };
+
+    const renderKit = () => {
+      kitMount.innerHTML = '';
+      kitSvgEl = renderDrumKitSVG({
+        leftHanded,
+        imageSrc: '../12-keys/assets/drum-kit-studio.jpg',
+        onHit: (voice, midiVel = 100) => playPadVoice(voice, Math.max(0.2, Math.min(1, midiVel / 127))),
+      });
+      if (kitSvgEl) kitMount.appendChild(kitSvgEl);
+    };
+
+    const renderSheet = (activeBar = -1, activeStep = -1) => {
+      sheetMount.innerHTML = '';
+      const bars = activePattern?.bars || [];
+      const svg = renderDrumSheetSVG(bars, {
+        title: activePattern?.label || 'Basic Rock 8th',
+        bpm: activeBpm,
+        barsPerLine: bars.length <= 2 ? bars.length : 4,
+        activeBar,
+        activeStep,
+        sticking: activePattern?.sticking || [],
+        stepsPerBar: activePattern?.stepsPerBar || 16,
+        timeSig: activePattern?.timeSig || '4/4',
+      });
+      if (svg && typeof svg === 'object') sheetMount.appendChild(svg);
+      else if (typeof svg === 'string') sheetMount.innerHTML = svg;
+    };
+
+    const renderAch = (justUnlockedIds = []) => {
+      renderDrumAchievements(achMount, {
+        totalExercises: DRUM_RUDIMENTS.length,
+        totalRudiments: PAS_40_RUDIMENTS.length,
+        activeBpm,
+        justUnlockedIds,
+      });
+      // Adjust relative badge path for standalone /drum-trainer/ folder
+      achMount.querySelectorAll('img.drum-ach-img').forEach((img) => {
+        const s = img.getAttribute('src') || '';
+        if (s.startsWith('./assets/')) img.setAttribute('src', `../12-keys/${s.slice(2)}`);
+      });
+    };
+
+    const setBpmUI = (bpm) => {
+      activeBpm = Math.max(50, Math.min(180, Math.round(Number(bpm) || 112)));
+      bpmInput.value = String(activeBpm);
+      bpmVal.textContent = String(activeBpm);
+    };
+
+    const stopAudition = () => {
+      isAuditioning = false;
+      drums.stop?.();
+      auditionBtn.textContent = '▶ Audition';
+      auditionBtn.classList.remove('is-playing');
+      renderSheet(-1, -1);
+    };
+
+    rudimentSel.addEventListener('change', () => {
+      stopAudition();
+      activePattern = DRUM_RUDIMENTS.find((r) => r.id === rudimentSel.value) || DRUM_RUDIMENTS[0];
+      setBpmUI(activePattern?.bpm || 112);
+      renderSheet();
+      renderAch();
+    });
+
+    bpmInput.addEventListener('input', () => {
+      setBpmUI(bpmInput.value);
+      if (isAuditioning) drums.setBpm?.(activeBpm);
+      else renderSheet();
+    });
+
+    leftyBtn.addEventListener('click', () => {
+      leftHanded = !leftHanded;
+      leftyBtn.setAttribute('aria-pressed', String(leftHanded));
+      renderKit();
+    });
+
+    auditionBtn.addEventListener('click', () => {
+      if (isAuditioning) {
+        stopAudition();
+        return;
+      }
+      isAuditioning = true;
+      auditionBtn.textContent = '⏹ Stop';
+      auditionBtn.classList.add('is-playing');
+      const started = drums.startCustomBars?.(activePattern?.bars || [], {
+        bpm: activeBpm,
+        stepsPerBar: activePattern?.stepsPerBar || 16,
+        timeSig: activePattern?.timeSig || '4/4',
+        onStep: ({ barNum, step, voices }) => {
+          renderSheet(barNum, step);
+          if (Array.isArray(voices) && kitSvgEl) {
+            voices.forEach((v) => flashDrumKitPiece(kitSvgEl, v, 180, 96));
+          }
+        },
+      });
+      if (!started) {
+        stopAudition();
+        return;
+      }
+      const { newlyUnlocked } = recordDrumPractice({
+        bpm: activeBpm,
+        exerciseId: activePattern?.id,
+        exerciseCategory: activePattern?.category || '',
+        totalExercises: DRUM_RUDIMENTS.length,
+        totalRudiments: PAS_40_RUDIMENTS.length,
+      });
+      renderAch(newlyUnlocked.map((a) => a.id));
+      if (newlyUnlocked.length) {
+        statusEl.textContent = `Achievement unlocked: ${newlyUnlocked.map((a) => a.title).join(', ')}!`;
+      }
+    });
+
+    const keyMap = { b: 'kick', ' ': 'kick', f: 'snare', j: 'snare', h: 'hh', r: 'ride', c: 'crash', t: 'tom1', y: 'tom2', g: 'floor' };
+    window.addEventListener('keydown', (ev) => {
+      if (ev.target && /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
+      const v = keyMap[ev.key.toLowerCase()];
+      if (!v) return;
+      ev.preventDefault();
+      playPadVoice(v, 0.85);
+      if (kitSvgEl) flashDrumKitPiece(kitSvgEl, v, 180, 102);
+    });
+
+    setBpmUI(activeBpm);
+    renderKit();
+    renderSheet();
+    renderAch();
+  </script>
+</body>
+</html>
