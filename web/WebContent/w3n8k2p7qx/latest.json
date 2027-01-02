@@ -1,16 +1,11 @@
 {
   "action": "sell",
-  "symbol": "ZEC/USD",
-  "quantity": 100.0,
-  "price": 983.92,
-  "source": "python_crypto_version_two:ZEC/USD",
-  "note": "TP exit 2 — ADX mega (signalBar4) | trend exit — ADX short + mega-short path / soft PnL (signalBar4); not divergences | branch=close1 | brain=python_crypto_version_one | asset=crypto",
-  "timestamp": "2027-01-02T01:00:00",
-  "received_at": "2027-01-02T02:07:39.834947Z",
-  "id": "2027-01-02T02:07:39.834947Z-ZEC/USD-sell",
-  "branch": "close1",
-  "brain": "python_crypto_version_one",
-  "asset_class": "crypto",
-  "event_id": "f2df489b-7056-474c-ae4e-9f9d4fe1e564",
-  "bus_ts": "2027-01-02T02:07:39.813978Z"
+  "symbol": "ETH/USD",
+  "quantity": 1e-08,
+  "price": 1546.44,
+  "source": "MASTER_BOT_162",
+  "note": "🟠 MA+JSON (Hull(28)/EMA(34)) trend + JSON confirmed",
+  "timestamp": "2027-01-02T02:19:22.926317Z",
+  "received_at": "2027-01-02T02:19:22.926350Z",
+  "id": "2027-01-02T02:19:22.926350Z-ETH/USD-sell"
 }
